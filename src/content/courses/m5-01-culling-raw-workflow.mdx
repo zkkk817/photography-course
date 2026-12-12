@@ -1,0 +1,250 @@
+---
+id: "5-1"
+order: 11
+stage: "M5"
+stageTitle: "M5 · 后期调色与 P 图思路"
+title: "选片管理与 RAW 基础工作流"
+subtitle: "建立 5 步标准化后期流水线：从高效筛片、镜头校正到基础影调还原，拒绝瞎拉滑块"
+summary: "解析为什么专业后期必须拍 RAW，建立「导入分级选片 → 镜头校正与裁剪 → 白平衡定调 → 五大曝光影调还原 → 细节与导出」标准工作流。"
+readingTime: "18 分钟"
+difficulty: "中级"
+mvp: true
+updatedAt: "2026-12-12"
+prerequisites:
+  - "1-2"
+cover:
+  src: "https://picsum.photos/id/250/1200/800"
+  alt: "相机器材与标准 RAW 后期修图整理工作台样片"
+  photographer: "Nicola Perantoni"
+  source: "Unsplash"
+  sourceUrl: "https://unsplash.com/photos/irUQaBK3ydI"
+  license: "Unsplash License (CC0)"
+keyTakeaways:
+  - "先选片再修图：用「两轮筛选法」（第一轮 1 秒淘汰跑焦/闭眼/废构图，第二轮挑同角度最佳表情），把 90% 精力只留给前 10% 的好片。"
+  - "RAW 是「数字底片」，保留 12–14 bit 完整原始光影数据，无损调整白平衡与拉回 2–3 档暗部；JPG 是「已做熟的压缩菜」，大幅调色极易色彩断层。"
+  - "记住 Lightroom / ACR 黄金调修顺序：先校正（镜头/水平/裁剪）→ 再定白平衡 → 再定整体曝光与黑白场 → 最后做局部蒙版与风格调色。"
+exif:
+  focalLength: "50mm"
+  aperture: "f/2.8"
+  shutterSpeed: "1/125s"
+  iso: "ISO 200"
+  wbOrEv: "RAW 14-bit / 无损元数据"
+  cameraOrMetering: "Lightroom Classic / Adobe Camera Raw"
+  rationale:
+    - "RAW 文件本身不锁死白平衡和机内滤镜，所有在 Lightroom/ACR 中的滑块改动只写入轻量的 XMP 参数记录，永远不破坏原始底片。"
+    - "14-bit RAW 单个色彩通道拥有 16,384 级色阶（8-bit JPG 只有 256 级），是后期大幅拉高光/阴影而不出现天空色带断层的底层保障。"
+    - "规范的文件夹命名（YYYY-MM-DD_地点_主题）与星级筛选，能让你 3 年后依然 5 秒找到任何一张原片。"
+beforeAfter:
+  beforeSrc: "https://picsum.photos/id/250/1200/800?grayscale"
+  afterSrc: "https://picsum.photos/id/250/1200/800"
+  beforeLabel: "BEFORE · 未调 RAW 原片（发灰平淡、暗部闷）"
+  afterLabel: "AFTER · 5 步基础影调还原（白黑场扎实、通透自然）"
+  steps:
+    - "第一步：开启镜头配置文件校正与色差去除，裁剪校平画面水平线。"
+    - "第二步：用吸管点选画面中性灰区域校准白平衡，消除偏绿或偏黄杂色。"
+    - "第三步：按住 Alt/Option 键拖动白色与黑色色阶精准定黑白场，再以高光 -35 / 阴影 +35 还原动态范围。"
+exercise:
+  title: "用 10 张 RAW 原片跑通「15 分钟标准选片与基础还原」"
+  task: "把相机设为 RAW（或手机开启 Apple ProRAW / 专家 RAW）拍摄同一场景 10 张照片导入 Lightroom / Camera Raw / Darktable。按两轮选片法（P 留用 / X 剔除）筛出 3 张最佳原片，并对第 1 张严格按「1.校正裁剪 → 2.白平衡 → 3.整体曝光 → 4.高光阴影 → 5.黑白场」五步顺序完成基础影调还原，导出 sRGB JPG 并对比前后效果。"
+  acceptanceCriteria:
+    - "10 张原片在 3 分钟内完成快速筛选，淘汰掉全部跑焦、手抖或构图杂乱的废片。"
+    - "还原后的成片直方图左右分布饱满，既不灰蒙蒙发平，也未出现大面积高光死白或暗部死黑。"
+    - "导出时确认色彩空间选择了 sRGB（防止发到微信/网页偏色发灰）。"
+selfCheck:
+  - symptom: "拍了一天回来 500 张照片，一张张从头修到尾，修到第 10 张就彻底崩溃弃坑"
+    step: "步骤 1 · 两轮快筛法"
+    fix: "严格隔离「选片」与「修图」！第一轮全屏速览，每张不超过 2 秒，按 X 标废片、按 P 标留用；第二轮从留用里挑出最出色的 10–15 张（标 3 星以上）才进入修图模块。"
+  - symptom: "在电脑软件里调得很鲜艳通透，导出发到手机微信/网页却立刻发灰偏淡"
+    step: "步骤 2 · 色彩空间错误"
+    fix: "导出设置误选了 ProPhoto RGB 或 Adobe RGB！网页、手机屏幕和社交平台统一默认 sRGB，导出 JPG 时务必将色彩空间锁定为 sRGB。"
+  - symptom: "把 RAW 原片拉完高光 -100、阴影 +100 后，照片看起来像假假的「脏灰 HDR」"
+    step: "步骤 3 · 忘记重定黑白场"
+    fix: "过度压高光、提阴影会消灭画面应有的明暗反差。调完高光阴影后，务必用白色色阶（正值）和黑色色阶（负值）重新拉开对比，保住通透立体感。"
+quiz:
+  - question: "相比 8-bit JPG，为什么进阶摄影师在后期调色前几乎一律坚持使用 RAW 格式拍摄？"
+    options:
+      - "因为 RAW 文件体积比 JPG 小十倍，更省内存卡"
+      - "因为 RAW 完整保留了传感器 12–14 bit 原始光影数据，动态范围与色阶远超 JPG，可无损重设白平衡并大幅拉回亮暗细节而不断层"
+      - "因为 RAW 文件可以直接发朋友圈，不需要任何转换"
+      - "因为拍 RAW 能自动提高镜头锐度和对焦速度"
+    answerIndex: 1
+    explanation: "RAW 是未经机内压缩丢弃数据的「数字底片」，14-bit 单通道 16,384 级色阶远胜 JPG 的 256 级，在抢救大光比高光阴影和精确调色时有绝对优势。"
+  - question: "在 Lightroom 或 Adobe Camera Raw 中处理一张新 RAW 照片时，最科学高效的基础操作顺序是？"
+    options:
+      - "一上来直接套 3 个网红滤镜，最后再裁剪和校正地平线"
+      - "先做镜头校正与裁剪构图 → 校准白平衡 → 调整整体曝光/高光阴影/黑白场 → 最后做局部蒙版与风格调色"
+      - "先把锐化拉到 +150，再把饱和度拉到 +100"
+      - "完全凭心情随机拖动滑块，顺序没有任何影响"
+    answerIndex: 1
+    explanation: "先裁剪与镜头校正能剔除边缘多余亮暗干扰（避免影响你对整体曝光的判断），再定白平衡与影调骨架，最后再做色彩风格化，才不会前后打架反复返工。"
+  - question: "修完图准备导出 JPG 发给朋友、上传网页或社交平台时，为了防止在不同手机与浏览器上出现严重偏色发灰，导出色彩空间必须选择？"
+    options:
+      - "CMYK"
+      - "sRGB"
+      - "ProPhoto RGB"
+      - "灰度（Grayscale）"
+    answerIndex: 1
+    explanation: "sRGB 是全球网页浏览器、手机屏幕与社交 App 的通用标准色彩空间；若误导出 ProPhoto RGB 或 Adobe RGB，非广色域环境会错误解读导致严重发灰偏色。"
+glossaryTerms:
+  - "raw-format"
+  - "dynamic-range"
+  - "white-balance"
+  - "histogram"
+---
+
+## 1. 本课目标样片
+
+![相机器材与标准 RAW 后期修图整理工作台样片](https://picsum.photos/id/250/1200/800)
+
+*样片来源：Photo by **Nicola Perantoni** on [Unsplash](https://unsplash.com/photos/irUQaBK3ydI)（Unsplash License / CC0 开源教学样片）。稳定的选片管理与 5 步 RAW 基础影调还原，是把「相机底片」变成「通透成片」的必经桥梁。*
+
+很多新手一打开 Lightroom 或 Photoshop 就对着密密麻麻的几十个滑块发懵，要么无脑套个网红预设，要么东拉一下西拽一下，越修越脏。本课先不谈花哨滤镜，而是帮你建立一套**职业摄影师每天都在用的 5 步标准化 RAW 基础工作流**——先把照片还原到干净、通透、层次完整的基准态，下一课再谈风格化调色。
+
+---
+
+## 2. 只记 3 条核心结论
+
+1. **80% 的后期效率来自「先狠心选片」**：绝不修废片，用「两轮快筛法」把 90% 的精力集中在最值得打磨的前 10% 照片上。
+2. **拍 [RAW 格式](/glossary/raw-format) 是后期的入场券**：JPG 已经把 90% 的原始光影信息丢弃压缩了，RAW 才给你无损改[白平衡](/glossary/white-balance)和拉回 2–3 档阴影的底气。
+3. **严格遵守「先几何 → 再白平衡 → 再影调骨架 → 最后风格调色」的不可逆顺序**，彻底告别滑块互相打架。
+
+---
+
+## 3. 原理与 RAW 基础面板逻辑
+
+### RAW vs JPG 核心差异一览
+
+| 对比维度 | RAW（12–14 bit 数字底片） | JPG（8 bit 压缩成品） |
+| --- | --- | --- |
+| **每通道色阶数** | 4,096 – 16,384 级（过渡极其丝滑） | 仅 256 级（大幅调色易现天空断层） |
+| **白平衡调整** | **100% 无损重设**，与前期设置无异 | 强行改色温极易偏色发绿发紫 |
+| **暗部/高光抢救** | 可拉回 2–3 档阴影与 1 档以上高光 | 死黑死白几乎无法挽救 |
+| **适用场景** | 所有认真创作的风光、人像、静物与夜景 | 活动速拍直出、微信即时发图 |
+
+### 基础面板 6 个曝光滑块到底各自管谁？
+
+很多新手分不清「曝光、高光、阴影、白色色阶、黑色色阶」的区别，记住这张精准分工表就全懂了：
+
+- **曝光（Exposure）**：整体平移整张[直方图](/glossary/histogram)，主要定**中间调（人物肤色、地面主景）**的基准亮度；
+- **高光（Highlights）**：只管亮部细节（天空云彩、反光皮肤），往左拉（`-30 ~ -60`）抢救亮部层次；
+- **阴影（Shadows）**：只管暗部细节（逆光人脸、树荫建筑），往右拉（`+20 ~ +50`）释放暗部纹理；
+- **白色色阶（Whites）**：定义画面**最亮点（白场）**，按住 `Alt/Option` 键拖动直到画面刚出现极小几个白点即松手，让照片瞬间通透；
+- **黑色色阶（Blacks）**：定义画面**最暗点（黑场）**，按住 `Alt/Option` 键拖动直到刚出现极少纯黑锚点，立刻消除原片发灰发雾感；
+- **对比度（Contrast）**：同时拉大亮暗两端距离，新手建议先调好黑白场再微调对比度（`+5 ~ +15`）。
+
+---
+
+## 4. 标准 RAW 后期工作流示意图
+
+<figure>
+  <svg viewBox="0 0 640 280" role="img" aria-label="专业摄影后期 5 步标准 RAW 工作流流程图">
+    <rect width="640" height="280" fill="#0B0C0D" rx="10" />
+    <text x="24" y="34" fill="#ECEEF2" fontSize="13" fontWeight="600">标准化 RAW 后期流水线（严守先后顺序，拒绝盲目拉滑块）</text>
+
+    <rect x="20" y="56" width="108" height="106" rx="8" fill="#1A1C1F" stroke="#5B9BD5" strokeWidth="1.8" />
+    <text x="74" y="80" fill="#5B9BD5" fontSize="12" fontWeight="700" textAnchor="middle">Step 1 选片</text>
+    <text x="74" y="102" fill="#ECEEF2" fontSize="10" textAnchor="middle">按日期_主题归档</text>
+    <text x="74" y="120" fill="#A6ADB8" fontSize="10" textAnchor="middle">P留用 / X废片</text>
+    <text x="74" y="138" fill="#A6ADB8" fontSize="10" textAnchor="middle">100%放大查焦点</text>
+
+    <line x1="128" y1="109" x2="144" y2="109" stroke="#3C424D" strokeWidth="2" />
+    <rect x="144" y="56" width="108" height="106" rx="8" fill="#1A1C1F" stroke="#A6ADB8" strokeWidth="1.5" />
+    <text x="198" y="80" fill="#ECEEF2" fontSize="12" fontWeight="700" textAnchor="middle">Step 2 几何</text>
+    <text x="198" y="102" fill="#ECEEF2" fontSize="10" textAnchor="middle">镜头配置文件校正</text>
+    <text x="198" y="120" fill="#A6ADB8" fontSize="10" textAnchor="middle">去色差 · 拉直水平</text>
+    <text x="198" y="138" fill="#A6ADB8" fontSize="10" textAnchor="middle">二次裁剪清边缘</text>
+
+    <line x1="252" y1="109" x2="268" y2="109" stroke="#3C424D" strokeWidth="2" />
+    <rect x="268" y="56" width="108" height="106" rx="8" fill="#1A1C1F" stroke="#E0A443" strokeWidth="2" />
+    <text x="322" y="80" fill="#E0A443" fontSize="12" fontWeight="700" textAnchor="middle">Step 3 影调</text>
+    <text x="322" y="102" fill="#ECEEF2" fontSize="10" textAnchor="middle">吸管校白平衡</text>
+    <text x="322" y="120" fill="#A6ADB8" fontSize="10" textAnchor="middle">曝光 + 高光阴影</text>
+    <text x="322" y="138" fill="#A6ADB8" fontSize="10" textAnchor="middle">Alt 定白场/黑场</text>
+
+    <line x1="376" y1="109" x2="392" y2="109" stroke="#3C424D" strokeWidth="2" />
+    <rect x="392" y="56" width="108" height="106" rx="8" fill="#1A1C1F" stroke="#45B37C" strokeWidth="1.8" />
+    <text x="446" y="80" fill="#45B37C" fontSize="12" fontWeight="700" textAnchor="middle">Step 4 局部</text>
+    <text x="446" y="102" fill="#ECEEF2" fontSize="10" textAnchor="middle">主体/天空蒙版</text>
+    <text x="446" y="120" fill="#A6ADB8" fontSize="10" textAnchor="middle">HSL与色彩风格</text>
+    <text x="446" y="138" fill="#A6ADB8" fontSize="10" textAnchor="middle">（见 5-3 课）</text>
+
+    <line x1="500" y1="109" x2="516" y2="109" stroke="#3C424D" strokeWidth="2" />
+    <rect x="516" y="56" width="104" height="106" rx="8" fill="#1A1C1F" stroke="#2A2E35" strokeWidth="1.5" />
+    <text x="568" y="80" fill="#ECEEF2" fontSize="12" fontWeight="700" textAnchor="middle">Step 5 导出</text>
+    <text x="568" y="102" fill="#ECEEF2" fontSize="10" textAnchor="middle">蒙版克制锐化</text>
+    <text x="568" y="120" fill="#E0A443" fontSize="10" textAnchor="middle">锁定 sRGB JPG</text>
+    <text x="568" y="138" fill="#A6ADB8" fontSize="10" textAnchor="middle">长边 2048–3000px</text>
+
+    <rect x="20" y="186" width="600" height="70" rx="8" fill="#141619" stroke="#2A2E35" />
+    <text x="320" y="214" fill="#E0A443" fontSize="12" fontWeight="600" textAnchor="middle">关键铁律：所有修改均无损保存，RAW 原片永远不动；同步设定可一键批量套用于同场景连拍</text>
+    <text x="320" y="238" fill="#A6ADB8" fontSize="11" textAnchor="middle">推荐文件归档命名：2026-12-12_西湖晨雾_风光 / 01_RAW · 02_Selects · 03_Export</text>
+  </svg>
+  <figcaption>图 5-1：从选片归档到 sRGB 导出的五步标准流水线，修完 1 张即可同步同光线下其余 20 张。</figcaption>
+</figure>
+
+---
+
+## 5. 光影诊断：先看直方图再动滑块
+
+很多新手觉得 RAW 原片打开「灰蒙蒙的，还不如手机直出好看」，这是因为相机 JPG 帮你强行加了高反差和机内锐化，而 RAW 呈现的是平实忠实的原始光影。此时看一眼右上角直方图：
+- 如果两侧都留着大段空白，说明反差不足——用 `Alt + 白场/黑场` 向两端推开即可一秒通透；
+- 如果画面某侧偏暗偏亮，切记先动局部蒙版（主体/天空/线性渐变），不要一味拉全局滑块顾此失彼。
+
+---
+
+## 6. 后期导出与防偏色规范
+
+修好图后的最后 10 秒往往决定发出去的成片质感，牢记这组「网页/手机通用导出预设」：
+
+1. **格式**：JPEG，品质 `85–90`（肉眼与 100 毫无差别，体积小一半且不易被微信二次暴力压缩）；
+2. **色彩空间**：**必须选 `sRGB`**（防止手机与网页严重发灰偏色）；
+3. **长边尺寸与锐化**：发社交平台长边设为 `2048px` 或 `2560px`，输出锐化勾选「屏幕 · 标准」。
+
+---
+
+## 7. 可执行拍摄练习
+
+**练习任务：用 10 张 RAW 原片跑通「15 分钟标准选片与基础还原」**
+
+1. 将相机设为 RAW 格式（或手机开启 ProRAW / 专家 RAW），出门或在家窗边拍同一主题 10 张照片。
+2. 导入 Lightroom / Adobe Camera Raw（免费开源替代可用 Darktable），新建 `2026-XX-XX_练习` 文件夹。
+3. **3 分钟两轮选片**：第一轮按 `P/X` 快速淘汰所有微糊、构图失误片；第二轮挑出最佳 3 张。
+4. 对第 1 张严格按 **Step 2 几何 → Step 3 白平衡与五大影调 → Step 5 sRGB 导出** 走完全流程，按 `\` 键（反斜杠）切换前后对比。
+
+**验收标准：**
+- 不套任何现成滤镜，仅靠基础面板就让灰平的 RAW 原片恢复通透立体与准确色彩；
+- 直方图分布均衡无大面积死白/死黑溢出；
+- 导出为 `sRGB` JPG 后传到手机查看，颜色与电脑屏幕基本一致无明显发灰。
+
+---
+
+## 8. 拍砸自检清单与课末自测
+
+### 拍砸自检清单
+
+- **现象 1：拍完 500 张不知从何修起，逐张修到崩溃放弃** → `步骤 1 · 强制两轮快筛` → 把选片和修图彻底分开，每张看 2 秒果断按 X 删废片，只精修留下的 Top 10%。
+- **现象 2：电脑上鲜艳通透，导出发微信/小红书变得灰暗偏色** → `步骤 2 · 检查色彩空间` → 打开导出面板确认色彩空间为 `sRGB`（而非 ProPhoto RGB / Adobe RGB），同时把长边控制在 `2048–2560px` 减少平台二次压缩。
+- **现象 3：高光拉到 -100、阴影拉到 +100，照片像脏兮兮的假 HDR** → `步骤 3 · 重建黑白场锚点` → 回调高光/阴影至适度值（±40 内），按住 `Alt` 键重设白色色阶与黑色色阶，恢复自然立体反差。
+
+### 课末 3 题自测
+
+1. **相比 8-bit JPG，为什么进阶摄影师在后期调色前几乎一律坚持使用 RAW 格式拍摄？**
+   - A. 因为 RAW 文件体积比 JPG 小十倍，更省内存卡
+   - B. 因为 RAW 完整保留了传感器 12–14 bit 原始光影数据，动态范围与色阶远超 JPG，可无损重设白平衡并大幅拉回亮暗细节而不断层
+   - C. 因为 RAW 文件可以直接发朋友圈，不需要任何转换
+   - D. 因为拍 RAW 能自动提高镜头锐度和对焦速度
+   - *参考答案：B（下标 1）——RAW 是高色阶数字底片，提供极高的宽容度与无损调色空间。*
+
+2. **在 Lightroom 或 Adobe Camera Raw 中处理一张新 RAW 照片时，最科学高效的基础操作顺序是？**
+   - A. 一上来直接套 3 个网红滤镜，最后再裁剪和校正地平线
+   - B. 先做镜头校正与裁剪构图 → 校准白平衡 → 调整整体曝光/高光阴影/黑白场 → 最后做局部蒙版与风格调色
+   - C. 先把锐化拉到 +150，再把饱和度拉到 +100
+   - D. 完全凭心情随机拖动滑块，顺序没有任何影响
+   - *参考答案：B（下标 1）——先几何后影调再风格化，避免滑块互相干扰反复返工。*
+
+3. **修完图准备导出 JPG 发给朋友、上传网页或社交平台时，为了防止在不同手机与浏览器上出现严重偏色发灰，导出色彩空间必须选择？**
+   - A. CMYK
+   - B. sRGB
+   - C. ProPhoto RGB
+   - D. 灰度（Grayscale）
+   - *参考答案：B（下标 1）——sRGB 是网页与移动设备通用标准，可避免广色域文件在普通屏幕发灰偏色。*
