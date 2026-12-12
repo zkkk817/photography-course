@@ -1,0 +1,65 @@
+# ==========================================
+# Astro / Node / Frontend
+# ==========================================
+node_modules/
+dist/
+.astro/
+.vite/
+.cache/
+.npm/
+.pnpm-store/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# Python (Data & Media Pipeline)
+# ==========================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+build/
+wheels/
+
+# ==========================================
+# Secrets & Environment Variables
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# ==========================================
+# Project Private Cache & User Media Inbox
+# ==========================================
+public/cache/
+inbox/
+public/pagefind/
+
+# ==========================================
+# OS, Editors & Temporary Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+*.log
