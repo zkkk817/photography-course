@@ -1,0 +1,235 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CURRICULUM_STAGES } from '../../data/curriculum';
+
+const allCourses = await getCollection('courses');
+const sorted = [...allCourses].sort((a, b) => a.data.order - b.data.order);
+
+const quizBank = Object.fromEntries(
+  sorted.map((c) => [
+    c.data.id,
+    {
+      id: c.data.id,
+      stage: c.data.stage,
+      stageTitle: c.data.stageTitle,
+      title: c.data.title,
+      quiz: c.data.quiz,
+    },
+  ])
+);
+
+const stages = CURRICULUM_STAGES.filter((s) => !s.isElective);
+---
+
+<BaseLayout title="我的错题本" activeNav="courses">
+  <div class="gallery-container py-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <a href="/courses" class="no-underline text-[var(--text-muted)] hover:text-[var(--accent-primary)]">系统课程</a>
+          <span>/</span>
+          <span class="text-[var(--accent-primary)]">错题本</span>
+        </div>
+        <h1 class="mt-1.5 mb-1 text-2xl font-semibold text-[var(--text-primary)]">课末自测错题本</h1>
+        <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">
+          自测答错的题目会自动汇总到此处；当场重新选对后，可点击「已掌握，移出错题本」。
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2" id="mistake-stage-filters">
+        <button
+          type="button"
+          data-stage-filter="ALL"
+          class="rounded-full border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)] cursor-pointer"
+        >
+          全部阶段
+        </button>
+        {stages.map((s) => (
+          <button
+            type="button"
+            data-stage-filter={s.stage}
+            class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            {s.shortTitle}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div id="mistakes-list" class="space-y-4"></div>
+  </div>
+
+  <script define:vars={{ quizBank }}>
+    window.__QUIZ_BANK__ = quizBank;
+  </script>
+
+  <script>
+    import { getMistakes, removeMistake, STATE_EVENT } from '../../lib/storage';
+
+    interface QuizQuestion {
+      question: string;
+      options: string[];
+      answerIndex: number;
+      explanation: string;
+    }
+
+    interface LessonQuizEntry {
+      id: string;
+      stage: string;
+      stageTitle: string;
+      title: string;
+      quiz: QuizQuestion[];
+    }
+
+    const bank =
+      (window as unknown as { __QUIZ_BANK__?: Record<string, LessonQuizEntry> }).__QUIZ_BANK__ || {};
+    const listEl = document.getElementById('mistakes-list');
+    const filterContainer = document.getElementById('mistake-stage-filters');
+    let activeStage = 'ALL';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    function escapeHtml(s: string) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMistakes() {
+      if (!listEl) return;
+      const all = getMistakes();
+      const filtered = all.filter((m) => {
+        const lesson = bank[m.lessonId];
+        if (!lesson || !lesson.quiz[m.questionIndex]) return false;
+        return activeStage === 'ALL' || lesson.stage === activeStage;
+      });
+
+      if (all.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
+            <div class="text-base font-semibold text-[var(--text-primary)]">暂无错题记录，去挑战下一课自测吧</div>
+            <p class="m-0 text-xs text-[var(--text-muted)]">在任意课程第 8 块提交自测后，答错的题目会自动收集到这里。</p>
+            <a href="/courses/0-1" class="inline-block rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] no-underline">
+              前往系统课程 →
+            </a>
+          </div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center space-y-3">
+            <div class="text-sm font-medium text-[var(--text-primary)]">当前筛选阶段暂无错题</div>
+            <button type="button" id="reset-mistake-filter" class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-inverse)] cursor-pointer">
+              查看全部阶段 (${all.length})
+            </button>
+          </div>`;
+        document.getElementById('reset-mistake-filter')?.addEventListener('click', () => {
+          selectStage('ALL');
+        });
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((m) => {
+          const lesson = bank[m.lessonId];
+          const q = lesson.quiz[m.questionIndex];
+          return `
+            <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3.5" data-mistake-card="${m.lessonId}::${m.questionIndex}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono-tabular font-semibold text-[var(--accent-primary)]">${escapeHtml(lesson.id)}</span>
+                  <span class="font-medium text-[var(--text-secondary)]">${escapeHtml(lesson.title)}</span>
+                  <span class="text-[var(--text-muted)]">· 第 ${m.questionIndex + 1} 题</span>
+                </div>
+                <span class="text-[11px] text-[var(--status-danger)]">上次误选：${letters[m.selectedIndex] ?? '?'}</span>
+              </div>
+
+              <div class="text-[14.5px] font-semibold text-[var(--text-primary)]">${escapeHtml(q.question)}</div>
+
+              <div class="space-y-2">
+                ${q.options
+                  .map(
+                    (opt, idx) => `
+                  <button
+                    type="button"
+                    data-retry-opt="${idx}"
+                    class="flex w-full items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-left text-[13.5px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+                  >
+                    <span class="font-mono-tabular font-semibold text-[var(--text-muted)]">${letters[idx]}.</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+
+              <div class="hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px] text-[var(--text-secondary)]" data-mistake-feedback></div>
+            </div>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll<HTMLElement>('[data-mistake-card]').forEach((card) => {
+        const [lessonId, qIdxStr] = (card.dataset.mistakeCard || '').split('::');
+        const qIdx = Number(qIdxStr);
+        const q = bank[lessonId]?.quiz[qIdx];
+        if (!q) return;
+
+        const feedback = card.querySelector<HTMLElement>('[data-mistake-feedback]');
+        const btns = Array.from(card.querySelectorAll<HTMLButtonElement>('[data-retry-opt]'));
+
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosen = Number(btn.dataset.retryOpt);
+            const isCorrect = chosen === q.answerIndex;
+            btns.forEach((b) => {
+              const idx = Number(b.dataset.retryOpt);
+              b.style.borderColor = '';
+              b.style.backgroundColor = '';
+              if (idx === chosen) {
+                b.style.borderColor = isCorrect ? '#45B37C' : '#E05A5A';
+                b.style.backgroundColor = isCorrect ? 'rgba(69,179,124,0.14)' : 'rgba(224,90,90,0.14)';
+              }
+            });
+
+            if (feedback) {
+              feedback.classList.remove('hidden');
+              if (isCorrect) {
+                feedback.innerHTML = `
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span class="font-semibold text-[var(--status-success)]">回答正确！</span>
+                      <span class="ml-1">${escapeHtml(q.explanation)}</span>
+                    </div>
+                    <button type="button" data-mastered-btn class="shrink-0 rounded-[var(--radius-sm)] bg-[var(--status-success)] px-3 py-1.5 text-xs font-semibold text-[var(--text-inverse)] cursor-pointer">
+                      已掌握，移出错题本
+                    </button>
+                  </div>`;
+                feedback.querySelector('[data-mastered-btn]')?.addEventListener('click', () => {
+                  removeMistake(lessonId, qIdx);
+                });
+              } else {
+                feedback.innerHTML = `<span class="font-semibold text-[var(--status-danger)]">还不对，再想想：</span> ${escapeHtml(q.explanation)}`;
+              }
+            }
+          });
+        });
+      });
+    }
+
+    function selectStage(stage: string) {
+      activeStage = stage;
+      filterContainer?.querySelectorAll<HTMLButtonElement>('[data-stage-filter]').forEach((btn) => {
+        const active = btn.dataset.stageFilter === stage;
+        btn.className = active
+          ? 'rounded-full border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)] cursor-pointer'
+          : 'rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer';
+      });
+      renderMistakes();
+    }
+
+    filterContainer?.querySelectorAll<HTMLButtonElement>('[data-stage-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => selectStage(btn.dataset.stageFilter || 'ALL'));
+    });
+
+    renderMistakes();
+    window.addEventListener(STATE_EVENT, renderMistakes);
+  </script>
+</BaseLayout>

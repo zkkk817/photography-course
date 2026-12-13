@@ -1,0 +1,172 @@
+---
+interface Props {
+  beforeSrc: string;
+  afterSrc: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  steps?: string[];
+  alt?: string;
+}
+
+const {
+  beforeSrc,
+  afterSrc,
+  beforeLabel = 'BEFORE · RAW',
+  afterLabel = 'AFTER · GRADED',
+  steps = [],
+  alt = '前后期影调对比',
+} = Astro.props;
+---
+
+<div class="ba-wrapper rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+  <div
+    class="ba-stage relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--bg-photo-mat)] select-none cursor-ew-resize"
+    tabindex="0"
+    role="slider"
+    aria-label="前后期对比滑块（使用左右方向键调节对比比例）"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="50"
+    data-before-after
+  >
+    <!-- Base layer: Before -->
+    <img
+      src={beforeSrc}
+      alt={`${alt} - ${beforeLabel}`}
+      draggable="false"
+      loading="lazy"
+      class="ba-img ba-before absolute inset-0 h-full w-full object-contain pointer-events-none select-none"
+    />
+    <!-- Top layer: After (clipped from left edge by pct%) -->
+    <div class="ba-after-layer absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 0 0 50%);">
+      <img
+        src={afterSrc}
+        alt={`${alt} - ${afterLabel}`}
+        draggable="false"
+        loading="lazy"
+        class="ba-img ba-after h-full w-full object-contain pointer-events-none select-none"
+      />
+    </div>
+
+    <!-- Offline/error fallback overlay -->
+    <div class="ba-fallback hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-[var(--bg-photo-mat)] text-[var(--text-muted)] text-xs p-6 text-center">
+      <span class="px-2.5 py-1 rounded border border-dashed border-[var(--border-strong)]">样片外链暂未就绪（可检查网络连接）</span>
+    </div>
+
+    <!-- Corner Badges -->
+    <span class="pointer-events-none absolute top-3 left-3 z-10 rounded px-2.5 py-1 text-[11px] font-medium tracking-wide bg-[rgba(11,12,13,0.78)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+      {beforeLabel}
+    </span>
+    <span class="pointer-events-none absolute top-3 right-3 z-10 rounded px-2.5 py-1 text-[11px] font-medium tracking-wide bg-[rgba(11,12,13,0.78)] text-[var(--accent-primary)] border border-[rgba(224,164,67,0.35)]">
+      {afterLabel}
+    </span>
+
+    <!-- Divider Handle -->
+    <div class="ba-divider pointer-events-none absolute top-0 bottom-0 z-20 w-[2px] bg-[var(--accent-primary)]" style="left: 50%; transform: translateX(-50%);">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--text-inverse)] shadow-lg ring-2 ring-[#0B0C0D]">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5.5 4L2 8L5.5 12M10.5 4L14 8L10.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <span class="pointer-events-none absolute bottom-3 left-3 z-10 rounded px-2 py-0.5 text-[11px] font-mono-tabular bg-[rgba(11,12,13,0.75)] text-[var(--text-muted)]">
+      拖动或按 ← / → 键微调 · <span class="ba-pct text-[var(--text-primary)]">50%</span>
+    </span>
+  </div>
+
+  {steps.length > 0 && (
+    <div class="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3.5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">后期调色拆解步骤</div>
+      <ol class="m-0 space-y-1.5 pl-4 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+        {steps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </div>
+  )}
+</div>
+
+<script>
+  function initBeforeAfterSliders() {
+    document.querySelectorAll<HTMLElement>('[data-before-after]').forEach((stage) => {
+      if (stage.dataset.bound === 'true') return;
+      stage.dataset.bound = 'true';
+
+      const afterLayer = stage.querySelector<HTMLElement>('.ba-after-layer');
+      const divider = stage.querySelector<HTMLElement>('.ba-divider');
+      const pctLabel = stage.querySelector<HTMLElement>('.ba-pct');
+      const fallback = stage.querySelector<HTMLElement>('.ba-fallback');
+      const imgs = stage.querySelectorAll<HTMLImageElement>('.ba-img');
+
+      let failedCount = 0;
+      imgs.forEach((img) => {
+        img.addEventListener('error', () => {
+          failedCount += 1;
+          if (failedCount >= 2 && fallback) {
+            fallback.classList.remove('hidden');
+            fallback.classList.add('flex');
+          }
+        });
+      });
+
+      let currentPct = 50;
+      const setPct = (next: number) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(next)));
+        currentPct = clamped;
+        if (afterLayer) afterLayer.style.clipPath = `inset(0 0 0 ${clamped}%)`;
+        if (divider) divider.style.left = `${clamped}%`;
+        if (pctLabel) pctLabel.textContent = `${clamped}%`;
+        stage.setAttribute('aria-valuenow', String(clamped));
+      };
+
+      const updateFromClientX = (clientX: number) => {
+        const rect = stage.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        setPct(pct);
+      };
+
+      let dragging = false;
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+
+      const stopDrag = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        try {
+          stage.releasePointerCapture(e.pointerId);
+        } catch {}
+      };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+
+      stage.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 10 : 2;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setPct(currentPct - step);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setPct(currentPct + step);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          setPct(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          setPct(100);
+        }
+      });
+    });
+  }
+
+  initBeforeAfterSliders();
+</script>

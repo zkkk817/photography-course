@@ -1,0 +1,347 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadContests } from '../../lib/data';
+
+const contestsData = loadContests();
+const items = contestsData.items.map((c) => {
+  const urgent = c.days_remaining <= 7;
+  const warning = c.days_remaining > 7 && c.days_remaining <= 30;
+  const countdownStyle = urgent
+    ? 'border-[rgba(224,90,90,0.45)] bg-[rgba(224,90,90,0.14)] text-[var(--status-danger)]'
+    : warning
+    ? 'border-[rgba(229,169,60,0.45)] bg-[rgba(229,169,60,0.14)] text-[var(--status-warning)]'
+    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]';
+  const isUnknownFee = c.fee_type === 'unknown' || c.entry_fee === '未获取' || !c.entry_fee;
+  const isFree = c.fee_type === 'free';
+  const feeFilterValue = isUnknownFee ? 'unknown' : isFree ? 'free' : 'paid';
+  return { ...c, countdownStyle, isUnknownFee, isFree, feeFilterValue };
+});
+---
+
+<BaseLayout title="进行中摄影赛事日历" activeNav="contests" asOf={contestsData.as_of}>
+  <div class="gallery-container py-8 space-y-6" data-pagefind-body data-pagefind-filter="频道:赛事日历">
+    <!-- Header -->
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+      <div class="space-y-1.5">
+        <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">进行中摄影赛事日历</h1>
+        <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">
+          已自动剔除 <code class="font-mono-tabular text-xs">deadline &lt; today</code> 的过期赛事（默认按截稿日期升序排列）。
+        </p>
+      </div>
+      <div class="text-xs font-mono-tabular text-[var(--text-muted)]">
+        当前可投稿 <strong class="text-[var(--accent-primary)]">{items.length}</strong> 场 · as_of: {contestsData.as_of}
+      </div>
+    </header>
+
+    <!-- Disclaimer Strip -->
+    <div class="rounded-[var(--radius-sm)] border border-[rgba(229,169,60,0.35)] bg-[rgba(229,169,60,0.08)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+      <strong class="text-[var(--status-warning)]">参赛提示：</strong>
+      {contestsData.disclaimer} 数据快照截至 <span class="font-mono-tabular text-[var(--text-primary)]">{contestsData.as_of}</span>。
+    </div>
+
+    <!-- Filter Bar -->
+    <section class="sticky top-14 z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[rgba(26,28,31,0.95)] backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-[var(--text-muted)] mr-1">区域</span>
+          {['ALL', '国际', '国内'].map((r, i) => (
+            <button type="button" data-cfilter="region" data-cval={r} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+              {r === 'ALL' ? '全部' : r}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-[var(--text-muted)] mr-1">费用</span>
+          {[
+            { val: 'ALL', label: '全部' },
+            { val: 'free', label: '免费' },
+            { val: 'paid', label: '付费' },
+            { val: 'unknown', label: '费用未获取' },
+          ].map((f, i) => (
+            <button type="button" data-cfilter="fee" data-cval={f.val} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-[var(--text-muted)] mr-1">级别</span>
+          {['ALL', '新手友好', '进阶', '专业'].map((lv, i) => (
+            <button type="button" data-cfilter="level" data-cval={lv} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+              {lv === 'ALL' ? '全部' : lv}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
+          <input type="checkbox" id="contests-bookmark-only" class="accent-[#E0A443] cursor-pointer" />
+          <span>仅看收藏</span>
+        </label>
+        <span class="text-xs font-mono-tabular text-[var(--text-secondary)]">
+          命中 <strong id="contests-hit-count" class="text-[var(--accent-primary)]">{items.length}</strong> 场
+        </span>
+        <button
+          type="button"
+          id="contests-reset-btn"
+          class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          重置
+        </button>
+      </div>
+    </section>
+
+    <!-- Wide 3-Segment Contest Rows -->
+    {items.length > 0 ? (
+      <>
+        <div id="contests-list" class="space-y-3">
+          {items.map((c) => (
+            <article
+              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 flex flex-col lg:flex-row lg:items-center gap-5 hover:border-[var(--border-strong)] transition-colors"
+              data-contest-row
+              data-contest-id={c.id}
+              data-region={c.region}
+              data-fee={c.feeFilterValue}
+              data-level={c.level}
+              data-deadline={c.deadline}
+            >
+              <!-- Left Segment (156px): Countdown + Exact Date -->
+              <div class="w-full lg:w-[156px] shrink-0 flex lg:flex-col items-center lg:items-start justify-between gap-2">
+                <span class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-mono-tabular ${c.countdownStyle}`}>
+                  {c.days_remaining === 0
+                    ? '今日截稿'
+                    : `剩余 ${String(c.days_remaining).padStart(2, '0')} 天`}
+                </span>
+                <div class="text-xs font-mono-tabular text-[var(--text-muted)]">
+                  截止 {c.deadline}
+                </div>
+              </div>
+
+              <!-- Middle Segment (Flex): Name, Organizer, Categories, Prize/Eligibility -->
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                    {c.region}
+                  </span>
+                  <h2 class="m-0 text-[15.5px] font-semibold text-[var(--text-primary)] leading-snug">
+                    {c.name}
+                  </h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+                  <span>
+                    主办方：{c.organizer && c.organizer !== '未获取' ? c.organizer : '未获取'}
+                  </span>
+                  <span>·</span>
+                  <span class="flex flex-wrap items-center gap-1">
+                    {c.categories.map((cat) => (
+                      <span class="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                        {cat}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+
+                <div class="text-[12.5px] text-[var(--text-secondary)] truncate" title={c.prize_summary !== '未获取' ? c.prize_summary : c.eligibility}>
+                  {c.prize_summary && c.prize_summary !== '未获取'
+                    ? `奖项：${c.prize_summary}`
+                    : c.eligibility && c.eligibility !== '未获取'
+                    ? `要求：${c.eligibility}`
+                    : '奖项与参赛资格：未获取（请以官网最新简章为准）'}
+                </div>
+              </div>
+
+              <!-- Right Segment (240px+): Fee Badge, Level, Bookmark, Official URL -->
+              <div class="w-full lg:w-[270px] shrink-0 flex flex-wrap lg:flex-col items-center lg:items-end justify-between gap-2.5">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  {c.isUnknownFee ? (
+                    <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      费用未获取（以官网为准）
+                    </span>
+                  ) : c.isFree ? (
+                    <span class="rounded-full border border-[rgba(69,179,124,0.45)] bg-[rgba(69,179,124,0.12)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--status-success)]">
+                      免费参赛
+                    </span>
+                  ) : (
+                    <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-mono-tabular text-[var(--text-primary)]">
+                      {c.entry_fee}
+                    </span>
+                  )}
+
+                  {c.level && c.level !== '未获取' ? (
+                    <span
+                      class={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                        c.level === '新手友好'
+                          ? 'border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {c.level}
+                    </span>
+                  ) : (
+                    <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      难度未获取
+                    </span>
+                  )}
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-bookmark-contest={c.id}
+                    aria-label="收藏赛事"
+                    class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
+                  >
+                    ☆ 收藏
+                  </button>
+                  <a
+                    href={c.official_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.24)] transition-colors"
+                  >
+                    前往官网 ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div id="contests-empty-state" class="hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
+          <div class="text-base font-semibold text-[var(--text-primary)]">当前筛选条件下暂无匹配赛事</div>
+          <button
+            type="button"
+            id="contests-empty-reset"
+            class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--text-inverse)] cursor-pointer"
+          >
+            清空筛选条件
+          </button>
+        </div>
+      </>
+    ) : (
+      <div class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-12 text-center space-y-2">
+        <div class="text-base font-semibold text-[var(--text-primary)]">当前暂无进行中赛事</div>
+        <p class="m-0 text-xs text-[var(--text-muted)]">请运行 <code>py -3 scripts/fetch_contests.py</code> 更新赛事快照。</p>
+      </div>
+    )}
+  </div>
+
+  <style>
+    .c-pill {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      padding: 4px 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .c-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .c-pill-active {
+      border-radius: 999px;
+      border: 1px solid rgba(224, 164, 67, 0.45);
+      background-color: var(--accent-soft);
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      cursor: pointer;
+    }
+  </style>
+
+  <script>
+    import { getBookmarks, STATE_EVENT, toggleBookmark } from '../../lib/storage';
+
+    const state = {
+      region: 'ALL',
+      fee: 'ALL',
+      level: 'ALL',
+      bookmarksOnly: false,
+    };
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-contest-row]'));
+    const hitCountEl = document.getElementById('contests-hit-count');
+    const emptyEl = document.getElementById('contests-empty-state');
+    const bookmarkCheckbox = document.getElementById('contests-bookmark-only') as HTMLInputElement | null;
+
+    function syncContestBookmarks() {
+      const saved = new Set(getBookmarks().contests);
+      document.querySelectorAll<HTMLButtonElement>('[data-bookmark-contest]').forEach((btn) => {
+        const id = btn.dataset.bookmarkContest || '';
+        const active = saved.has(id);
+        btn.textContent = active ? '★ 已收藏' : '☆ 收藏';
+        btn.style.color = active ? '#E0A443' : '';
+        btn.style.borderColor = active ? 'rgba(224,164,67,0.55)' : '';
+      });
+    }
+
+    function applyContestFilters() {
+      const saved = new Set(getBookmarks().contests);
+      let count = 0;
+      rows.forEach((row) => {
+        const okRegion = state.region === 'ALL' || row.dataset.region === state.region;
+        const okFee = state.fee === 'ALL' || row.dataset.fee === state.fee;
+        const okLevel = state.level === 'ALL' || row.dataset.level === state.level;
+        const okBookmark = !state.bookmarksOnly || saved.has(row.dataset.contestId || '');
+        const show = okRegion && okFee && okLevel && okBookmark;
+        row.classList.toggle('hidden', !show);
+        if (show) count += 1;
+      });
+      if (hitCountEl) hitCountEl.textContent = String(count);
+      if (emptyEl) emptyEl.classList.toggle('hidden', count > 0);
+    }
+
+    function updateButtons() {
+      document.querySelectorAll<HTMLButtonElement>('[data-cfilter]').forEach((btn) => {
+        const grp = btn.dataset.cfilter as 'region' | 'fee' | 'level';
+        const val = btn.dataset.cval || 'ALL';
+        btn.className = state[grp] === val ? 'c-pill-active' : 'c-pill';
+      });
+    }
+
+    function resetContests() {
+      state.region = 'ALL';
+      state.fee = 'ALL';
+      state.level = 'ALL';
+      state.bookmarksOnly = false;
+      if (bookmarkCheckbox) bookmarkCheckbox.checked = false;
+      updateButtons();
+      applyContestFilters();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-cfilter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const grp = btn.dataset.cfilter as 'region' | 'fee' | 'level';
+        state[grp] = btn.dataset.cval || 'ALL';
+        updateButtons();
+        applyContestFilters();
+      });
+    });
+
+    bookmarkCheckbox?.addEventListener('change', () => {
+      state.bookmarksOnly = bookmarkCheckbox.checked;
+      applyContestFilters();
+    });
+
+    document.getElementById('contests-reset-btn')?.addEventListener('click', resetContests);
+    document.getElementById('contests-empty-reset')?.addEventListener('click', resetContests);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-bookmark-contest]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleBookmark('contests', btn.dataset.bookmarkContest || '');
+        syncContestBookmarks();
+        if (state.bookmarksOnly) applyContestFilters();
+      });
+    });
+
+    syncContestBookmarks();
+    applyContestFilters();
+    window.addEventListener(STATE_EVENT, syncContestBookmarks);
+  </script>
+</BaseLayout>

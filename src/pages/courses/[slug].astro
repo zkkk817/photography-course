@@ -1,0 +1,484 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BeforeAfterSlider from '../../components/BeforeAfterSlider.astro';
+import ExifCard from '../../components/ExifCard.astro';
+import LightingDiagram from '../../components/LightingDiagram.astro';
+import Checklist from '../../components/Checklist.astro';
+import QuizCard from '../../components/QuizCard.astro';
+import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  const sorted = [...courses].sort((a, b) => a.data.order - b.data.order);
+  return sorted.map((course, idx) => ({
+    params: { slug: course.data.id },
+    props: {
+      course,
+      prevCourse: idx > 0 ? sorted[idx - 1] : null,
+      nextCourse: idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    },
+  }));
+}
+
+const { course, prevCourse, nextCourse } = Astro.props;
+const { Content } = await render(course);
+const d = course.data;
+
+const allGlossary = await getCollection('glossary');
+const glossaryMap = new Map(allGlossary.map((g) => [g.data.slug, g.data]));
+const relatedGlossary = d.glossaryTerms
+  .map((slug) => glossaryMap.get(slug))
+  .filter((g): g is NonNullable<typeof g> => Boolean(g));
+
+const blocks = [
+  { num: 1, id: 'sec-1', label: '1. 目标样片' },
+  { num: 2, id: 'sec-2', label: '2. 核心 3 条' },
+  { num: 3, id: 'sec-3', label: '3. 参数逻辑' },
+  { num: 4, id: 'sec-4', label: '4. 机位构图' },
+  { num: 5, id: 'sec-5', label: '5. 光线灯位' },
+  { num: 6, id: 'sec-6', label: '6. 后期思路' },
+  { num: 7, id: 'sec-7', label: '7. 拍摄练习' },
+  { num: 8, id: 'sec-8', label: '8. 自检与自测' },
+];
+
+const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
+---
+
+<BaseLayout title={`${d.id} ${d.title}`} description={d.summary} activeNav="courses">
+  <div class="gallery-container py-8">
+    <!-- 1440px: 3-column (248px | minmax(0, 780px) | 200px); 1280px (<=1360px): 2-column (232px | minmax(0, 1fr)) -->
+    <div class="grid grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[248px_minmax(0,780px)_200px] xl:grid-cols-[248px_minmax(0,780px)_200px] max-[1360px]:xl:grid-cols-[232px_minmax(0,1fr)] gap-7 items-start">
+      <!-- Left Sticky Stage Navigation -->
+      <aside class="sticky top-20 hidden lg:block max-h-[calc(100vh-104px)] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+          <a href="/courses" class="text-xs font-semibold text-[var(--text-primary)] no-underline hover:text-[var(--accent-primary)]">
+            ← 全部课程地图
+          </a>
+          <span class="font-mono-tabular text-[11px] text-[var(--accent-primary)]" id="sidebar-mvp-ratio">0/12</span>
+        </div>
+
+        <div class="space-y-3.5">
+          {coreStages.map((stage) => (
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {stage.shortTitle}
+              </div>
+              <ul class="m-0 list-none p-0 space-y-1">
+                {stage.lessons.map((l) => {
+                  const isCurrent = l.id === d.id;
+                  if (l.mvp) {
+                    return (
+                      <li>
+                        <a
+                          href={`/courses/${l.id}`}
+                          class={`flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs no-underline transition-colors ${
+                            isCurrent
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold border border-[rgba(224,164,67,0.4)]'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] border border-transparent'
+                          }`}
+                        >
+                          <span class="truncate">
+                            <span class="font-mono-tabular mr-1.5">{l.id}</span>
+                            {l.title}
+                          </span>
+                          <span class="hidden h-2 w-2 shrink-0 rounded-full bg-[var(--status-success)]" data-nav-done-dot={l.id}></span>
+                        </a>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li
+                      title="v1.5 规划中"
+                      class="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1 text-[11.5px] text-[var(--text-muted)] opacity-55 cursor-not-allowed"
+                    >
+                      <span class="truncate">
+                        <span class="font-mono-tabular mr-1.5">{l.id}</span>
+                        {l.title}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="border-t border-[var(--border-subtle)] pt-3">
+          <a
+            href="/courses/mistakes"
+            class="flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <span>我的错题本</span>
+            <span class="font-mono-tabular text-[var(--status-warning)]" id="sidebar-mistake-count">0</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Lesson Content -->
+      <article class="min-w-0 space-y-8" data-pagefind-body data-pagefind-filter="频道:系统课程">
+        <!-- Lesson Header -->
+        <header class="space-y-3 border-b border-[var(--border-subtle)] pb-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+            <a href="/courses" class="hover:text-[var(--accent-primary)] no-underline text-[var(--text-muted)]">系统课程</a>
+            <span>/</span>
+            <span>{d.stageTitle}</span>
+            <span>/</span>
+            <span class="font-mono-tabular text-[var(--accent-primary)]">{d.id}</span>
+          </div>
+
+          <h1 class="m-0 text-2xl font-semibold leading-snug text-[var(--text-primary)]">
+            {d.title}
+          </h1>
+          <p class="m-0 text-[15px] text-[var(--text-secondary)]">{d.subtitle}</p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[var(--text-secondary)]">
+              难度：{d.difficulty}
+            </span>
+            <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-tabular text-[var(--text-secondary)]">
+              预计 {d.readingTime}
+            </span>
+            <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-tabular text-[var(--text-muted)]">
+              更新于 {d.updatedAt}
+            </span>
+            <button
+              type="button"
+              id="manual-complete-btn"
+              class="ml-auto rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
+            >
+              标记本课已学
+            </button>
+          </div>
+
+          <!-- Compact Horizontal 8-Block Anchor Pills (visible when <=1360px where right rail hides) -->
+          <div class="hidden max-[1360px]:flex flex-wrap items-center gap-1.5 pt-2">
+            {blocks.map((b) => (
+              <a
+                href={`#${b.id}`}
+                class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                {b.label}
+              </a>
+            ))}
+          </div>
+        </header>
+
+        <!-- Block 1: Target Sample Photo + Intro -->
+        <section id="sec-1" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">1. 本课目标样片</h2>
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <button
+              type="button"
+              id="course-cover-btn"
+              class="block w-full aspect-[16/10] bg-[var(--bg-photo-mat)] p-3 cursor-zoom-in border-0 text-left relative group"
+              aria-label="在灯箱中放大查看目标样片"
+            >
+              <img
+                src={d.cover.src}
+                alt={d.cover.alt}
+                class="h-full w-full object-contain"
+              />
+              <span class="absolute bottom-3 right-3 rounded bg-[rgba(11,12,13,0.78)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]">
+                点击放大看原图 ↗
+              </span>
+            </button>
+            <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
+              <span>{d.cover.alt}</span>
+              <span>
+                Photo by <strong class="text-[var(--text-secondary)]">{d.cover.photographer}</strong> ·
+                <a href={d.cover.sourceUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--accent-primary)] hover:underline">
+                  {d.cover.source}
+                </a>
+                ({d.cover.license})
+              </span>
+            </figcaption>
+          </figure>
+          <div id="slot-sec-1" class="course-prose"></div>
+        </section>
+
+        <!-- Block 2: Core 3 Key Takeaways (Amber Left Bar Cards) -->
+        <section id="sec-2" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">2. 只记 3 条核心结论</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {d.keyTakeaways.slice(0, 3).map((point, idx) => (
+              <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--bg-surface)] p-4">
+                <div class="mb-1.5 font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">
+                  0{idx + 1}
+                </div>
+                <p class="m-0 text-[13.5px] leading-relaxed text-[var(--text-primary)]">{point}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Block 3: Principle & ExifCard -->
+        <section id="sec-3" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">3. 原理与参数逻辑</h2>
+          <ExifCard exif={d.exif} />
+          <div id="slot-sec-3" class="course-prose"></div>
+        </section>
+
+        <!-- Block 4: Camera Position & Composition Diagram -->
+        <section id="sec-4" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">4. 机位与构图示意图</h2>
+          <div id="slot-sec-4" class="course-prose"></div>
+        </section>
+
+        <!-- Block 5: Lighting Diagram -->
+        <section id="sec-5" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">5. 光线与灯位图解</h2>
+          <div id="slot-sec-5" class="course-prose"></div>
+        </section>
+
+        <!-- Block 6: Post-processing BeforeAfterSlider -->
+        <section id="sec-6" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">6. 后期调色思路</h2>
+          <BeforeAfterSlider
+            beforeSrc={d.beforeAfter.beforeSrc}
+            afterSrc={d.beforeAfter.afterSrc}
+            beforeLabel={d.beforeAfter.beforeLabel}
+            afterLabel={d.beforeAfter.afterLabel}
+            steps={d.beforeAfter.steps}
+            alt={d.title}
+          />
+          <div id="slot-sec-6" class="course-prose"></div>
+        </section>
+
+        <!-- Block 7: Executable Shooting Exercise -->
+        <section id="sec-7" class="space-y-4 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">7. 可执行拍摄练习</h2>
+          <div class="rounded-[var(--radius-md)] border border-[rgba(224,164,67,0.45)] bg-[var(--bg-surface)] p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
+                  实拍任务
+                </span>
+                <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)]">{d.exercise.title}</h3>
+              </div>
+              <button
+                type="button"
+                id="practice-done-btn"
+                class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--status-success)] cursor-pointer transition-colors"
+              >
+                标记已完成练习
+              </button>
+            </div>
+            <p class="m-0 text-[14px] leading-relaxed text-[var(--text-primary)]">{d.exercise.task}</p>
+            {d.exercise.acceptanceCriteria.length > 0 && (
+              <div class="rounded-[var(--radius-sm)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3.5 space-y-1.5">
+                <div class="text-xs font-semibold text-[var(--accent-primary)]">过关验收标准</div>
+                <ul class="m-0 space-y-1 pl-4 text-[13px] text-[var(--text-secondary)]">
+                  {d.exercise.acceptanceCriteria.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <div id="slot-sec-7" class="course-prose"></div>
+        </section>
+
+        <!-- Static MDX Content Host (visible in static HTML for Pagefind, relocated into slots before paint) -->
+        <div id="mdx-sections-host">
+          <Content />
+        </div>
+
+        <script is:inline>
+          (() => {
+            const host = document.getElementById('mdx-sections-host');
+            if (!host) return;
+            host.querySelectorAll('.course-prose-fragment[data-section]').forEach((frag) => {
+              const secNum = frag.getAttribute('data-section');
+              const target = document.getElementById('slot-sec-' + secNum);
+              if (target) target.appendChild(frag);
+            });
+            if (!host.children.length) host.remove();
+          })();
+        </script>
+
+        <!-- Block 8: Self-Check Checklist + 3-Question Quiz -->
+        <section id="sec-8" class="space-y-5 scroll-mt-20">
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">8. 拍砸自检清单与课末自测</h2>
+          <Checklist lessonId={d.id} items={d.selfCheck} />
+          <QuizCard lessonId={d.id} questions={d.quiz} />
+        </section>
+
+        <!-- Related Glossary Terms -->
+        {relatedGlossary.length > 0 && (
+          <section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">本课涉及核心术语</div>
+            <div class="flex flex-wrap gap-2">
+              {relatedGlossary.map((g) => (
+                <a
+                  href={`/glossary/${g.slug}`}
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--status-info)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <span>{g.term}</span>
+                  <span class="text-[11px] text-[var(--text-muted)]">{g.en}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Prev / Next Lesson Cards -->
+        <nav aria-label="上下课导航" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--border-subtle)]">
+          {prevCourse ? (
+            <a
+              href={`/courses/${prevCourse.data.id}`}
+              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors"
+            >
+              <div class="text-xs text-[var(--text-muted)]">← 上一课</div>
+              <div class="mt-1 text-[14px] font-semibold text-[var(--text-primary)]">
+                <span class="font-mono-tabular text-[var(--accent-primary)] mr-1.5">{prevCourse.data.id}</span>
+                {prevCourse.data.title}
+              </div>
+            </a>
+          ) : (
+            <div></div>
+          )}
+          {nextCourse ? (
+            <a
+              href={`/courses/${nextCourse.data.id}`}
+              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-right no-underline hover:border-[var(--accent-primary)] transition-colors"
+            >
+              <div class="text-xs text-[var(--text-muted)]">下一课 →</div>
+              <div class="mt-1 text-[14px] font-semibold text-[var(--text-primary)]">
+                <span class="font-mono-tabular text-[var(--accent-primary)] mr-1.5">{nextCourse.data.id}</span>
+                {nextCourse.data.title}
+              </div>
+            </a>
+          ) : (
+            <div></div>
+          )}
+        </nav>
+      </article>
+
+      <!-- Right Sticky 8-Block Anchor TOC (visible at >1360px, e.g. 1440px) -->
+      <aside class="sticky top-20 hidden max-[1360px]:hidden xl:block rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">本课 8 步结构</div>
+        <ul class="m-0 list-none p-0 space-y-1">
+          {blocks.map((b) => (
+            <li>
+              <a
+                href={`#${b.id}`}
+                data-toc-link={b.id}
+                class="block rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                {b.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mount LightingDiagram enhancer script for MDX SVG figures -->
+  <div class="hidden"><LightingDiagram /></div>
+
+  <script define:vars={{ lessonId: d.id, cover: d.cover, lessonTitle: d.title, mvpIds: MVP_LESSON_IDS }}>
+    window.__COURSE_CONTEXT__ = { lessonId, cover, lessonTitle, mvpIds };
+  </script>
+
+  <script>
+    import {
+      getMistakes,
+      getProgress,
+      markLessonCompleted,
+      setLastVisitedLesson,
+      STATE_EVENT,
+      togglePracticeDone,
+    } from '../../lib/storage';
+
+    const ctx = (window as unknown as {
+      __COURSE_CONTEXT__?: {
+        lessonId: string;
+        lessonTitle: string;
+        mvpIds: string[];
+        cover: { src: string; alt: string; photographer: string; source: string; sourceUrl: string; license: string };
+      };
+    }).__COURSE_CONTEXT__;
+
+    if (ctx) {
+      setLastVisitedLesson(ctx.lessonId);
+
+      const coverBtn = document.getElementById('course-cover-btn');
+      coverBtn?.addEventListener('click', () => {
+        const opener = (window as unknown as { openPhotoLightbox?: (o: unknown) => void }).openPhotoLightbox;
+        if (typeof opener === 'function') {
+          opener({
+            mode: 'single',
+            startIndex: 0,
+            triggerEl: coverBtn,
+            items: [
+              {
+                src: ctx.cover.src,
+                title: `${ctx.lessonId} · ${ctx.lessonTitle}`,
+                subtitle: '本课目标样片',
+                author: `摄影师：${ctx.cover.photographer}`,
+                badges: ['CC0 教学样片', ctx.cover.source],
+                description: ctx.cover.alt,
+                meta: [
+                  { label: '授权协议', value: ctx.cover.license },
+                  { label: '图库来源', value: ctx.cover.source },
+                ],
+                externalUrl: ctx.cover.sourceUrl,
+                sourceLabel: `${ctx.cover.source} · ${ctx.cover.photographer}`,
+              },
+            ],
+          });
+        }
+      });
+
+      const completeBtn = document.getElementById('manual-complete-btn');
+      const practiceBtn = document.getElementById('practice-done-btn');
+
+      const syncLessonUi = () => {
+        const { completedLessons, practiceDone } = getProgress();
+        const isDone = completedLessons.includes(ctx.lessonId);
+        const isPracticeDone = practiceDone.includes(ctx.lessonId);
+        const doneCount = completedLessons.filter((id) => ctx.mvpIds.includes(id)).length;
+
+        const ratioEl = document.getElementById('sidebar-mvp-ratio');
+        if (ratioEl) ratioEl.textContent = `${doneCount}/${ctx.mvpIds.length}`;
+
+        const mCountEl = document.getElementById('sidebar-mistake-count');
+        if (mCountEl) mCountEl.textContent = String(getMistakes().length);
+
+        document.querySelectorAll<HTMLElement>('[data-nav-done-dot]').forEach((dot) => {
+          const id = dot.dataset.navDoneDot || '';
+          dot.classList.toggle('hidden', !completedLessons.includes(id));
+        });
+
+        if (completeBtn) {
+          completeBtn.textContent = isDone ? '✓ 本课已学完（点击取消）' : '标记本课已学';
+          completeBtn.style.borderColor = isDone ? '#45B37C' : '';
+          completeBtn.style.color = isDone ? '#45B37C' : '';
+          completeBtn.style.backgroundColor = isDone ? 'rgba(69,179,124,0.12)' : '';
+        }
+
+        if (practiceBtn) {
+          practiceBtn.textContent = isPracticeDone ? '✓ 已完成实拍练习' : '标记已完成练习';
+          practiceBtn.style.borderColor = isPracticeDone ? '#45B37C' : '';
+          practiceBtn.style.color = isPracticeDone ? '#45B37C' : '';
+          practiceBtn.style.backgroundColor = isPracticeDone ? 'rgba(69,179,124,0.12)' : '';
+        }
+      };
+
+      completeBtn?.addEventListener('click', () => {
+        const isDone = getProgress().completedLessons.includes(ctx.lessonId);
+        markLessonCompleted(ctx.lessonId, !isDone);
+      });
+
+      practiceBtn?.addEventListener('click', () => {
+        togglePracticeDone(ctx.lessonId);
+      });
+
+      syncLessonUi();
+      window.addEventListener(STATE_EVENT, syncLessonUi);
+      window.addEventListener('storage', syncLessonUi);
+    }
+  </script>
+</BaseLayout>

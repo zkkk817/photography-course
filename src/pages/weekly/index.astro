@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WeeklyView from '../../components/WeeklyView.astro';
+import { loadWeeklyIndex, loadWeeklySnapshot } from '../../lib/data';
+
+const index = loadWeeklyIndex();
+const latestWeek = index.latest_week || index.weeks[0]?.week_id || '';
+const snapshot = latestWeek ? loadWeeklySnapshot(latestWeek) : null;
+---
+
+<BaseLayout title="每周精选评析" activeNav="weekly" asOf={snapshot?.as_of ?? index.as_of}>
+  <WeeklyView snapshot={snapshot} index={index} />
+</BaseLayout>

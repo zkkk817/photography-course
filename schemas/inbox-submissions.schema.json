@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "InboxSubmissionItem": {
+      "additionalProperties": false,
+      "properties": {
+        "group_slug": {
+          "title": "Group Slug",
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "小红书",
+            "抖音",
+            "其他人工投喂"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "series_title": {
+          "title": "Series Title",
+          "type": "string"
+        },
+        "photographer": {
+          "title": "Photographer",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "local_images": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 3,
+          "title": "Local Images",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "template_example",
+            "consumed",
+            "disabled"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_slug",
+        "platform",
+        "series_title",
+        "photographer",
+        "source_url",
+        "local_images",
+        "status"
+      ],
+      "title": "InboxSubmissionItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "week_id": {
+      "title": "Week Id",
+      "type": "string"
+    },
+    "sixth_theme_override": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sixth Theme Override"
+    },
+    "override_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Reason"
+    },
+    "instructions": {
+      "title": "Instructions",
+      "type": "string"
+    },
+    "submissions": {
+      "items": {
+        "$ref": "#/$defs/InboxSubmissionItem"
+      },
+      "title": "Submissions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "week_id",
+    "instructions"
+  ],
+  "title": "InboxSubmissionsFile",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

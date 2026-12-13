@@ -1,0 +1,230 @@
+{
+  "$defs": {
+    "ContestItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 120,
+          "minLength": 3,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "organizer": {
+          "title": "Organizer",
+          "type": "string"
+        },
+        "region": {
+          "enum": [
+            "国际",
+            "国内"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Categories",
+          "type": "array"
+        },
+        "deadline": {
+          "title": "Deadline",
+          "type": "string"
+        },
+        "days_remaining": {
+          "minimum": 0,
+          "title": "Days Remaining",
+          "type": "integer"
+        },
+        "fee_type": {
+          "enum": [
+            "free",
+            "paid",
+            "mixed",
+            "unknown"
+          ],
+          "title": "Fee Type",
+          "type": "string"
+        },
+        "entry_fee": {
+          "title": "Entry Fee",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "新手友好",
+            "进阶",
+            "专业",
+            "未获取"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "prize_summary": {
+          "title": "Prize Summary",
+          "type": "string"
+        },
+        "eligibility": {
+          "title": "Eligibility",
+          "type": "string"
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "banner_url": {
+          "title": "Banner Url",
+          "type": "string"
+        },
+        "local_banner": {
+          "title": "Local Banner",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "organizer",
+        "region",
+        "categories",
+        "deadline",
+        "days_remaining",
+        "fee_type",
+        "entry_fee",
+        "level",
+        "prize_summary",
+        "eligibility",
+        "official_url",
+        "banner_url",
+        "local_banner",
+        "source",
+        "source_url",
+        "as_of"
+      ],
+      "title": "ContestItem",
+      "type": "object"
+    },
+    "SourceStatusEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "source_key": {
+          "title": "Source Key",
+          "type": "string"
+        },
+        "source_name": {
+          "title": "Source Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fetched_count": {
+          "minimum": 0,
+          "title": "Fetched Count",
+          "type": "integer"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_key",
+        "source_name",
+        "status",
+        "fetched_count",
+        "source_url"
+      ],
+      "title": "SourceStatusEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "module": {
+      "const": "contests",
+      "default": "contests",
+      "title": "Module",
+      "type": "string"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "type": "string"
+    },
+    "expired_filtered_count": {
+      "minimum": 0,
+      "title": "Expired Filtered Count",
+      "type": "integer"
+    },
+    "source_status": {
+      "items": {
+        "$ref": "#/$defs/SourceStatusEntry"
+      },
+      "minItems": 1,
+      "title": "Source Status",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ContestItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "as_of",
+    "generated_at",
+    "disclaimer",
+    "expired_filtered_count",
+    "source_status",
+    "items"
+  ],
+  "title": "ContestsSnapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

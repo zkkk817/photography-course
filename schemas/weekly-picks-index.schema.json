@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "WeeklyPicksIndexEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "week_id": {
+          "title": "Week Id",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        },
+        "slot6_slug": {
+          "title": "Slot6 Slug",
+          "type": "string"
+        },
+        "slot6_label_zh": {
+          "title": "Slot6 Label Zh",
+          "type": "string"
+        },
+        "completed_critiques": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Completed Critiques",
+          "type": "integer"
+        },
+        "total_groups": {
+          "maximum": 6,
+          "minimum": 6,
+          "title": "Total Groups",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "week_id",
+        "file",
+        "as_of",
+        "slot6_slug",
+        "slot6_label_zh",
+        "completed_critiques",
+        "total_groups"
+      ],
+      "title": "WeeklyPicksIndexEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "module": {
+      "const": "weekly_picks_index",
+      "default": "weekly_picks_index",
+      "title": "Module",
+      "type": "string"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "latest_week": {
+      "title": "Latest Week",
+      "type": "string"
+    },
+    "weeks": {
+      "items": {
+        "$ref": "#/$defs/WeeklyPicksIndexEntry"
+      },
+      "minItems": 1,
+      "title": "Weeks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "as_of",
+    "generated_at",
+    "latest_week",
+    "weeks"
+  ],
+  "title": "WeeklyPicksIndex",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

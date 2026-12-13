@@ -1,0 +1,102 @@
+---
+interface ChecklistItem {
+  symptom: string;
+  step: string;
+  fix: string;
+}
+
+interface Props {
+  lessonId: string;
+  items: ChecklistItem[];
+}
+
+const { lessonId, items } = Astro.props;
+---
+
+<div
+  class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+  data-checklist
+  data-lesson-id={lessonId}
+>
+  <div class="mb-4 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+    <div>
+      <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)]">拍砸自检清单（翻车定位排查）</h3>
+      <p class="mt-0.5 mb-0 text-xs text-[var(--text-muted)]">
+        实拍遇到问题时按现象勾选排查 · 已排查 <span class="font-mono-tabular text-[var(--accent-primary)]" data-checklist-count>0 / {items.length}</span>
+      </p>
+    </div>
+    <button
+      type="button"
+      class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+      data-checklist-reset
+    >
+      重置勾选
+    </button>
+  </div>
+
+  <div class="space-y-3">
+    {items.map((item, idx) => (
+      <label class="group flex items-start gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 cursor-pointer hover:border-[var(--border-strong)] transition-colors">
+        <input
+          type="checkbox"
+          class="mt-1 h-4 w-4 shrink-0 accent-[#E0A443] cursor-pointer"
+          data-checklist-index={idx}
+        />
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[14px] font-semibold text-[var(--text-primary)] group-has-[:checked]:line-through group-has-[:checked]:text-[var(--text-muted)]">
+              {item.symptom}
+            </span>
+            <span class="inline-flex items-center rounded-full border border-[rgba(224,164,67,0.35)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
+              {item.step}
+            </span>
+          </div>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+            {item.fix}
+          </p>
+        </div>
+      </label>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { getChecklistForLesson, setChecklistForLesson } from '../lib/storage';
+
+  document.querySelectorAll<HTMLElement>('[data-checklist]').forEach((root) => {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const lessonId = root.dataset.lessonId || '';
+    const checkboxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-checklist-index]'));
+    const countEl = root.querySelector<HTMLElement>('[data-checklist-count]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-checklist-reset]');
+
+    const renderCount = () => {
+      const checked = checkboxes.filter((cb) => cb.checked).length;
+      if (countEl) countEl.textContent = `${checked} / ${checkboxes.length}`;
+    };
+
+    const saved = new Set(getChecklistForLesson(lessonId));
+    checkboxes.forEach((cb) => {
+      const idx = Number(cb.dataset.checklistIndex);
+      cb.checked = saved.has(idx);
+      cb.addEventListener('change', () => {
+        const active = checkboxes
+          .filter((c) => c.checked)
+          .map((c) => Number(c.dataset.checklistIndex));
+        setChecklistForLesson(lessonId, active);
+        renderCount();
+      });
+    });
+    renderCount();
+
+    resetBtn?.addEventListener('click', () => {
+      checkboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      setChecklistForLesson(lessonId, []);
+      renderCount();
+    });
+  });
+</script>

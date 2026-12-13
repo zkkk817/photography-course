@@ -1,0 +1,70 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLessonMeta } from '../../data/curriculum';
+
+export async function getStaticPaths() {
+  const terms = await getCollection('glossary');
+  return terms.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={`${d.term} (${d.en}) · 术语表`} description={d.shortDef} activeNav="courses">
+  <div class="gallery-container py-8">
+    <article class="mx-auto max-w-[760px] space-y-6" data-pagefind-body data-pagefind-filter="频道:术语表">
+      <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+        <a href="/glossary" class="no-underline text-[var(--text-muted)] hover:text-[var(--accent-primary)]">术语表</a>
+        <span>/</span>
+        <span>{d.category}</span>
+      </div>
+
+      <header class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">{d.term}</h1>
+          <span class="font-mono-tabular text-sm text-[var(--accent-primary)]">{d.en}</span>
+        </div>
+        <p class="m-0 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{d.shortDef}</p>
+      </header>
+
+      <div class="course-prose rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <Content />
+      </div>
+
+      {d.relatedLessons.length > 0 && (
+        <section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+          <h2 class="m-0 text-sm font-semibold text-[var(--text-primary)]">关联系统课程</h2>
+          <div class="flex flex-wrap gap-2">
+            {d.relatedLessons.map((lid) => {
+              const meta = getLessonMeta(lid);
+              if (meta?.mvp) {
+                return (
+                  <a
+                    href={`/courses/${lid}`}
+                    class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]"
+                  >
+                    <span class="font-mono-tabular">{lid}</span>
+                    <span>{meta.title}</span>
+                    <span>→</span>
+                  </a>
+                );
+              }
+              return (
+                <span class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
+                  <span class="font-mono-tabular">{lid}</span>
+                  <span>{meta ? meta.title : '规划中'}</span>
+                </span>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,570 @@
+---
+import { getLessonMeta } from '../data/curriculum';
+import { decodeHtmlEntities, type WeeklyIndex, type WeeklySnapshot } from '../lib/data';
+
+interface Props {
+  snapshot: WeeklySnapshot | null;
+  index: WeeklyIndex;
+}
+
+const { snapshot, index } = Astro.props;
+
+const weeks = index.weeks;
+const currentWeekIdx = snapshot ? weeks.findIndex((w) => w.week_id === snapshot.week_id) : -1;
+const prevWeek = currentWeekIdx >= 0 && currentWeekIdx < weeks.length - 1 ? weeks[currentWeekIdx + 1] : null;
+const nextWeek = currentWeekIdx > 0 ? weeks[currentWeekIdx - 1] : null;
+
+const lessonTitleMap = Object.fromEntries(
+  (snapshot?.groups ?? [])
+    .flatMap((g) => g.related_lesson_ids)
+    .map((id) => [id, getLessonMeta(id)?.title || id])
+);
+
+const decodedGroups = (snapshot?.groups ?? []).map((g) => ({
+  ...g,
+  series_title: decodeHtmlEntities(g.series_title),
+  summary: decodeHtmlEntities(g.summary),
+  photos: g.photos.map((p) => ({
+    ...p,
+    title: decodeHtmlEntities(p.title),
+  })),
+}));
+
+const critiqueDimensions = [
+  { key: 'narrative_and_theme', num: '01', title: '组图叙事与主题' },
+  { key: 'camera_and_composition', num: '02', title: '机位与构图拆解' },
+  { key: 'lighting_and_tone', num: '03', title: '光线与影调分析' },
+  { key: 'exposure_and_prep_logic', num: '04', title: '参数逻辑与前期准备' },
+  { key: 'post_and_takeaway', num: '05', title: '后期色彩与小白可偷学的一招' },
+] as const;
+---
+
+<div class="gallery-container py-8 space-y-6" data-pagefind-body data-pagefind-filter="频道:每周精选">
+  {snapshot ? (
+    <>
+      <!-- Header & Week Controls -->
+      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">每周精选评析</h1>
+            <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">
+              {snapshot.week_id}
+            </span>
+            <span id="weekly-track-badge" class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+              {decodedGroups[0]?.track === 'inbox_manual' ? '人工投喂精选' : '公开源自动采集'}
+            </span>
+          </div>
+          <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">{snapshot.copyright_notice}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-mono-tabular text-[var(--text-muted)] mr-1">as_of: {snapshot.as_of}</span>
+
+          {prevWeek ? (
+            <a
+              href={`/weekly/${prevWeek.week_id}`}
+              class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+            >
+              ← 上一期
+            </a>
+          ) : (
+            <span class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] opacity-50 cursor-not-allowed">
+              ← 上一期
+            </span>
+          )}
+
+          <select
+            id="weekly-week-select"
+            aria-label="选择期数"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 font-mono-tabular text-xs text-[var(--text-primary)] cursor-pointer"
+          >
+            {weeks.map((w) => (
+              <option value={w.week_id} selected={w.week_id === snapshot.week_id}>
+                {w.week_id}（{w.slot6_label_zh}）
+              </option>
+            ))}
+          </select>
+
+          {nextWeek ? (
+            <a
+              href={`/weekly/${nextWeek.week_id}`}
+              class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+            >
+              下一期 →
+            </a>
+          ) : (
+            <span class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] opacity-50 cursor-not-allowed">
+              下一期 →
+            </span>
+          )}
+        </div>
+      </header>
+
+      <!-- 6-Group Horizontal Tab Bar (5 Fixed + 1 Rotating) + Rotation Table Popover -->
+      <section class="relative flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="每周精选 6 大组别">
+          {decodedGroups.map((g, idx) => {
+            const isActive = idx === 0;
+            const rotating = g.is_rotating_slot;
+            return (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive ? 'true' : 'false'}
+                data-weekly-tab={idx}
+                data-group-slug={g.group_slug}
+                data-rotating={rotating ? 'true' : 'false'}
+                class={`rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                  rotating
+                    ? 'border border-dashed border-[rgba(224,164,67,0.65)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]'
+                    : isActive
+                    ? 'border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {rotating ? `★ 本周轮换：${g.group_label_zh}` : `${g.group_label_zh} (${g.photos.length})`}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          id="rotation-schedule-btn"
+          aria-expanded="false"
+          class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+        >
+          <span>7 主题轮换表 (week % 7 = {snapshot.rotation.rotation_index})</span>
+          <span>▾</span>
+        </button>
+
+        <!-- Rotation Schedule Popover -->
+        <div
+          id="rotation-popover"
+          class="hidden absolute right-0 top-11 z-30 w-full max-w-[520px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl space-y-2.5"
+        >
+          <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <span class="text-xs font-semibold text-[var(--text-primary)]">
+              第 6 组「7 主题按 ISO 周数轮换表」（{snapshot.rotation.formula}）
+            </span>
+            <span class="font-mono-tabular text-[11px] text-[var(--accent-primary)]">
+              W{snapshot.iso_week} % 7 = {snapshot.rotation.rotation_index}
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            {snapshot.rotation.pool.map((item) => {
+              const isCurrent = item.slug === snapshot.rotation.active_slot6_slug;
+              return (
+                <div
+                  class={`flex items-start justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-xs ${
+                    isCurrent
+                      ? 'border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)]'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                  }`}
+                >
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono-tabular font-semibold text-[var(--accent-primary)]">{item.index}</span>
+                    <span class="font-semibold text-[var(--text-primary)]">{item.label_zh}</span>
+                  </div>
+                  <span class="text-[var(--text-secondary)] text-right">{item.focus}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Split Layout: 58% Left Sticky Photo Stage + 42% Right 5-Dimension Critique (kept side-by-side at 1280px & 1440px) -->
+      <section class="grid grid-cols-1 lg:grid-cols-[1.38fr_1fr] gap-6 items-start">
+        <!-- Left Sticky Photo Stage -->
+        <div class="lg:sticky lg:top-20 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+          <div class="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--bg-photo-mat)] p-3 flex items-center justify-center">
+            <img
+              id="weekly-stage-img"
+              src={decodedGroups[0]?.photos[0]?.local_image || ''}
+              alt={decodedGroups[0]?.photos[0]?.title || ''}
+              class="h-full w-full object-contain"
+            />
+            <div
+              id="weekly-stage-fallback"
+              class="hidden h-full w-full flex-col items-center justify-center gap-2 rounded border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-center p-6"
+            >
+              <span class="text-sm font-medium text-[var(--text-primary)]">本地缓存图暂未就绪</span>
+              <span class="text-xs text-[var(--text-muted)]">完整五维评析保留在右侧，可点击下方原帖外链查看</span>
+            </div>
+
+            <span
+              id="weekly-photo-counter"
+              class="absolute bottom-3 left-3 rounded bg-[rgba(11,12,13,0.82)] border border-[var(--border-subtle)] px-2.5 py-1 font-mono-tabular text-xs text-[var(--text-primary)]"
+            >
+              1 / {decodedGroups[0]?.photos.length || 0}
+            </span>
+
+            <button
+              type="button"
+              id="weekly-lightbox-btn"
+              class="absolute bottom-3 right-3 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[rgba(11,12,13,0.85)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-soft)] cursor-pointer"
+            >
+              灯箱看全图 ↗
+            </button>
+
+            <button
+              type="button"
+              id="weekly-bookmark-btn"
+              aria-label="收藏本组精选"
+              class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[rgba(11,12,13,0.82)] text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+            >
+              ☆
+            </button>
+          </div>
+
+          <!-- Filmstrip Thumbnails -->
+          <div id="weekly-filmstrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+          <!-- Series Info & External Source -->
+          <div class="border-t border-[var(--border-subtle)] pt-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="weekly-series-title" class="m-0 text-[16px] font-semibold text-[var(--text-primary)] leading-snug">
+                  {decodedGroups[0]?.series_title}
+                </h2>
+                <div id="weekly-series-meta" class="mt-1 text-xs text-[var(--text-muted)]">
+                  {decodedGroups[0]?.platform} · {decodedGroups[0]?.photographer}
+                </div>
+              </div>
+              <a
+                id="weekly-source-link"
+                href={decodedGroups[0]?.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              >
+                原帖来源 ↗
+              </a>
+            </div>
+            <p id="weekly-series-summary" class="m-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+              {decodedGroups[0]?.summary}
+            </p>
+            <div id="weekly-photo-exif" class="text-[11.5px] font-mono-tabular text-[var(--text-muted)]">
+              当前单图 EXIF：{decodedGroups[0]?.photos[0]?.exif || '未获取'}
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5-Dimension Structured Critique Panel -->
+        <div class="space-y-4">
+          <div id="weekly-pending-banner" class="hidden rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"></div>
+
+          <div id="weekly-critique-cards" class="space-y-3">
+            {critiqueDimensions.map((dim) => (
+              <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2" data-critique-dim={dim.key}>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">{dim.num}</span>
+                  <h3 class="m-0 text-[14.5px] font-semibold text-[var(--text-primary)]">{dim.title}</h3>
+                </div>
+                <p class="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]" data-critique-text={dim.key}></p>
+              </div>
+            ))}
+          </div>
+
+          <!-- Highlighted Actionable Beginner Tip -->
+          <div id="weekly-tip-card" class="rounded-[var(--radius-md)] border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] p-4 space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--accent-primary)]">★ 小白可偷学的一招</div>
+            <p id="weekly-tip-text" class="m-0 text-[13.5px] leading-relaxed text-[var(--text-primary)]"></p>
+          </div>
+
+          <!-- Related Lessons -->
+          <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">关联系统课程直达</div>
+            <div id="weekly-related-lessons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+    </>
+  ) : (
+    <div class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-12 text-center space-y-2">
+      <div class="text-base font-semibold text-[var(--text-primary)]">本周精选评析尚未生成</div>
+      <p class="m-0 text-xs text-[var(--text-muted)]">请运行 <code>py -3 scripts/fetch_weekly.py</code> 生成当周数据快照。</p>
+    </div>
+  )}
+</div>
+
+{snapshot && (
+  <script define:vars={{ decodedGroups, lessonTitleMap }}>
+    window.__WEEKLY_GROUPS__ = decodedGroups;
+    window.__WEEKLY_LESSON_TITLES__ = lessonTitleMap;
+  </script>
+)}
+
+<script>
+  import { getBookmarks, STATE_EVENT, toggleBookmark } from '../lib/storage';
+
+  interface WeeklyPhoto {
+    index: number;
+    title: string;
+    caption: string;
+    original_url: string;
+    local_image: string;
+    exif: string;
+  }
+
+  interface WeeklyGroup {
+    slot: number;
+    is_rotating_slot: boolean;
+    group_slug: string;
+    group_label_zh: string;
+    track: string;
+    series_id: string;
+    series_title: string;
+    photographer: string;
+    platform: string;
+    summary: string;
+    photos: WeeklyPhoto[];
+    critique_status: string;
+    critique_note: string;
+    critique: Record<string, string>;
+    related_lesson_ids: string[];
+    source: string;
+    source_url: string;
+    as_of: string;
+  }
+
+  const groups: WeeklyGroup[] =
+    (window as unknown as { __WEEKLY_GROUPS__?: WeeklyGroup[] }).__WEEKLY_GROUPS__ || [];
+  const lessonTitles: Record<string, string> =
+    (window as unknown as { __WEEKLY_LESSON_TITLES__?: Record<string, string> }).__WEEKLY_LESSON_TITLES__ || {};
+
+  if (groups.length > 0) {
+    const params = new URLSearchParams(window.location.search);
+    const reqSlug = params.get('group');
+    let groupIdx = Math.max(
+      0,
+      groups.findIndex((g) => g.group_slug === reqSlug)
+    );
+    let photoIdx = 0;
+
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-weekly-tab]'));
+    const stageImg = document.getElementById('weekly-stage-img') as HTMLImageElement | null;
+    const stageFallback = document.getElementById('weekly-stage-fallback');
+    const counterEl = document.getElementById('weekly-photo-counter');
+    const filmstripEl = document.getElementById('weekly-filmstrip');
+    const titleEl = document.getElementById('weekly-series-title');
+    const metaEl = document.getElementById('weekly-series-meta');
+    const summaryEl = document.getElementById('weekly-series-summary');
+    const exifEl = document.getElementById('weekly-photo-exif');
+    const sourceLink = document.getElementById('weekly-source-link') as HTMLAnchorElement | null;
+    const trackBadge = document.getElementById('weekly-track-badge');
+    const pendingBanner = document.getElementById('weekly-pending-banner');
+    const tipText = document.getElementById('weekly-tip-text');
+    const lessonsBox = document.getElementById('weekly-related-lessons');
+    const bookmarkBtn = document.getElementById('weekly-bookmark-btn');
+    const lightboxBtn = document.getElementById('weekly-lightbox-btn');
+    const weekSelect = document.getElementById('weekly-week-select') as HTMLSelectElement | null;
+    const rotBtn = document.getElementById('rotation-schedule-btn');
+    const rotPop = document.getElementById('rotation-popover');
+
+    weekSelect?.addEventListener('change', () => {
+      if (weekSelect.value) {
+        window.location.href = `/weekly/${weekSelect.value}`;
+      }
+    });
+
+    rotBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = rotPop?.classList.toggle('hidden');
+      rotBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (rotPop && !rotPop.classList.contains('hidden') && !rotPop.contains(e.target as Node)) {
+        rotPop.classList.add('hidden');
+        rotBtn?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    stageImg?.addEventListener('error', () => {
+      stageImg.classList.add('hidden');
+      stageFallback?.classList.remove('hidden');
+      stageFallback?.classList.add('flex');
+    });
+
+    function syncWeeklyBookmark() {
+      const g = groups[groupIdx];
+      if (!g || !bookmarkBtn) return;
+      const saved = new Set(getBookmarks().weekly);
+      const active = saved.has(g.series_id);
+      bookmarkBtn.textContent = active ? '★' : '☆';
+      bookmarkBtn.style.color = active ? '#E0A443' : '';
+      bookmarkBtn.style.borderColor = active ? 'rgba(224,164,67,0.55)' : '';
+    }
+
+    function renderStagePhoto() {
+      const g = groups[groupIdx];
+      const p = g?.photos[photoIdx];
+      if (!g || !p) return;
+
+      if (stageImg) {
+        if (p.local_image) {
+          stageFallback?.classList.add('hidden');
+          stageFallback?.classList.remove('flex');
+          stageImg.src = p.local_image;
+          stageImg.alt = p.title;
+          stageImg.classList.remove('hidden');
+        } else {
+          stageImg.classList.add('hidden');
+          stageFallback?.classList.remove('hidden');
+          stageFallback?.classList.add('flex');
+        }
+      }
+
+      if (counterEl) counterEl.textContent = `${photoIdx + 1} / ${g.photos.length}`;
+      if (exifEl) exifEl.textContent = `当前单图 EXIF：${p.exif || '未获取'}`;
+
+      if (filmstripEl) {
+        filmstripEl.querySelectorAll<HTMLButtonElement>('[data-film-idx]').forEach((btn) => {
+          const active = Number(btn.dataset.filmIdx) === photoIdx;
+          btn.style.borderColor = active ? '#E0A443' : '';
+          btn.style.opacity = active ? '1' : '0.6';
+        });
+      }
+    }
+
+    function renderGroup() {
+      const g = groups[groupIdx];
+      if (!g) return;
+      photoIdx = 0;
+
+      // Tabs
+      tabBtns.forEach((btn, idx) => {
+        const active = idx === groupIdx;
+        const rotating = btn.dataset.rotating === 'true';
+        btn.setAttribute('aria-selected', String(active));
+        if (rotating) {
+          btn.className = active
+            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-dashed border-[#E0A443] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+            : 'rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer border border-dashed border-[rgba(224,164,67,0.55)] bg-[var(--bg-surface)] text-[var(--accent-primary)]';
+        } else {
+          btn.className = active
+            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+            : 'rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
+        }
+      });
+
+      if (trackBadge) {
+        trackBadge.textContent = g.track === 'inbox_manual' ? '人工投喂精选' : '公开源自动采集';
+      }
+      if (titleEl) titleEl.textContent = g.series_title;
+      if (metaEl) metaEl.textContent = `${g.platform} · ${g.photographer}`;
+      if (summaryEl) summaryEl.textContent = g.summary;
+      if (sourceLink) sourceLink.href = g.source_url;
+
+      // Filmstrip
+      if (filmstripEl) {
+        filmstripEl.innerHTML = g.photos
+          .map(
+            (p, idx) => `
+          <button
+            type="button"
+            data-film-idx="${idx}"
+            aria-label="第 ${idx + 1} 张"
+            class="h-14 w-20 shrink-0 overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-photo-mat)] cursor-pointer transition-all"
+          >
+            <img src="${p.local_image}" alt="${p.title.replace(/"/g, '&quot;')}" class="h-full w-full object-cover" loading="lazy" />
+          </button>`
+          )
+          .join('');
+        filmstripEl.querySelectorAll<HTMLButtonElement>('[data-film-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            photoIdx = Number(btn.dataset.filmIdx);
+            renderStagePhoto();
+          });
+        });
+      }
+
+      // Critique
+      const isPending = g.critique_status === 'pending_vision_api';
+      if (pendingBanner) {
+        pendingBanner.classList.toggle('hidden', !isPending);
+        if (isPending) {
+          pendingBanner.textContent = g.critique_note || '当前组图五维评析暂未获取（等待视觉大模型补全）。';
+        }
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-critique-text]').forEach((el) => {
+        const key = el.dataset.critiqueText || '';
+        const val = g.critique[key] || '未获取';
+        el.textContent = val === '未获取' ? '未获取（待视觉大模型补全）' : val;
+        el.style.color = val === '未获取' ? 'var(--text-muted)' : '';
+      });
+
+      if (tipText) {
+        const tip = g.critique.actionable_tip_for_beginner || '未获取';
+        tipText.textContent = tip === '未获取' ? '未获取（待视觉大模型补全）' : tip;
+      }
+
+      if (lessonsBox) {
+        lessonsBox.innerHTML = g.related_lesson_ids
+          .map(
+            (lid) =>
+              `<a href="/courses/${lid}" class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]">
+                <span class="font-mono-tabular">${lid}</span>
+                <span>${lessonTitles[lid] || ''}</span>
+                <span>→</span>
+              </a>`
+          )
+          .join('');
+      }
+
+      renderStagePhoto();
+      syncWeeklyBookmark();
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        groupIdx = Number(btn.dataset.weeklyTab);
+        renderGroup();
+      });
+    });
+
+    bookmarkBtn?.addEventListener('click', () => {
+      const g = groups[groupIdx];
+      if (!g) return;
+      toggleBookmark('weekly', g.series_id);
+      syncWeeklyBookmark();
+    });
+
+    lightboxBtn?.addEventListener('click', () => {
+      const g = groups[groupIdx];
+      if (!g) return;
+      const opener = (window as unknown as { openPhotoLightbox?: (o: unknown) => void }).openPhotoLightbox;
+      if (typeof opener === 'function') {
+        opener({
+          mode: 'series',
+          startIndex: photoIdx,
+          triggerEl: lightboxBtn,
+          items: g.photos.map((p) => ({
+            src: p.local_image,
+            title: p.title,
+            subtitle: `${g.group_label_zh} · ${g.series_title}`,
+            author: `${g.platform} · ${g.photographer}`,
+            badges: [g.group_label_zh, g.track === 'inbox_manual' ? '人工投喂' : '公开源'],
+            description: g.summary,
+            meta: [
+              { label: 'EXIF 参数', value: p.exif || '未获取' },
+              { label: '数据快照', value: g.as_of },
+            ],
+            lessons: g.related_lesson_ids.map((lid) => ({
+              id: lid,
+              label: `${lid} ${lessonTitles[lid] || ''}`.trim(),
+            })),
+            externalUrl: g.source_url,
+            sourceLabel: `来源：${g.source}`,
+          })),
+        });
+      }
+    });
+
+    renderGroup();
+    window.addEventListener(STATE_EVENT, syncWeeklyBookmark);
+  }
+</script>

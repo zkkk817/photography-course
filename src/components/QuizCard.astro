@@ -1,0 +1,219 @@
+---
+interface QuizQuestion {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
+interface Props {
+  lessonId: string;
+  questions: QuizQuestion[];
+}
+
+const { lessonId, questions } = Astro.props;
+const optionLetters = ['A', 'B', 'C', 'D'];
+---
+
+<div
+  class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+  data-quiz-card
+  data-lesson-id={lessonId}
+  data-quiz-json={JSON.stringify(questions)}
+>
+  <div class="mb-4 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+    <div>
+      <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)]">课末 3 题自测（错题自动入本）</h3>
+      <p class="mt-0.5 mb-0 text-xs text-[var(--text-muted)]">
+        提交后自动记录本课完成度至 <code class="font-mono-tabular text-[var(--text-secondary)]">X/12</code>，答错题目自动加入错题本复习
+      </p>
+    </div>
+    <span class="hidden rounded-full px-3 py-1 text-xs font-semibold font-mono-tabular" data-quiz-score-badge></span>
+  </div>
+
+  <div class="hidden mb-4 rounded-[var(--radius-sm)] border border-[rgba(229,169,60,0.45)] bg-[rgba(229,169,60,0.1)] px-3.5 py-2.5 text-xs text-[var(--status-warning)]" data-quiz-warning></div>
+
+  <div class="space-y-5">
+    {questions.map((q, qIdx) => (
+      <fieldset class="m-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4" data-quiz-question={qIdx}>
+        <legend class="px-1 text-[14.5px] font-semibold text-[var(--text-primary)] leading-snug">
+          <span class="mr-1.5 font-mono-tabular text-[var(--accent-primary)]">Q{qIdx + 1}.</span>
+          {q.question}
+        </legend>
+
+        <div class="mt-3 space-y-2">
+          {q.options.map((opt, optIdx) => (
+            <label
+              class="quiz-option flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-[13.5px] text-[var(--text-secondary)] cursor-pointer hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+              data-quiz-option={optIdx}
+            >
+              <input
+                type="radio"
+                name={`quiz-${lessonId}-${qIdx}`}
+                value={optIdx}
+                class="mt-1 shrink-0 accent-[#E0A443] cursor-pointer"
+              />
+              <span class="font-mono-tabular font-semibold text-[var(--text-muted)]">{optionLetters[optIdx]}.</span>
+              <span class="flex-1">{opt}</span>
+            </label>
+          ))}
+        </div>
+
+        <div class="hidden mt-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]" data-quiz-explanation>
+          <span class="font-semibold text-[var(--accent-primary)]">解析：</span>
+          {q.explanation}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 py-2 text-[13.5px] font-semibold text-[var(--text-inverse)] hover:bg-[var(--accent-hover)] cursor-pointer transition-colors"
+        data-quiz-submit
+      >
+        提交本课自测
+      </button>
+      <button
+        type="button"
+        class="hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-[13px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+        data-quiz-retry
+      >
+        重新作答
+      </button>
+    </div>
+    <a
+      href="/courses/mistakes"
+      class="text-xs text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
+    >
+      前往错题本复习 →
+    </a>
+  </div>
+</div>
+
+<script>
+  import { markLessonCompleted, removeMistake, upsertMistake } from '../lib/storage';
+
+  interface QuizQuestion {
+    question: string;
+    options: string[];
+    answerIndex: number;
+    explanation: string;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-quiz-card]').forEach((card) => {
+    if (card.dataset.bound === 'true') return;
+    card.dataset.bound = 'true';
+
+    const lessonId = card.dataset.lessonId || '';
+    const questions: QuizQuestion[] = JSON.parse(card.dataset.quizJson || '[]');
+    const submitBtn = card.querySelector<HTMLButtonElement>('[data-quiz-submit]');
+    const retryBtn = card.querySelector<HTMLButtonElement>('[data-quiz-retry]');
+    const warningEl = card.querySelector<HTMLElement>('[data-quiz-warning]');
+    const scoreBadge = card.querySelector<HTMLElement>('[data-quiz-score-badge]');
+    const fieldsets = Array.from(card.querySelectorAll<HTMLElement>('[data-quiz-question]'));
+
+    const resetStyles = () => {
+      fieldsets.forEach((fs) => {
+        fs.querySelectorAll<HTMLElement>('[data-quiz-option]').forEach((opt) => {
+          opt.style.borderColor = '';
+          opt.style.backgroundColor = '';
+          opt.style.color = '';
+        });
+        fs.querySelector<HTMLElement>('[data-quiz-explanation]')?.classList.add('hidden');
+      });
+    };
+
+    submitBtn?.addEventListener('click', () => {
+      const selections: number[] = [];
+      let firstMissingEl: HTMLElement | null = null;
+      let missingCount = 0;
+
+      for (let qIdx = 0; qIdx < fieldsets.length; qIdx++) {
+        const fs = fieldsets[qIdx];
+        const checked = fs.querySelector<HTMLInputElement>(`input[name="quiz-${lessonId}-${qIdx}"]:checked`);
+        if (!checked) {
+          missingCount += 1;
+          if (!firstMissingEl) firstMissingEl = fs;
+          selections.push(-1);
+        } else {
+          selections.push(Number(checked.value));
+        }
+      }
+
+      if (missingCount > 0) {
+        if (warningEl) {
+          warningEl.textContent = `还有 ${missingCount} 题未作答，请完成全部 3 题后再提交。`;
+          warningEl.classList.remove('hidden');
+        }
+        firstMissingEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      warningEl?.classList.add('hidden');
+      resetStyles();
+
+      let correctCount = 0;
+      fieldsets.forEach((fs, qIdx) => {
+        const q = questions[qIdx];
+        const chosen = selections[qIdx];
+        const isCorrect = chosen === q.answerIndex;
+        if (isCorrect) {
+          correctCount += 1;
+          removeMistake(lessonId, qIdx);
+        } else {
+          upsertMistake(lessonId, qIdx, chosen);
+        }
+
+        fs.querySelectorAll<HTMLElement>('[data-quiz-option]').forEach((optEl) => {
+          const optIdx = Number(optEl.dataset.quizOption);
+          if (optIdx === q.answerIndex) {
+            optEl.style.borderColor = '#45B37C';
+            optEl.style.backgroundColor = 'rgba(69, 179, 124, 0.14)';
+            optEl.style.color = '#ECEEF2';
+          } else if (optIdx === chosen && !isCorrect) {
+            optEl.style.borderColor = '#E05A5A';
+            optEl.style.backgroundColor = 'rgba(224, 90, 90, 0.14)';
+            optEl.style.color = '#ECEEF2';
+          }
+          const input = optEl.querySelector<HTMLInputElement>('input');
+          if (input) input.disabled = true;
+        });
+
+        fs.querySelector<HTMLElement>('[data-quiz-explanation]')?.classList.remove('hidden');
+      });
+
+      markLessonCompleted(lessonId, true);
+
+      if (scoreBadge) {
+        scoreBadge.textContent = `得分 ${correctCount} / ${questions.length}`;
+        scoreBadge.classList.remove('hidden');
+        scoreBadge.style.backgroundColor =
+          correctCount === questions.length ? 'rgba(69,179,124,0.16)' : 'rgba(224,164,67,0.16)';
+        scoreBadge.style.color =
+          correctCount === questions.length ? '#45B37C' : '#E0A443';
+        scoreBadge.style.border =
+          correctCount === questions.length ? '1px solid rgba(69,179,124,0.4)' : '1px solid rgba(224,164,67,0.4)';
+      }
+
+      if (submitBtn) submitBtn.classList.add('hidden');
+      retryBtn?.classList.remove('hidden');
+    });
+
+    retryBtn?.addEventListener('click', () => {
+      resetStyles();
+      fieldsets.forEach((fs) => {
+        fs.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+          input.disabled = false;
+          input.checked = false;
+        });
+      });
+      scoreBadge?.classList.add('hidden');
+      warningEl?.classList.add('hidden');
+      retryBtn.classList.add('hidden');
+      submitBtn?.classList.remove('hidden');
+    });
+  });
+</script>

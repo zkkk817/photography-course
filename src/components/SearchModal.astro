@@ -1,0 +1,240 @@
+---
+// Global Pagefind Search Modal (Ctrl+K / Cmd+K)
+---
+
+<div
+  id="search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-[var(--bg-overlay)] pt-[10vh] px-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label="全站搜索"
+>
+  <div class="w-full max-w-[760px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl">
+    <!-- Input Header -->
+    <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
+      <svg class="h-4 w-4 shrink-0 text-[var(--accent-primary)]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="9" cy="9" r="6" />
+        <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="搜索课程、摄影术语、获奖作品、赛事或每周评析（如：曝光三角、光圈、伦勃朗光）..."
+        autocomplete="off"
+        class="w-full bg-transparent text-[14.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+      />
+      <button
+        id="search-close-btn"
+        type="button"
+        class="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-mono-tabular text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+      >
+        Esc
+      </button>
+    </div>
+
+    <!-- Channel Filter Pills -->
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5" id="search-channel-tabs">
+      {['全部', '系统课程', '术语表', '每周精选', '获奖作品', '赛事日历'].map((ch, i) => (
+        <button
+          type="button"
+          data-search-channel={ch}
+          class={`rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+            i === 0
+              ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[rgba(224,164,67,0.45)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)]'
+          }`}
+        >
+          {ch}
+        </button>
+      ))}
+    </div>
+
+    <!-- Results List -->
+    <div id="search-results" class="max-h-[58vh] overflow-y-auto p-4 space-y-2.5">
+      <div class="py-10 text-center text-xs text-[var(--text-muted)]">
+        输入关键词开始检索（支持中文分词，按 <kbd class="rounded border border-[var(--border-strong)] px-1.5 py-0.5 font-mono-tabular">Esc</kbd> 关闭）
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta?: { title?: string };
+    filters?: { 频道?: string[] };
+  }
+
+  interface PagefindModule {
+    init?: () => Promise<void>;
+    search: (
+      query: string,
+      options?: { filters?: Record<string, string | string[]> }
+    ) => Promise<{
+      results: Array<{ data: () => Promise<PagefindResultData> }>;
+    }>;
+  }
+
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const closeBtn = document.getElementById('search-close-btn');
+    const resultsBox = document.getElementById('search-results');
+    const tabsContainer = document.getElementById('search-channel-tabs');
+
+    if (!modal || !input || !resultsBox || !tabsContainer) return;
+
+    let pagefind: PagefindModule | null = null;
+    let activeChannel = '全部';
+    let debounceTimer: number | undefined;
+    let returnFocusEl: HTMLElement | null = null;
+
+    const loadPagefind = async (): Promise<PagefindModule | null> => {
+      if (pagefind) return pagefind;
+      try {
+        const pfUrl = '/pagefind/pagefind.js';
+        const mod = (await import(/* @vite-ignore */ pfUrl)) as PagefindModule;
+        if (typeof mod.init === 'function') await mod.init();
+        pagefind = mod;
+        return pagefind;
+      } catch {
+        return null;
+      }
+    };
+
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const runSearch = async () => {
+      const q = input.value.trim();
+      if (!q) {
+        resultsBox.innerHTML = `
+          <div class="py-10 text-center text-xs text-[var(--text-muted)]">
+            输入关键词开始检索（如：曝光三角、直方图、人像、荷赛）
+          </div>`;
+        return;
+      }
+
+      resultsBox.innerHTML = `<div class="py-8 text-center text-xs text-[var(--text-muted)]">正在检索索引...</div>`;
+      const pf = await loadPagefind();
+
+      if (!pf) {
+        resultsBox.innerHTML = `
+          <div class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 text-center">
+            <div class="text-sm font-medium text-[var(--text-primary)]">Pagefind 搜索索引尚未生成</div>
+            <p class="mt-1 mb-0 text-xs text-[var(--text-muted)]">当前可能处于开发预览模式，请先运行 <code>npm run build</code> 生成静态搜索索引后使用。</p>
+          </div>`;
+        return;
+      }
+
+      const opts =
+        activeChannel !== '全部' ? { filters: { 频道: [activeChannel] } } : undefined;
+      const searchRes = await pf.search(q, opts);
+      const top = searchRes.results.slice(0, 12);
+
+      if (top.length === 0) {
+        resultsBox.innerHTML = `
+          <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 text-center space-y-3">
+            <div class="text-sm font-medium text-[var(--text-primary)]">未找到与「${escapeHtml(q)}」相关的结果</div>
+            <p class="m-0 text-xs text-[var(--text-muted)]">尝试更换更简短的关键词，或切回「全部」频道。</p>
+            <button type="button" id="search-clear-btn" class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-inverse)] cursor-pointer">
+              清空搜索与筛选
+            </button>
+          </div>`;
+        document.getElementById('search-clear-btn')?.addEventListener('click', () => {
+          input.value = '';
+          selectChannel('全部');
+          input.focus();
+        });
+        return;
+      }
+
+      const dataList = await Promise.all(top.map((r) => r.data()));
+      resultsBox.innerHTML = dataList
+        .map((item) => {
+          const ch = item.filters?.频道?.[0] || '站内内容';
+          const title = item.meta?.title || item.url;
+          return `
+            <a
+              href="${item.url}"
+              class="block rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 hover:border-[var(--accent-primary)] transition-colors"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[14px] font-semibold text-[var(--text-primary)]">${escapeHtml(title)}</span>
+                <span class="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] text-[var(--accent-primary)]">${escapeHtml(ch)}</span>
+              </div>
+              <div class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] [&_mark]:bg-[rgba(224,164,67,0.28)] [&_mark]:text-[var(--text-primary)] [&_mark]:px-0.5 [&_mark]:rounded">
+                ${item.excerpt || ''}
+              </div>
+            </a>`;
+        })
+        .join('');
+    };
+
+    const selectChannel = (channel: string) => {
+      activeChannel = channel;
+      tabsContainer.querySelectorAll<HTMLButtonElement>('[data-search-channel]').forEach((btn) => {
+        const active = btn.dataset.searchChannel === channel;
+        btn.className = `rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+          active
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[rgba(224,164,67,0.45)]'
+            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)]'
+        }`;
+      });
+      void runSearch();
+    };
+
+    const openModal = () => {
+      returnFocusEl = document.activeElement as HTMLElement | null;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      void loadPagefind();
+      setTimeout(() => input.focus(), 10);
+    };
+
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+        returnFocusEl.focus();
+      }
+      returnFocusEl = null;
+    };
+
+    tabsContainer.querySelectorAll<HTMLButtonElement>('[data-search-channel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectChannel(btn.dataset.searchChannel || '全部');
+      });
+    });
+
+    input.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void runSearch();
+      }, 160);
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', openModal);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openModal();
+        else closeModal();
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,161 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+
+const allCourses = await getCollection('courses');
+const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
+---
+
+<BaseLayout title="系统课程中心" activeNav="courses">
+  <div class="gallery-container py-8 space-y-8">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
+      <div>
+        <div class="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+          <span>系统课程中心</span>
+          <span>/</span>
+          <span class="font-mono-tabular text-[var(--accent-primary)]">12 课 MVP · 36 道自测题</span>
+        </div>
+        <h1 class="mt-2 mb-1 text-2xl font-semibold text-[var(--text-primary)]">
+          从启蒙到后期调色的 6 阶段系统路径
+        </h1>
+        <p class="m-0 text-[14px] text-[var(--text-secondary)]">
+          每节已上线课程严格包含 8 块实操结构；完成课末自测或手动标记后，进度自动保存在本地浏览器。
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a
+          href="/glossary"
+          class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+        >
+          术语表 (15)
+        </a>
+        <a
+          href="/courses/mistakes"
+          class="rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]"
+        >
+          进入错题本 (<span id="courses-mistake-count" class="font-mono-tabular">0</span>)
+        </a>
+      </div>
+    </div>
+
+    <!-- Stages -->
+    <div class="space-y-8">
+      {CURRICULUM_STAGES.map((stage) => (
+        <section class="space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="m-0 text-[16px] font-semibold text-[var(--text-primary)]">{stage.title}</h2>
+              <p class="mt-0.5 mb-0 text-xs text-[var(--text-muted)]">{stage.goal}</p>
+            </div>
+            <span class="text-xs font-mono-tabular text-[var(--text-muted)]">
+              {stage.lessons.filter((l) => l.mvp).length} / {stage.lessons.length} 课可用
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {stage.lessons.map((lesson) => {
+              const entry = courseMap.get(lesson.id);
+              if (lesson.mvp && entry) {
+                return (
+                  <a
+                    href={`/courses/${lesson.id}`}
+                    class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-3"
+                  >
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">
+                          {lesson.id}
+                        </span>
+                        <span
+                          data-course-badge={lesson.id}
+                          class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]"
+                        >
+                          待学
+                        </span>
+                      </div>
+                      <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {entry.data.title}
+                      </h3>
+                      <p class="m-0 text-[13px] leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+                        {entry.data.summary}
+                      </p>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-[11.5px] text-[var(--text-muted)]">
+                      <span>{entry.data.difficulty} · {entry.data.readingTime}</span>
+                      <span class="text-[var(--accent-primary)] font-medium">开始学习 →</span>
+                    </div>
+                  </a>
+                );
+              }
+              return (
+                <div
+                  title="12 课 MVP 验收后按每批 3 课滚动更新"
+                  class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-subtle)] bg-[rgba(26,28,31,0.45)] p-4 flex flex-col justify-between gap-3 cursor-not-allowed opacity-70"
+                >
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tabular text-xs text-[var(--text-muted)]">
+                        {lesson.id}
+                      </span>
+                      <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-0.5 text-[10.5px] text-[var(--text-muted)]">
+                        v1.5 规划中
+                      </span>
+                    </div>
+                    <h3 class="m-0 text-[14.5px] font-medium text-[var(--text-secondary)]">{lesson.title}</h3>
+                    <p class="m-0 text-xs text-[var(--text-muted)] line-clamp-2">{lesson.summary}</p>
+                  </div>
+                  <div class="border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)]">
+                    MVP 验收后滚动更新
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <script define:vars={{ mvpIds: MVP_LESSON_IDS }}>
+    window.__COURSES_MVP_IDS__ = mvpIds;
+  </script>
+
+  <script>
+    import { getMistakes, getProgress, STATE_EVENT } from '../../lib/storage';
+
+    function syncCoursesIndex() {
+      const { completedLessons, lastVisitedLesson } = getProgress();
+      const doneSet = new Set(completedLessons);
+      const mistakes = getMistakes();
+
+      const mCount = document.getElementById('courses-mistake-count');
+      if (mCount) mCount.textContent = String(mistakes.length);
+
+      document.querySelectorAll<HTMLElement>('[data-course-badge]').forEach((el) => {
+        const id = el.dataset.courseBadge || '';
+        if (doneSet.has(id)) {
+          el.textContent = '已完成';
+          el.style.color = '#45B37C';
+          el.style.borderColor = 'rgba(69,179,124,0.45)';
+          el.style.backgroundColor = 'rgba(69,179,124,0.12)';
+        } else if (lastVisitedLesson === id) {
+          el.textContent = '学习中';
+          el.style.color = '#E0A443';
+          el.style.borderColor = 'rgba(224,164,67,0.45)';
+          el.style.backgroundColor = 'rgba(224,164,67,0.14)';
+        } else {
+          el.textContent = '待学';
+          el.style.color = '';
+          el.style.borderColor = '';
+          el.style.backgroundColor = '';
+        }
+      });
+    }
+
+    syncCoursesIndex();
+    window.addEventListener(STATE_EVENT, syncCoursesIndex);
+    window.addEventListener('storage', syncCoursesIndex);
+  </script>
+</BaseLayout>

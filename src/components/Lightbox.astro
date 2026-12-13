@@ -1,0 +1,473 @@
+---
+// Global Widescreen Lightbox (single image, series filmstrip, and SVG LightingDiagram zoom)
+---
+
+<div
+  id="photo-lightbox"
+  class="fixed inset-0 z-50 hidden bg-[var(--bg-overlay)] backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lb-title"
+>
+  <div class="flex h-full w-full flex-col lg:flex-row">
+    <!-- Left Stage (~72% flex-1) -->
+    <div class="relative flex min-h-0 flex-1 flex-col bg-[var(--bg-photo-mat)]">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[rgba(11,12,13,0.85)] px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="lb-counter" class="hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-mono-tabular text-[var(--accent-primary)]"></span>
+          <span id="lb-stage-subtitle" class="truncate text-xs text-[var(--text-secondary)]"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden xl:inline text-[11px] font-mono-tabular text-[var(--text-muted)] mr-2">
+            ←/→ 切图 · Space 缩放 · I 隐/显信息 · Esc 关闭
+          </span>
+          <button
+            id="lb-zoom-btn"
+            type="button"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            100% 原寸
+          </button>
+          <button
+            id="lb-info-btn"
+            type="button"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            收起信息 (I)
+          </button>
+          <button
+            id="lb-close-btn"
+            type="button"
+            aria-label="关闭灯箱"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+          >
+            ✕ 关闭
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Image/SVG Canvas -->
+      <div id="lb-canvas" class="relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
+        <button
+          id="lb-prev-btn"
+          type="button"
+          aria-label="上一张"
+          class="hidden absolute left-4 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[rgba(18,19,21,0.88)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+        >
+          ←
+        </button>
+
+        <img
+          id="lb-img"
+          src=""
+          alt=""
+          class="hidden max-h-full max-w-full object-contain select-none transition-transform duration-150"
+          draggable="false"
+        />
+
+        <div id="lb-svg-host" class="hidden max-h-full max-w-full w-full items-center justify-center p-4"></div>
+
+        <div
+          id="lb-fallback"
+          class="hidden flex-col items-center justify-center gap-3 rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-8 py-12 text-center"
+        >
+          <svg class="h-9 w-9 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M8 5l1.5-2h5L16 5" />
+          </svg>
+          <div class="text-sm font-medium text-[var(--text-primary)]">图片暂未就绪或无法离线加载</div>
+          <p class="m-0 text-xs text-[var(--text-muted)]">完整文字拆解与技法说明保留在右侧栏，可点击「前往原页查看」访问官方原图。</p>
+        </div>
+
+        <button
+          id="lb-next-btn"
+          type="button"
+          aria-label="下一张"
+          class="hidden absolute right-4 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[rgba(18,19,21,0.88)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
+        >
+          →
+        </button>
+      </div>
+
+      <!-- Mini Filmstrip (Series mode or multi-item) -->
+      <div id="lb-filmstrip" class="hidden border-t border-[var(--border-subtle)] bg-[rgba(11,12,13,0.92)] px-4 py-2.5 overflow-x-auto">
+        <div id="lb-filmstrip-track" class="flex items-center justify-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Right Info Sidebar (380px) -->
+    <aside
+      id="lb-sidebar"
+      class="w-full lg:w-[380px] shrink-0 overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 flex flex-col gap-5"
+    >
+      <div>
+        <div id="lb-badge-row" class="mb-2 flex flex-wrap items-center gap-2"></div>
+        <h2 id="lb-title" class="m-0 text-lg font-semibold leading-snug text-[var(--text-primary)]"></h2>
+        <p id="lb-author" class="mt-1.5 mb-0 text-xs text-[var(--text-muted)]"></p>
+      </div>
+
+      <div id="lb-meta" class="grid grid-cols-2 gap-2.5"></div>
+
+      <div id="lb-desc-wrap" class="space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">作品简介与拆解</div>
+        <p id="lb-desc" class="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line"></p>
+      </div>
+
+      <div id="lb-highlights-wrap" class="hidden space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">技法拆解要点</div>
+        <ul id="lb-highlights" class="m-0 space-y-1.5 pl-4 text-[13px] text-[var(--text-secondary)]"></ul>
+      </div>
+
+      <div id="lb-lessons-wrap" class="hidden space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">关联系统课程</div>
+        <div id="lb-lessons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="lb-actions" class="mt-auto pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+        <span id="lb-source-text" class="text-[11px] text-[var(--text-muted)] truncate"></span>
+        <a
+          id="lb-external-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden shrink-0 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[rgba(224,164,67,0.24)]"
+        >
+          前往原页查看 ↗
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  interface LightboxMetaItem {
+    label: string;
+    value: string;
+  }
+
+  interface LightboxLessonLink {
+    id: string;
+    label: string;
+  }
+
+  interface LightboxItem {
+    src?: string;
+    svgHtml?: string;
+    title: string;
+    subtitle?: string;
+    author?: string;
+    badges?: string[];
+    description?: string;
+    highlights?: string[];
+    meta?: LightboxMetaItem[];
+    lessons?: LightboxLessonLink[];
+    externalUrl?: string;
+    sourceLabel?: string;
+  }
+
+  interface LightboxOptions {
+    items: LightboxItem[];
+    startIndex?: number;
+    mode?: 'single' | 'series';
+    triggerEl?: HTMLElement | null;
+  }
+
+  (() => {
+    const root = document.getElementById('photo-lightbox');
+    if (!root) return;
+
+    const imgEl = document.getElementById('lb-img') as HTMLImageElement | null;
+    const svgHost = document.getElementById('lb-svg-host');
+    const fallbackEl = document.getElementById('lb-fallback');
+    const counterEl = document.getElementById('lb-counter');
+    const stageSubtitle = document.getElementById('lb-stage-subtitle');
+    const sidebar = document.getElementById('lb-sidebar');
+    const badgeRow = document.getElementById('lb-badge-row');
+    const titleEl = document.getElementById('lb-title');
+    const authorEl = document.getElementById('lb-author');
+    const metaEl = document.getElementById('lb-meta');
+    const descWrap = document.getElementById('lb-desc-wrap');
+    const descEl = document.getElementById('lb-desc');
+    const highlightsWrap = document.getElementById('lb-highlights-wrap');
+    const highlightsEl = document.getElementById('lb-highlights');
+    const lessonsWrap = document.getElementById('lb-lessons-wrap');
+    const lessonsEl = document.getElementById('lb-lessons');
+    const sourceText = document.getElementById('lb-source-text');
+    const externalLink = document.getElementById('lb-external-link') as HTMLAnchorElement | null;
+    const prevBtn = document.getElementById('lb-prev-btn');
+    const nextBtn = document.getElementById('lb-next-btn');
+    const filmstrip = document.getElementById('lb-filmstrip');
+    const filmstripTrack = document.getElementById('lb-filmstrip-track');
+    const zoomBtn = document.getElementById('lb-zoom-btn');
+    const infoBtn = document.getElementById('lb-info-btn');
+    const closeBtn = document.getElementById('lb-close-btn');
+
+    let items: LightboxItem[] = [];
+    let currentIndex = 0;
+    let isZoomed = false;
+    let showInfo = true;
+    let returnFocusEl: HTMLElement | null = null;
+
+    const applyZoom = () => {
+      if (!imgEl || !zoomBtn) return;
+      if (isZoomed) {
+        imgEl.classList.remove('max-h-full', 'max-w-full', 'object-contain');
+        imgEl.style.maxWidth = 'none';
+        imgEl.style.maxHeight = 'none';
+        zoomBtn.textContent = '适应屏幕';
+      } else {
+        imgEl.classList.add('max-h-full', 'max-w-full', 'object-contain');
+        imgEl.style.maxWidth = '';
+        imgEl.style.maxHeight = '';
+        zoomBtn.textContent = '100% 原寸';
+      }
+    };
+
+    const renderItem = () => {
+      const item = items[currentIndex];
+      if (!item) return;
+
+      isZoomed = false;
+      applyZoom();
+
+      if (counterEl) {
+        if (items.length > 1) {
+          counterEl.textContent = `${currentIndex + 1} / ${items.length}`;
+          counterEl.classList.remove('hidden');
+        } else {
+          counterEl.classList.add('hidden');
+        }
+      }
+
+      if (stageSubtitle) stageSubtitle.textContent = item.subtitle || item.title || '';
+
+      if (prevBtn) prevBtn.classList.toggle('hidden', items.length <= 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', items.length <= 1);
+
+      // Media stage
+      fallbackEl?.classList.add('hidden');
+      fallbackEl?.classList.remove('flex');
+      if (item.svgHtml && svgHost) {
+        imgEl?.classList.add('hidden');
+        svgHost.innerHTML = item.svgHtml;
+        svgHost.classList.remove('hidden');
+        svgHost.classList.add('flex');
+      } else if (item.src && imgEl) {
+        svgHost?.classList.add('hidden');
+        svgHost?.classList.remove('flex');
+        imgEl.src = item.src;
+        imgEl.alt = item.title || '';
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl?.classList.add('hidden');
+        svgHost?.classList.add('hidden');
+        fallbackEl?.classList.remove('hidden');
+        fallbackEl?.classList.add('flex');
+      }
+
+      // Sidebar info
+      if (badgeRow) {
+        badgeRow.innerHTML = (item.badges || [])
+          .filter(Boolean)
+          .map(
+            (b) =>
+              `<span class="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">${escapeHtml(b)}</span>`
+          )
+          .join('');
+      }
+      if (titleEl) titleEl.textContent = item.title || '';
+      if (authorEl) {
+        authorEl.textContent = item.author || '';
+        authorEl.classList.toggle('hidden', !item.author);
+      }
+
+      if (metaEl) {
+        const metaList = item.meta || [];
+        metaEl.classList.toggle('hidden', metaList.length === 0);
+        metaEl.innerHTML = metaList
+          .map(
+            (m) => `
+            <div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2">
+              <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(m.label)}</div>
+              <div class="mt-0.5 text-xs font-medium text-[var(--text-primary)] break-words">${escapeHtml(m.value || '未获取')}</div>
+            </div>`
+          )
+          .join('');
+      }
+
+      if (descEl && descWrap) {
+        const txt = (item.description || '').trim();
+        descWrap.classList.toggle('hidden', !txt);
+        descEl.textContent = txt;
+      }
+
+      if (highlightsWrap && highlightsEl) {
+        const list = (item.highlights || []).filter(Boolean);
+        highlightsWrap.classList.toggle('hidden', list.length === 0);
+        highlightsEl.innerHTML = list.map((h) => `<li>${escapeHtml(h)}</li>`).join('');
+      }
+
+      if (lessonsWrap && lessonsEl) {
+        const list = item.lessons || [];
+        lessonsWrap.classList.toggle('hidden', list.length === 0);
+        lessonsEl.innerHTML = list
+          .map(
+            (l) =>
+              `<a href="/courses/${encodeURIComponent(l.id)}" class="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[rgba(224,164,67,0.22)]">${escapeHtml(l.label)} →</a>`
+          )
+          .join('');
+      }
+
+      if (sourceText) sourceText.textContent = item.sourceLabel || '';
+      if (externalLink) {
+        if (item.externalUrl) {
+          externalLink.href = item.externalUrl;
+          externalLink.classList.remove('hidden');
+        } else {
+          externalLink.classList.add('hidden');
+        }
+      }
+
+      // Filmstrip
+      if (filmstrip && filmstripTrack) {
+        if (items.length > 1) {
+          filmstrip.classList.remove('hidden');
+          filmstripTrack.innerHTML = items
+            .map((it, idx) => {
+              const active = idx === currentIndex;
+              return `
+                <button
+                  type="button"
+                  data-lb-thumb="${idx}"
+                  class="h-12 w-16 shrink-0 overflow-hidden rounded border bg-[var(--bg-photo-mat)] cursor-pointer transition-all ${
+                    active
+                      ? 'border-[var(--accent-primary)] ring-2 ring-[rgba(224,164,67,0.45)]'
+                      : 'border-[var(--border-subtle)] opacity-65 hover:opacity-100'
+                  }"
+                  aria-label="切换到第 ${idx + 1} 张"
+                >
+                  ${
+                    it.src
+                      ? `<img src="${escapeAttr(it.src)}" alt="" class="h-full w-full object-cover" loading="lazy" />`
+                      : `<span class="flex h-full w-full items-center justify-center text-[10px] text-[var(--text-muted)]">${idx + 1}</span>`
+                  }
+                </button>`;
+            })
+            .join('');
+          filmstripTrack.querySelectorAll<HTMLButtonElement>('[data-lb-thumb]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              currentIndex = Number(btn.dataset.lbThumb);
+              renderItem();
+            });
+          });
+        } else {
+          filmstrip.classList.add('hidden');
+        }
+      }
+    };
+
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str: string): string {
+      return escapeHtml(str);
+    }
+
+    imgEl?.addEventListener('error', () => {
+      imgEl.classList.add('hidden');
+      fallbackEl?.classList.remove('hidden');
+      fallbackEl?.classList.add('flex');
+    });
+
+    const close = () => {
+      root.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+        returnFocusEl.focus();
+      }
+      returnFocusEl = null;
+    };
+
+    const step = (delta: number) => {
+      if (items.length <= 1) return;
+      currentIndex = (currentIndex + delta + items.length) % items.length;
+      renderItem();
+    };
+
+    const toggleInfo = () => {
+      showInfo = !showInfo;
+      sidebar?.classList.toggle('hidden', !showInfo);
+      if (infoBtn) infoBtn.textContent = showInfo ? '收起信息 (I)' : '显示信息 (I)';
+    };
+
+    prevBtn?.addEventListener('click', () => step(-1));
+    nextBtn?.addEventListener('click', () => step(1));
+    closeBtn?.addEventListener('click', close);
+    infoBtn?.addEventListener('click', toggleInfo);
+    zoomBtn?.addEventListener('click', () => {
+      isZoomed = !isZoomed;
+      applyZoom();
+    });
+
+    root.addEventListener('keydown', (e) => {
+      if (root.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        step(1);
+      } else if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        toggleInfo();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        isZoomed = !isZoomed;
+        applyZoom();
+      } else if (e.key === 'Tab') {
+        // Focus trap inside lightbox
+        const focusables = Array.from(
+          root.querySelectorAll<HTMLElement>(
+            'button:not(.hidden), a:not(.hidden), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    (window as unknown as { openPhotoLightbox: (opts: LightboxOptions) => void }).openPhotoLightbox = (
+      opts: LightboxOptions
+    ) => {
+      if (!opts || !Array.isArray(opts.items) || opts.items.length === 0) return;
+      items = opts.items;
+      currentIndex = Math.max(0, Math.min(items.length - 1, opts.startIndex ?? 0));
+      returnFocusEl = opts.triggerEl ?? (document.activeElement as HTMLElement | null);
+      showInfo = true;
+      sidebar?.classList.remove('hidden');
+      if (infoBtn) infoBtn.textContent = '收起信息 (I)';
+      root.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderItem();
+      closeBtn?.focus();
+    };
+  })();
+</script>

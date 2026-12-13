@@ -1,0 +1,36 @@
+:root {
+  /* Backgrounds — Neutral Zero-Tint Dark Gray Gallery */
+  --bg-photo-mat: #0B0C0D;
+  --bg-canvas: #121315;
+  --bg-surface: #1A1C1F;
+  --bg-elevated: #22252A;
+  --bg-overlay: rgba(11, 12, 13, 0.92);
+
+  /* Borders */
+  --border-subtle: #2A2E35;
+  --border-strong: #3C424D;
+
+  /* Text */
+  --text-primary: #ECEEF2;
+  --text-secondary: #A6ADB8;
+  --text-muted: #767E8A;
+  --text-inverse: #121315;
+
+  /* Single Accent — Warm Amber Gold */
+  --accent-primary: #E0A443;
+  --accent-hover: #EDB95E;
+  --accent-soft: rgba(224, 164, 67, 0.14);
+
+  /* Semantic Status */
+  --status-success: #45B37C;
+  --status-warning: #E5A93C;
+  --status-danger: #E05A5A;
+  --status-info: #5B9BD5;
+
+  /* Radii & Typography */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+}

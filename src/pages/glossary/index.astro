@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const terms = await getCollection('glossary');
+const grouped = new Map<string, typeof terms>();
+for (const t of terms) {
+  const cat = t.data.category || '核心概念';
+  const list = grouped.get(cat) ?? [];
+  list.push(t);
+  grouped.set(cat, list);
+}
+---
+
+<BaseLayout title="摄影核心术语表" activeNav="courses">
+  <div class="gallery-container py-8 space-y-8">
+    <header class="border-b border-[var(--border-subtle)] pb-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs text-[var(--text-muted)]">系统课程配套字典 · 共 {terms.length} 条</div>
+        <h1 class="mt-1.5 mb-1 text-2xl font-semibold text-[var(--text-primary)]">摄影核心术语速查表</h1>
+        <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">
+          课程正文中的蓝色虚线词条均直达对应词条，支持 Pagefind 站内全文检索。
+        </p>
+      </div>
+      <a href="/courses" class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--accent-primary)]">
+        ← 返回课程中心
+      </a>
+    </header>
+
+    <div class="space-y-8">
+      {Array.from(grouped.entries()).map(([category, items]) => (
+        <section class="space-y-3">
+          <h2 class="m-0 text-[16px] font-semibold text-[var(--accent-primary)]">{category}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {items.map((item) => (
+              <a
+                href={`/glossary/${item.data.slug}`}
+                class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                      {item.data.term}
+                    </h3>
+                    <span class="font-mono-tabular text-xs text-[var(--text-muted)]">{item.data.en}</span>
+                  </div>
+                  <p class="mt-2 mb-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    {item.data.shortDef}
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
+                  {item.data.relatedLessons.map((lid) => (
+                    <span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--text-muted)]">
+                      {lid}
+                    </span>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

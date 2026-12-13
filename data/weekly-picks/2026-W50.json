@@ -1,0 +1,589 @@
+{
+  "schema_version": "1.0.0",
+  "module": "weekly_picks",
+  "week_id": "2026-W50",
+  "iso_year": 2026,
+  "iso_week": 50,
+  "as_of": "2026-12-12",
+  "generated_at": "2026-12-12T14:44:14Z",
+  "copyright_notice": "仅限个人私有学习与组图评析使用（D1=B），图片版权归原作者及原发布平台所有。",
+  "rotation": {
+    "formula": "iso_week % 7",
+    "rotation_index": 1,
+    "default_slot6_slug": "architecture",
+    "default_slot6_label_zh": "建筑与空间",
+    "active_slot6_slug": "architecture",
+    "active_slot6_label_zh": "建筑与空间",
+    "overridden": false,
+    "override_reason": null,
+    "pool": [
+      {
+        "index": 0,
+        "slug": "creative",
+        "label_zh": "创意与观念",
+        "label_en": "Creative & Fine Art",
+        "focus": "多重曝光、合成、抽象、极简与视觉观念"
+      },
+      {
+        "index": 1,
+        "slug": "architecture",
+        "label_zh": "建筑与空间",
+        "label_en": "Architecture",
+        "focus": "几何线条、透视畸变控制与光影秩序"
+      },
+      {
+        "index": 2,
+        "slug": "wildlife",
+        "label_zh": "自然与生态",
+        "label_en": "Wildlife & Nature",
+        "focus": "动物行为抓拍、长焦压缩与生态叙事"
+      },
+      {
+        "index": 3,
+        "slug": "sport",
+        "label_zh": "体育与动感",
+        "label_en": "Sport / Motion",
+        "focus": "高速凝固、追焦摇拍与决定性动态瞬间"
+      },
+      {
+        "index": 4,
+        "slug": "film",
+        "label_zh": "胶片",
+        "label_en": "Analog / Film",
+        "focus": "胶卷色彩倾向、颗粒影调与克制快门节奏"
+      },
+      {
+        "index": 5,
+        "slug": "aerial",
+        "label_zh": "航拍",
+        "label_en": "Aerial / Drone",
+        "focus": "上帝视角抽象构图、地形纹理与高空光影"
+      },
+      {
+        "index": 6,
+        "slug": "macro",
+        "label_zh": "微距",
+        "label_en": "Macro",
+        "focus": "极浅景深控制、微观纹理与近距布光"
+      }
+    ]
+  },
+  "source_status": [
+    {
+      "source_key": "inbox_manual",
+      "source_name": "人工轻投喂队列 (小红书/抖音 inbox)",
+      "status": "partial",
+      "fetched_count": 0,
+      "source_url": "https://www.xiaohongshu.com/",
+      "note": "本周 inbox 无 status='ready' 投喂条目，全部由公开源轨道自动补齐"
+    },
+    {
+      "source_key": "feature_shoot",
+      "source_name": "Feature Shoot RSS",
+      "status": "ok",
+      "fetched_count": 9,
+      "source_url": "https://www.featureshoot.com/feed/",
+      "note": "解析到 9 篇多图摄影专题"
+    },
+    {
+      "source_key": "this_is_colossal",
+      "source_name": "This Is Colossal RSS",
+      "status": "ok",
+      "fetched_count": 10,
+      "source_url": "https://www.thisiscolossal.com/category/photography/feed/",
+      "note": "解析到 10 篇多图摄影专题"
+    },
+    {
+      "source_key": "ignant",
+      "source_name": "IGNANT RSS",
+      "status": "partial",
+      "fetched_count": 0,
+      "source_url": "https://www.ignant.com/category/photography/feed/",
+      "note": "解析到 0 篇多图摄影专题"
+    },
+    {
+      "source_key": "fubiz",
+      "source_name": "Fubiz RSS",
+      "status": "unavailable",
+      "fetched_count": 0,
+      "source_url": "https://www.fubiz.net/en/category/photography/feed/",
+      "note": "抓取失败：XMLSyntaxError: StartTag: invalid element name, line 1, column 2 (<string>, line 1)"
+    },
+    {
+      "source_key": "wpp_weekly",
+      "source_name": "World Press Photo 2026 (新闻纪实源)",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.worldpressphoto.org/collection/photo-contest",
+      "note": ""
+    },
+    {
+      "source_key": "tuchong_weekly",
+      "source_name": "图虫公开标签周榜 (中文社区组图源)",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://tuchong.com/",
+      "note": "为 1 个组别提供真实中文摄影组图"
+    },
+    {
+      "source_key": "wikimedia_commons",
+      "source_name": "Wikimedia Commons API (公开精选保底源)",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://commons.wikimedia.org/w/api.php",
+      "note": "为 1 个组别补齐公开图库组图"
+    }
+  ],
+  "groups": [
+    {
+      "slot": 1,
+      "is_rotating_slot": false,
+      "group_slug": "landscape",
+      "group_label_zh": "风光",
+      "group_label_en": "Landscape",
+      "track": "public_auto",
+      "series_id": "2026-W50-landscape",
+      "series_title": "Photographer Lev L. Spiro Captures the Feeling of Thin Places",
+      "photographer": "Alison Zavos",
+      "platform": "Feature Shoot",
+      "summary": "Most people have experienced a &#8220;thin place&#8221; even if they don&#8217;t necessarily realize it or give it a name. When I learned about them a few years ago, I was&#8230; The post Photographer Lev L. Spiro Captures the Feeling of Thin Places appeared f",
+      "photos": [
+        {
+          "index": 1,
+          "title": "Photographer Lev L. Spiro Captures the Feeling of Thin Place #01",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/08/unnamed-7.jpg",
+          "local_image": "/cache/weekly/2026-W50/landscape/01.jpg",
+          "width": 1000,
+          "height": 667,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "Photographer Lev L. Spiro Captures the Feeling of Thin Place #02",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/08/unnamed-6.jpg",
+          "local_image": "/cache/weekly/2026-W50/landscape/02.jpg",
+          "width": 667,
+          "height": 1000,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "Photographer Lev L. Spiro Captures the Feeling of Thin Place #03",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/08/unnamed-5.jpg",
+          "local_image": "/cache/weekly/2026-W50/landscape/03.jpg",
+          "width": 1000,
+          "height": 667,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "Photographer Lev L. Spiro Captures the Feeling of Thin Place #04",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/08/unnamed-1.jpg",
+          "local_image": "/cache/weekly/2026-W50/landscape/04.jpg",
+          "width": 1000,
+          "height": 667,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "4-3",
+        "2-1",
+        "3-1"
+      ],
+      "source": "Feature Shoot",
+      "source_url": "https://www.featureshoot.com/2026/08/photographer-lev-l-spiro-captures-the-feeling-of-thin-places/",
+      "as_of": "2026-12-12"
+    },
+    {
+      "slot": 2,
+      "is_rotating_slot": false,
+      "group_slug": "portrait",
+      "group_label_zh": "人像",
+      "group_label_en": "Portrait",
+      "track": "public_auto",
+      "series_id": "2026-W50-portrait",
+      "series_title": "‘Uncool’: Celebrating Bodies That Defy Conventional Beauty Standards",
+      "photographer": "Alison Zavos",
+      "platform": "Feature Shoot",
+      "summary": "&#8220;I no longer want to explain myself as a body.&#8221; &#8212;Kjell In the age of looksmaxxing, Debora Brune&#8217;s new photo book, UNCOOL, is a breath of fresh air and a&#8230; The post &#8216;Uncool&#8217;: Celebrating Bodies That Defy Conventional Bea",
+      "photos": [
+        {
+          "index": 1,
+          "title": "‘Uncool’: Celebrating Bodies That Defy Conventional Beauty S #01",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/11/Uncool_01_Grace.jpg",
+          "local_image": "/cache/weekly/2026-W50/portrait/01.jpg",
+          "width": 1081,
+          "height": 1500,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "‘Uncool’: Celebrating Bodies That Defy Conventional Beauty S #02",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/11/Uncool_03_Natalie-Amber.jpg",
+          "local_image": "/cache/weekly/2026-W50/portrait/02.jpg",
+          "width": 1500,
+          "height": 1159,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "‘Uncool’: Celebrating Bodies That Defy Conventional Beauty S #03",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/11/Uncool_05_Hannah.jpg",
+          "local_image": "/cache/weekly/2026-W50/portrait/03.jpg",
+          "width": 1080,
+          "height": 1500,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "‘Uncool’: Celebrating Bodies That Defy Conventional Beauty S #04",
+          "caption": "未获取",
+          "original_url": "https://i0.wp.com/www.featureshoot.com/wp-content/uploads/2026/11/Uncool_07_Gui.jpg",
+          "local_image": "/cache/weekly/2026-W50/portrait/04.jpg",
+          "width": 1080,
+          "height": 1500,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "4-1",
+        "3-4",
+        "1-3"
+      ],
+      "source": "Feature Shoot",
+      "source_url": "https://www.featureshoot.com/2026/11/uncool-celebrating-bodies-that-defy-conventional-beauty-standards/",
+      "as_of": "2026-12-12"
+    },
+    {
+      "slot": 3,
+      "is_rotating_slot": false,
+      "group_slug": "still_life",
+      "group_label_zh": "静物",
+      "group_label_en": "Still Life",
+      "track": "public_auto",
+      "series_id": "2026-W50-still_life",
+      "series_title": "残荷与鹅",
+      "photographer": "图虫摄影师 (ID:1135446)",
+      "platform": "图虫摄影社区",
+      "summary": "用一颗超级渣的折返镜头拍的，几乎无法成功对焦。反正这颗镜头不会再用了，太上当了。大家且当时朦胧美，残破美看看吧「#2024拍照不要停」 「#今日份摄影」 「#情绪影像集」 「#我们都爱拍胶片」 #",
+      "photos": [
+        {
+          "index": 1,
+          "title": "001",
+          "caption": "未获取",
+          "original_url": "https://photo.tuchong.com/1135446/f/1141261979.jpg",
+          "local_image": "/cache/weekly/2026-W50/still_life/01.jpg",
+          "width": 900,
+          "height": 1200,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "001",
+          "caption": "未获取",
+          "original_url": "https://photo.tuchong.com/1135446/f/1058752129.jpg",
+          "local_image": "/cache/weekly/2026-W50/still_life/02.jpg",
+          "width": 900,
+          "height": 1200,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "001",
+          "caption": "未获取",
+          "original_url": "https://photo.tuchong.com/1135446/f/1271940831.jpg",
+          "local_image": "/cache/weekly/2026-W50/still_life/03.jpg",
+          "width": 900,
+          "height": 1200,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "001",
+          "caption": "未获取",
+          "original_url": "https://photo.tuchong.com/1135446/f/751060783.jpg",
+          "local_image": "/cache/weekly/2026-W50/still_life/04.jpg",
+          "width": 900,
+          "height": 1200,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "3-4",
+        "2-1",
+        "5-3"
+      ],
+      "source": "图虫公开标签周榜",
+      "source_url": "https://tuchong.com/1135446/134091185/",
+      "as_of": "2026-12-12"
+    },
+    {
+      "slot": 4,
+      "is_rotating_slot": false,
+      "group_slug": "street",
+      "group_label_zh": "街头",
+      "group_label_en": "Street",
+      "track": "public_auto",
+      "series_id": "2026-W50-street",
+      "series_title": "The Inaugural Australian Street Photography Awards Highlight the Vagaries of Daily Life",
+      "photographer": "Kate Mothes",
+      "platform": "This Is Colossal",
+      "summary": "The competition is presented by AUSSIE STREET, an organization founded by street photographers to showcase work from across the nation. Do stories and artists like this matter to you? Become a Colossal Member today and support independent arts publishing for a",
+      "photos": [
+        {
+          "index": 1,
+          "title": "The Inaugural Australian Street Photography Awards Highlight #01",
+          "caption": "未获取",
+          "original_url": "https://www.thisiscolossal.com/wp-content/uploads/2026/11/aussie-street-7.jpg",
+          "local_image": "/cache/weekly/2026-W50/street/01.jpg",
+          "width": 1600,
+          "height": 1068,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "The Inaugural Australian Street Photography Awards Highlight #02",
+          "caption": "未获取",
+          "original_url": "https://www.thisiscolossal.com/wp-content/uploads/2026/11/aussie-street-9.jpg",
+          "local_image": "/cache/weekly/2026-W50/street/02.jpg",
+          "width": 1600,
+          "height": 1067,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "The Inaugural Australian Street Photography Awards Highlight #03",
+          "caption": "未获取",
+          "original_url": "https://www.thisiscolossal.com/wp-content/uploads/2026/11/aussie-street-9-640x427.jpg",
+          "local_image": "/cache/weekly/2026-W50/street/03.jpg",
+          "width": 640,
+          "height": 427,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "The Inaugural Australian Street Photography Awards Highlight #04",
+          "caption": "未获取",
+          "original_url": "https://www.thisiscolossal.com/wp-content/uploads/2026/11/aussie-street-9-960x640.jpg",
+          "local_image": "/cache/weekly/2026-W50/street/04.jpg",
+          "width": 960,
+          "height": 640,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "2-2",
+        "1-3",
+        "3-1"
+      ],
+      "source": "This Is Colossal",
+      "source_url": "https://www.thisiscolossal.com/2026/11/australian-street-photography-awards-2026/",
+      "as_of": "2026-12-12"
+    },
+    {
+      "slot": 5,
+      "is_rotating_slot": false,
+      "group_slug": "photojournalism",
+      "group_label_zh": "新闻与纪实",
+      "group_label_en": "Photojournalism / Documentary",
+      "track": "public_auto",
+      "series_id": "2026-W50-photojournalism",
+      "series_title": "World Press Photo 2026 新闻纪实获奖组图选辑",
+      "photographer": "Carol Guzy / Saber Nuraldin / Victor J. Blue / Halden Krog",
+      "platform": "World Press Photo",
+      "summary": "精选自 World Press Photo 2026 官方获奖作品集的新闻纪实组图样本。",
+      "photos": [
+        {
+          "index": 1,
+          "title": "Separated by ICE",
+          "caption": "Luis’s distraught daughters cling to their father as Immigration and Customs Enforcement (ICE) agents detain him after an immigration hearing in New York City, New York, United States.",
+          "original_url": "https://www.worldpressphoto.org/getmedia/5eb76235-1b1e-43c0-9427-e2007edd868d/WPP-2026Contest-POY-CarolGuzy.jpg?maxsidesize=1920&resizemode=force",
+          "local_image": "/cache/weekly/2026-W50/photojournalism/01.jpg",
+          "width": 1600,
+          "height": 1010,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "Aid Emergency in Gaza",
+          "caption": "Palestinians climb onto an aid truck as it enters the Gaza Strip via the Zikim Crossing in an attempt to get flour, during what the Israeli military called a “tactical suspension” in operations to allow humanitarian aid through.",
+          "original_url": "https://www.worldpressphoto.org/getmedia/108568ef-7759-418f-9a5f-5d78f95c7b11/WPP-2026Contest-FIN-SaberNuraldin.jpg?maxsidesize=1920&resizemode=force",
+          "local_image": "/cache/weekly/2026-W50/photojournalism/02.jpg",
+          "width": 1600,
+          "height": 1067,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "The Trials of the Achi Women",
+          "caption": "Doña Paulina Ixpatá Alvarado, a plaintiff who was held captive and assaulted for 25 days in 1983, stands with fellow Achi women outside a Guatemala City court in Guatemala. That afternoon, three former civil defense patrollers were sentenced to 40 years in prison for rape and crimes against humanity.",
+          "original_url": "https://www.worldpressphoto.org/getmedia/b5878a59-fcfa-4bf1-a4de-af273b9b0f14/WPP-2026Contest-FIN-VictorJBlue.jpg?maxsidesize=1920&resizemode=force",
+          "local_image": "/cache/weekly/2026-W50/photojournalism/03.jpg",
+          "width": 1067,
+          "height": 1600,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "When Giants Fall",
+          "caption": "Professional hunters shoot a family of elephants identified for culling at Sango Wildlife Conservancy in Savé Valley Conservancy, Zimbabwe.",
+          "original_url": "https://www.worldpressphoto.org/getmedia/62f532ab-1ed4-468a-b47e-b0384d3026f7/WPP-2026Contest-Africa-SIN-HaldenKrog.jpg?maxsidesize=1920&resizemode=force",
+          "local_image": "/cache/weekly/2026-W50/photojournalism/04.jpg",
+          "width": 1600,
+          "height": 1067,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "0-1",
+        "2-2",
+        "1-2"
+      ],
+      "source": "World Press Photo",
+      "source_url": "https://www.worldpressphoto.org/collection/photo-contest",
+      "as_of": "2026-12-12"
+    },
+    {
+      "slot": 6,
+      "is_rotating_slot": true,
+      "group_slug": "architecture",
+      "group_label_zh": "建筑与空间",
+      "group_label_en": "Architecture",
+      "track": "public_auto",
+      "series_id": "2026-W50-architecture",
+      "series_title": "Wikimedia Commons 公开精选 · 建筑与空间（Architecture）组图",
+      "photographer": "Basile Morin",
+      "platform": "Wikimedia Commons",
+      "summary": "自动采集自 Wikimedia Commons 公开视觉图库的 建筑与空间 题材开源许可作品选辑。",
+      "photos": [
+        {
+          "index": 1,
+          "title": "Exterior facade of Residence Bassac at blue hour, town of Champasak, Laos",
+          "caption": "Exterior facade of Residence Bassac at blue hour , town of Champasak , Champasak Province , southern Laos . Old building of French colonial architecture (around 1920).",
+          "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Exterior_facade_of_Residence_Bassac_at_blue_hour%2C_town_of_Champasak%2C_Laos.jpg/1280px-Exterior_facade_of_Residence_Bassac_at_blue_hour%2C_town_of_Champasak%2C_Laos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "local_image": "/cache/weekly/2026-W50/architecture/01.jpg",
+          "width": 1280,
+          "height": 741,
+          "exif": "未获取"
+        },
+        {
+          "index": 2,
+          "title": "Illuminated facade of a 3-storey restaurant with Japanese signs and red paper lanterns, Ch",
+          "caption": "Illuminated facade of a 3-storey https://www.linkedin.com/posts/avi-class restaurant with Japanese signs and red paper lanterns, at blue hour, in Yūrakuchō , Chiyoda , Tokyo , Japan .",
+          "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Illuminated_facade_of_a_3-storey_restaurant_with_Japanese_signs_and_red_paper_lanterns%2C_Chiyoda%2C_Tokyo.jpg/1280px-Illuminated_facade_of_a_3-storey_restaurant_with_Japanese_signs_and_red_paper_lanterns%2C_Chiyoda%2C_Tokyo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "local_image": "/cache/weekly/2026-W50/architecture/02.jpg",
+          "width": 1280,
+          "height": 1551,
+          "exif": "未获取"
+        },
+        {
+          "index": 3,
+          "title": "Illuminated facade of a restaurant serving traditional food with fresh vegetables in Chiyo",
+          "caption": "Illuminated facade of a restaurant serving traditional food and showing baskets of fresh vegetables at the entrance, Yūrakuchō , Chiyoda , Tokyo , Japan .",
+          "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg/1280px-Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "local_image": "/cache/weekly/2026-W50/architecture/03.jpg",
+          "width": 1280,
+          "height": 853,
+          "exif": "未获取"
+        },
+        {
+          "index": 4,
+          "title": "Illuminated white and purple facade of the office building Rohm Semiconductor in Kyoto, Ja",
+          "caption": "The illuminated white and purple facade of the office building of Rohm Semiconductor , a Japanese electronic parts manufacturer, in Shimogyo-ku , Kyoto , Japan .",
+          "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Illuminated_white_and_purple_facade_of_the_office_building_Rohm_Semiconductor_in_Kyoto%2C_Japan.jpg/1280px-Illuminated_white_and_purple_facade_of_the_office_building_Rohm_Semiconductor_in_Kyoto%2C_Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "local_image": "/cache/weekly/2026-W50/architecture/04.jpg",
+          "width": 1280,
+          "height": 960,
+          "exif": "未获取"
+        }
+      ],
+      "critique_status": "pending_vision_api",
+      "critique_model": "未获取",
+      "critique_generated_at": "未获取",
+      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique": {
+        "narrative_and_theme": "未获取",
+        "camera_and_composition": "未获取",
+        "lighting_and_tone": "未获取",
+        "exposure_and_prep_logic": "未获取",
+        "post_and_takeaway": "未获取",
+        "actionable_tip_for_beginner": "未获取"
+      },
+      "related_lesson_ids": [
+        "2-2",
+        "2-1",
+        "1-2"
+      ],
+      "source": "Wikimedia Commons API",
+      "source_url": "https://commons.wikimedia.org/w/index.php?search=filetype%3Abitmap%20architecture%20facade",
+      "as_of": "2026-12-12"
+    }
+  ]
+}
