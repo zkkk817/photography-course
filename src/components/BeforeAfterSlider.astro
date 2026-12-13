@@ -49,8 +49,17 @@ const {
     </div>
 
     <!-- Offline/error fallback overlay -->
-    <div class="ba-fallback hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-[var(--bg-photo-mat)] text-[var(--text-muted)] text-xs p-6 text-center">
-      <span class="px-2.5 py-1 rounded border border-dashed border-[var(--border-strong)]">样片外链暂未就绪（可检查网络连接）</span>
+    <div class="ba-fallback hidden absolute inset-0 z-30 flex-col items-center justify-center gap-3 bg-[var(--bg-photo-mat)] text-[var(--text-muted)] text-xs p-6 text-center">
+      <span class="px-3 py-1 rounded border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)]">
+        外部对比样片加载失败（可能受网络波动或离线影响）
+      </span>
+      <button
+        type="button"
+        data-ba-retry
+        class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-inverse)] hover:bg-[var(--accent-hover)] cursor-pointer transition-colors"
+      >
+        重新加载对比图
+      </button>
     </div>
 
     <!-- Corner Badges -->
@@ -97,16 +106,50 @@ const {
       const divider = stage.querySelector<HTMLElement>('.ba-divider');
       const pctLabel = stage.querySelector<HTMLElement>('.ba-pct');
       const fallback = stage.querySelector<HTMLElement>('.ba-fallback');
-      const imgs = stage.querySelectorAll<HTMLImageElement>('.ba-img');
+      const retryBtn = stage.querySelector<HTMLButtonElement>('[data-ba-retry]');
+      const imgs = Array.from(stage.querySelectorAll<HTMLImageElement>('.ba-img'));
+      const originalSrcs = imgs.map((img) => img.getAttribute('src') || '');
 
-      let failedCount = 0;
-      imgs.forEach((img) => {
-        img.addEventListener('error', () => {
-          failedCount += 1;
-          if (failedCount >= 2 && fallback) {
-            fallback.classList.remove('hidden');
-            fallback.classList.add('flex');
+      const showFallback = () => {
+        if (!fallback) return;
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+      };
+
+      const maybeHideFallback = () => {
+        const allOk = imgs.every((img) => img.complete && img.naturalWidth > 0);
+        if (allOk && fallback) {
+          fallback.classList.add('hidden');
+          fallback.classList.remove('flex');
+          if (retryBtn) {
+            retryBtn.disabled = false;
+            retryBtn.textContent = '重新加载对比图';
           }
+        }
+      };
+
+      imgs.forEach((img) => {
+        img.addEventListener('error', showFallback);
+        img.addEventListener('load', maybeHideFallback);
+        if (img.complete && img.naturalWidth === 0) {
+          showFallback();
+        }
+      });
+
+      retryBtn?.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+
+      retryBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        retryBtn.disabled = true;
+        retryBtn.textContent = '加载中...';
+        const ts = Date.now();
+        imgs.forEach((img, idx) => {
+          const base = originalSrcs[idx];
+          if (!base) return;
+          const sep = base.includes('?') ? '&' : '?';
+          img.src = `${base}${sep}_retry=${ts}`;
         });
       });
 

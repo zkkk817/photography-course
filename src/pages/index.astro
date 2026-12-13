@@ -11,6 +11,15 @@ import {
 
 const globalAsOf = getGlobalAsOf();
 const contestsData = loadContests();
+const allActiveContestsPayload = contestsData.items.map((c) => ({
+  id: c.id,
+  name: c.name,
+  region: c.region,
+  deadline: c.deadline,
+  fee_type: c.fee_type,
+  entry_fee: c.entry_fee,
+  official_url: c.official_url,
+}));
 const upcomingContests = contestsData.items.slice(0, 4).map((c) => {
   const urgent = c.days_remaining <= 7;
   const warning = c.days_remaining > 7 && c.days_remaining <= 30;
@@ -260,14 +269,14 @@ const mvpMetaMap = Object.fromEntries(
       <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between gap-3">
           <h2 class="m-0 text-[16px] font-semibold text-[var(--text-primary)]">即将截稿赛事</h2>
-          <a href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+          <a id="home-contests-total" href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
             全部赛事 ({contestsData.items.length}) →
           </a>
         </div>
 
-        {upcomingContests.length > 0 ? (
-          <div class="space-y-2.5">
-            {upcomingContests.map((c) => (
+        <div id="home-upcoming-contests" class="space-y-2.5">
+          {upcomingContests.length > 0 ? (
+            upcomingContests.map((c) => (
               <a
                 href={c.official_url}
                 target="_blank"
@@ -288,24 +297,99 @@ const mvpMetaMap = Object.fromEntries(
                   {c.days_remaining === 0 ? '今日截稿' : `剩 ${String(c.days_remaining).padStart(2, '0')} 天`}
                 </span>
               </a>
-            ))}
-          </div>
-        ) : (
-          <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
-            当前暂无进行中赛事，请运行 <code>py -3 scripts/fetch_contests.py</code>。
-          </div>
-        )}
+            ))
+          ) : (
+            <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
+              当前暂无进行中赛事，请运行 <code>py -3 scripts/fetch_contests.py</code>。
+            </div>
+          )}
+        </div>
       </div>
     </section>
   </div>
 
-  <script define:vars={{ mvpMetaMap, mvpOrder: MVP_LESSON_IDS }}>
+  <script define:vars={{ mvpMetaMap, mvpOrder: MVP_LESSON_IDS, allActiveContestsPayload }}>
     window.__HOME_MVP_META__ = mvpMetaMap;
     window.__HOME_MVP_ORDER__ = mvpOrder;
+    window.__HOME_CONTESTS__ = allActiveContestsPayload;
   </script>
 
   <script>
     import { getMistakes, getProgress, STATE_EVENT } from '../lib/storage';
+    import { diffCalendarDays, getCountdownDisplay, getLocalTodayIso } from '../lib/contest-date';
+
+    interface HomeContest {
+      id: string;
+      name: string;
+      region: string;
+      deadline: string;
+      fee_type: string;
+      entry_fee: string;
+      official_url: string;
+    }
+
+    function escapeHtml(s: string) {
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderHomeContests() {
+      const list = (window as unknown as { __HOME_CONTESTS__?: HomeContest[] }).__HOME_CONTESTS__ || [];
+      const container = document.getElementById('home-upcoming-contests');
+      const totalLink = document.getElementById('home-contests-total');
+      if (!container) return;
+
+      const todayIso = getLocalTodayIso();
+      const active = list
+        .map((c) => ({ ...c, days: diffCalendarDays(c.deadline, todayIso) }))
+        .filter((c) => c.days >= 0)
+        .sort((a, b) => a.days - b.days);
+
+      if (totalLink) {
+        totalLink.textContent = `全部赛事 (${active.length}) →`;
+      }
+
+      if (active.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
+            当前暂无进行中赛事，请运行 <code>py -3 scripts/fetch_contests.py</code>。
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = active
+        .slice(0, 4)
+        .map((c) => {
+          const disp = getCountdownDisplay(c.days, true);
+          const feeLabel =
+            c.fee_type === 'free' ? '免费' : c.entry_fee === '未获取' ? '费用未获取' : c.entry_fee;
+          return `
+            <a
+              href="${escapeHtml(c.official_url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 no-underline hover:border-[var(--border-strong)] transition-colors"
+            >
+              <div class="min-w-0">
+                <div class="truncate text-[13.5px] font-medium text-[var(--text-primary)]">${escapeHtml(c.name)}</div>
+                <div class="mt-0.5 flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
+                  <span>${escapeHtml(c.region)}</span>
+                  <span>·</span>
+                  <span class="font-mono-tabular">${escapeHtml(c.deadline)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(feeLabel)}</span>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold font-mono-tabular ${disp.badgeClass}">
+                ${escapeHtml(disp.text)}
+              </span>
+            </a>`;
+        })
+        .join('');
+    }
 
     function renderHomeState() {
       const mvpOrder: string[] = (window as unknown as { __HOME_MVP_ORDER__?: string[] }).__HOME_MVP_ORDER__ || [];
@@ -362,6 +446,7 @@ const mvpMetaMap = Object.fromEntries(
       });
     }
 
+    renderHomeContests();
     renderHomeState();
     window.addEventListener(STATE_EVENT, renderHomeState);
     window.addEventListener('storage', renderHomeState);

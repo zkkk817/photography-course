@@ -210,6 +210,47 @@
   flex-wrap: wrap;
 }
 
+/* Course page 3-col (>1360px, e.g. 1440px) vs 2-col (1024px-1360px, e.g. 1280px) */
+.course-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.course-left-nav {
+  display: none;
+}
+
+.course-right-toc {
+  display: none;
+}
+
+.course-inline-toc {
+  display: flex;
+}
+
+@media (min-width: 1024px) {
+  .course-layout-grid {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+  .course-left-nav {
+    display: block;
+  }
+}
+
+@media (min-width: 1361px) {
+  .course-layout-grid {
+    grid-template-columns: 248px minmax(0, 780px) 200px;
+  }
+  .course-right-toc {
+    display: block;
+  }
+  .course-inline-toc {
+    display: none;
+  }
+}
+
 /* Scrollbar polish for dark gallery */
 ::-webkit-scrollbar {
   width: 8px;

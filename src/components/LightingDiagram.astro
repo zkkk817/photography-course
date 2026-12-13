@@ -5,28 +5,94 @@ interface Props {
 }
 
 const { title = '机位与灯位示意图', caption = '' } = Astro.props;
+const hasSlot = Astro.slots.has('default');
 ---
 
-<figure class="lighting-diagram-figure" data-lighting-diagram="true">
-  <div class="mb-2 flex items-center justify-between gap-3">
-    <span class="text-xs font-semibold text-[var(--text-secondary)]">{title}</span>
-    <span class="text-[11px] font-mono-tabular text-[var(--text-muted)]">32px 辅助网格 · 点击可放大</span>
-  </div>
-  <slot />
-  {caption && <figcaption>{caption}</figcaption>}
-</figure>
+{hasSlot && (
+  <figure class="lighting-diagram-figure" data-lighting-diagram="true">
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <span class="text-xs font-semibold text-[var(--text-secondary)]">{title}</span>
+      <span class="text-[11px] font-mono-tabular text-[var(--text-muted)]">32px 辅助网格 · 点击可放大</span>
+    </div>
+    <slot />
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
 
 <script>
-  // Upgrades all course MDX <figure data-lighting-diagram="true"> blocks with standard color legend & Lightbox zoom
+  function fitSvgViewBoxToTexts(svg: SVGSVGElement) {
+    const rawVb = svg.getAttribute('viewBox');
+    if (!rawVb) return;
+    const parts = rawVb.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return;
+
+    const [minX, minY, vbW, vbH] = parts;
+    const texts = Array.from(svg.querySelectorAll<SVGTextElement>('text'));
+    if (texts.length === 0) return;
+
+    let minLeft = minX;
+    let maxRight = minX + vbW;
+    let minTop = minY;
+    let maxBottom = minY + vbH;
+
+    for (const t of texts) {
+      try {
+        const b = t.getBBox();
+        if (b.width === 0 && b.height === 0) continue;
+        if (b.x < minLeft + 8) minLeft = Math.min(minLeft, b.x - 10);
+        if (b.x + b.width > maxRight - 8) maxRight = Math.max(maxRight, b.x + b.width + 10);
+        if (b.y < minTop + 6) minTop = Math.min(minTop, b.y - 6);
+        if (b.y + b.height > maxBottom - 6) maxBottom = Math.max(maxBottom, b.y + b.height + 6);
+      } catch {
+        // Ignore hidden SVG elements whose getBBox throws
+      }
+    }
+
+    const nextW = Math.ceil(maxRight - minLeft);
+    const nextH = Math.ceil(maxBottom - minTop);
+    const nextMinX = Math.floor(minLeft);
+    const nextMinY = Math.floor(minTop);
+
+    if (nextMinX !== minX || nextMinY !== minY || nextW !== vbW || nextH !== vbH) {
+      svg.setAttribute('viewBox', `${nextMinX} ${nextMinY} ${nextW} ${nextH}`);
+      // Expand full-canvas dark backdrop <rect> so background matches updated viewBox seamlessly
+      const firstRect = svg.querySelector<SVGRectElement>(':scope > rect');
+      if (firstRect) {
+        const rw = Number(firstRect.getAttribute('width') || 0);
+        const rh = Number(firstRect.getAttribute('height') || 0);
+        if (rw >= vbW - 4 && rh >= vbH - 4) {
+          firstRect.setAttribute('x', String(nextMinX));
+          firstRect.setAttribute('y', String(nextMinY));
+          firstRect.setAttribute('width', String(nextW));
+          firstRect.setAttribute('height', String(nextH));
+        }
+      }
+    }
+  }
+
   function enhanceLightingDiagrams() {
-    document.querySelectorAll<HTMLElement>('[data-lighting-diagram="true"]').forEach((fig) => {
+    const candidates = new Set<HTMLElement>([
+      ...Array.from(document.querySelectorAll<HTMLElement>('[data-lighting-diagram="true"]')),
+      ...Array.from(document.querySelectorAll<HTMLElement>('.course-prose figure')).filter((el) =>
+        Boolean(el.querySelector('svg'))
+      ),
+    ]);
+
+    candidates.forEach((fig) => {
       if (fig.dataset.enhanced === 'true') return;
       fig.dataset.enhanced = 'true';
+      fig.classList.add('lighting-diagram-figure');
+      fig.setAttribute('data-lighting-diagram', 'true');
 
       const svg = fig.querySelector('svg');
       if (!svg) return;
 
-      const captionText = fig.querySelector('figcaption')?.textContent?.trim() || svg.getAttribute('aria-label') || '机位与光位示意图';
+      fitSvgViewBoxToTexts(svg);
+
+      const captionText =
+        fig.querySelector('figcaption')?.textContent?.trim() ||
+        svg.getAttribute('aria-label') ||
+        '机位与光位示意图';
 
       const toolbar = document.createElement('div');
       toolbar.className = 'lighting-diagram-toolbar';
@@ -39,19 +105,20 @@ const { title = '机位与灯位示意图', caption = '' } = Astro.props;
           <span class="inline-flex items-center gap-1"><i class="inline-block h-2 w-2 rounded-full bg-[#45B37C]"></i>轮廓/背景</span>
           <span class="inline-flex items-center gap-1"><i class="inline-block h-2 w-2 rounded-full bg-[#A6ADB8]"></i>机位</span>
         </div>
-        <button type="button" class="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors" data-diagram-zoom>
-          灯箱放大查看 ↗
+        <button type="button" class="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[rgba(224,164,67,0.24)] cursor-pointer transition-colors" data-diagram-zoom>
+          放大灯箱查看 ↗
         </button>
       `;
 
       fig.appendChild(toolbar);
 
       const zoomBtn = toolbar.querySelector<HTMLButtonElement>('[data-diagram-zoom]');
-      const openDiagramLightbox = (trigger: HTMLElement) => {
+      const openDiagramLightbox = (trigger: Element) => {
         const clone = svg.cloneNode(true) as SVGElement;
         clone.removeAttribute('style');
-        clone.setAttribute('class', 'w-full h-full max-h-[82vh] max-w-full');
-        const opener = (window as unknown as { openPhotoLightbox?: (opts: unknown) => void }).openPhotoLightbox;
+        clone.setAttribute('class', 'w-full h-auto max-h-[82vh] max-w-full');
+        const opener = (window as unknown as { openPhotoLightbox?: (opts: unknown) => void })
+          .openPhotoLightbox;
         if (typeof opener === 'function') {
           opener({
             mode: 'single',
@@ -60,7 +127,7 @@ const { title = '机位与灯位示意图', caption = '' } = Astro.props;
             items: [
               {
                 title: svg.getAttribute('aria-label') || '示意图放大视图',
-                subtitle: 'SVG 矢量示意图（支持空格切换适应/放大）',
+                subtitle: 'SVG 矢量示意图（按 Space 放大/适应，按 Esc 关闭）',
                 svgHtml: clone.outerHTML,
                 description: captionText,
                 meta: [
@@ -73,7 +140,19 @@ const { title = '机位与灯位示意图', caption = '' } = Astro.props;
       };
 
       svg.style.cursor = 'zoom-in';
+      svg.setAttribute('tabindex', '0');
+      svg.setAttribute('role', 'button');
+      svg.setAttribute(
+        'aria-label',
+        `${svg.getAttribute('aria-label') || '示意图'}（点击或按回车在灯箱中放大查看）`
+      );
       svg.addEventListener('click', () => openDiagramLightbox(zoomBtn || fig));
+      svg.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDiagramLightbox(zoomBtn || svg);
+        }
+      });
       zoomBtn?.addEventListener('click', () => openDiagramLightbox(zoomBtn));
     });
   }

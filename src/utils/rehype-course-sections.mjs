@@ -1,11 +1,74 @@
 /**
  * Custom rehype plugin for course MDX files:
- * 1. Splits top-level content at <h2> boundaries into <section class="course-section" id="sec-N" data-section="N">.
- * 2. Strips duplicate raw cover image + caption in sec-1 (rendered interactively from frontmatter.cover).
- * 3. Strips sec-2 (rendered as 3-column KeyTakeaways cards) and sec-8 (rendered interactively as Checklist + QuizCard without spoiling answers).
- * 4. Enhances <figure> containing <svg> with class="lighting-diagram-figure" and data-lighting-diagram="true".
- * 5. Adds class="glossary-inline-link" to internal /glossary/... links.
+ * 1. Splits top-level content at <h2> boundaries into <div class="course-prose-fragment" data-section="N">.
+ * 2. Strips duplicate raw cover image + caption in sec-1, sec-2, and sec-8 (rendered interactively from frontmatter).
+ * 3. Handles BOTH HAST `element` and MDX `mdxJsxFlowElement`/`mdxJsxTextElement` nodes:
+ *    - Normalizes camelCase SVG presentation attributes (textAnchor -> text-anchor, fontSize -> font-size, etc.)
+ *      so Astro's HTML output renders SVG text alignment, stroke widths, and dashes accurately.
+ *    - Enhances <figure> containing <svg> with class="lighting-diagram-figure" and data-lighting-diagram="true".
+ * 4. Adds class="glossary-inline-link" to internal /glossary/... links.
  */
+
+const SVG_ATTR_MAP = {
+  fontSize: 'font-size',
+  fontWeight: 'font-weight',
+  fontFamily: 'font-family',
+  fontStyle: 'font-style',
+  textAnchor: 'text-anchor',
+  dominantBaseline: 'dominant-baseline',
+  alignmentBaseline: 'alignment-baseline',
+  letterSpacing: 'letter-spacing',
+  wordSpacing: 'word-spacing',
+  strokeWidth: 'stroke-width',
+  strokeDasharray: 'stroke-dasharray',
+  strokeDashoffset: 'stroke-dashoffset',
+  strokeLinecap: 'stroke-linecap',
+  strokeLinejoin: 'stroke-linejoin',
+  strokeMiterlimit: 'stroke-miterlimit',
+  strokeOpacity: 'stroke-opacity',
+  fillOpacity: 'fill-opacity',
+  fillRule: 'fill-rule',
+  clipRule: 'clip-rule',
+  clipPath: 'clip-path',
+  stopColor: 'stop-color',
+  stopOpacity: 'stop-opacity',
+  markerEnd: 'marker-end',
+  markerStart: 'marker-start',
+  markerMid: 'marker-mid',
+  colorInterpolationFilters: 'color-interpolation-filters',
+};
+
+const SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'defs',
+  'rect',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'polygon',
+  'path',
+  'text',
+  'tspan',
+  'marker',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'clipPath',
+  'pattern',
+]);
+
+function isMdxJsx(node) {
+  return node && (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement');
+}
+
+function getTagName(node) {
+  if (!node) return '';
+  if (node.type === 'element') return node.tagName || '';
+  if (isMdxJsx(node)) return node.name || '';
+  return '';
+}
 
 function getText(node) {
   if (!node) return '';
@@ -17,8 +80,8 @@ function getText(node) {
 }
 
 function hasTag(node, tagName) {
-  if (!node || node.type !== 'element') return false;
-  if (node.tagName === tagName) return true;
+  if (!node) return false;
+  if (getTagName(node) === tagName) return true;
   return Array.isArray(node.children) && node.children.some((c) => hasTag(c, tagName));
 }
 
@@ -27,32 +90,95 @@ function isWhitespaceText(node) {
 }
 
 function isHr(node) {
-  return node && node.type === 'element' && node.tagName === 'hr';
+  return getTagName(node) === 'hr';
+}
+
+function addClassToNode(node, cls) {
+  if (node.type === 'element') {
+    node.properties = node.properties || {};
+    const existing = node.properties.className || [];
+    const classes = Array.isArray(existing)
+      ? existing
+      : String(existing).split(/\s+/).filter(Boolean);
+    if (!classes.includes(cls)) classes.push(cls);
+    node.properties.className = classes;
+    return;
+  }
+  if (isMdxJsx(node)) {
+    node.attributes = Array.isArray(node.attributes) ? node.attributes : [];
+    const clsAttr = node.attributes.find(
+      (a) => a.type === 'mdxJsxAttribute' && (a.name === 'class' || a.name === 'className')
+    );
+    if (clsAttr) {
+      clsAttr.name = 'class';
+      const cur = typeof clsAttr.value === 'string' ? clsAttr.value : '';
+      const parts = cur.split(/\s+/).filter(Boolean);
+      if (!parts.includes(cls)) parts.push(cls);
+      clsAttr.value = parts.join(' ');
+    } else {
+      node.attributes.push({ type: 'mdxJsxAttribute', name: 'class', value: cls });
+    }
+  }
+}
+
+function setDataAttrOnNode(node, name, value) {
+  if (node.type === 'element') {
+    node.properties = node.properties || {};
+    node.properties[name] = value;
+    return;
+  }
+  if (isMdxJsx(node)) {
+    node.attributes = Array.isArray(node.attributes) ? node.attributes : [];
+    const existing = node.attributes.find((a) => a.type === 'mdxJsxAttribute' && a.name === name);
+    if (existing) {
+      existing.value = value;
+    } else {
+      node.attributes.push({ type: 'mdxJsxAttribute', name, value });
+    }
+  }
+}
+
+function normalizeSvgAttrs(node) {
+  if (node.type === 'element' && node.properties) {
+    for (const [camel, kebab] of Object.entries(SVG_ATTR_MAP)) {
+      if (Object.prototype.hasOwnProperty.call(node.properties, camel)) {
+        if (!Object.prototype.hasOwnProperty.call(node.properties, kebab)) {
+          node.properties[kebab] = node.properties[camel];
+        }
+        delete node.properties[camel];
+      }
+    }
+  }
+  if (isMdxJsx(node) && Array.isArray(node.attributes)) {
+    for (const attr of node.attributes) {
+      if (attr.type === 'mdxJsxAttribute' && SVG_ATTR_MAP[attr.name]) {
+        attr.name = SVG_ATTR_MAP[attr.name];
+      }
+    }
+  }
 }
 
 function enhanceNodes(nodes) {
   for (const node of nodes) {
-    if (!node || node.type !== 'element') continue;
+    if (!node) continue;
+    const tag = getTagName(node);
 
-    if (node.tagName === 'figure' && hasTag(node, 'svg')) {
-      node.properties = node.properties || {};
-      const existingClass = node.properties.className || [];
-      const classes = Array.isArray(existingClass) ? existingClass : String(existingClass).split(/\s+/).filter(Boolean);
-      if (!classes.includes('lighting-diagram-figure')) {
-        classes.push('lighting-diagram-figure');
-      }
-      node.properties.className = classes;
-      node.properties['data-lighting-diagram'] = 'true';
+    if (tag === 'figure' && hasTag(node, 'svg')) {
+      addClassToNode(node, 'lighting-diagram-figure');
+      setDataAttrOnNode(node, 'data-lighting-diagram', 'true');
     }
 
-    if (node.tagName === 'a' && typeof node.properties?.href === 'string' && node.properties.href.startsWith('/glossary/')) {
-      node.properties = node.properties || {};
-      const existingClass = node.properties.className || [];
-      const classes = Array.isArray(existingClass) ? existingClass : String(existingClass).split(/\s+/).filter(Boolean);
-      if (!classes.includes('glossary-inline-link')) {
-        classes.push('glossary-inline-link');
-      }
-      node.properties.className = classes;
+    if (SVG_TAGS.has(tag)) {
+      normalizeSvgAttrs(node);
+    }
+
+    if (
+      tag === 'a' &&
+      node.type === 'element' &&
+      typeof node.properties?.href === 'string' &&
+      node.properties.href.startsWith('/glossary/')
+    ) {
+      addClassToNode(node, 'glossary-inline-link');
     }
 
     if (Array.isArray(node.children)) {
@@ -62,7 +188,6 @@ function enhanceNodes(nodes) {
 }
 
 function cleanSectionOne(children) {
-  // Remove leading h2, standalone cover image <p><img/></p>, and immediate italic caption <p><em>样片来源...</em></p>
   const out = [];
   let removedCoverImg = false;
   let removedCaption = false;
@@ -70,17 +195,14 @@ function cleanSectionOne(children) {
   for (let i = 0; i < children.length; i++) {
     const node = children[i];
     if (isWhitespaceText(node) || isHr(node)) continue;
+    if (getTagName(node) === 'h2') continue;
 
-    if (node.type === 'element' && node.tagName === 'h2') {
-      continue; // Section heading is rendered by the Astro layout template
-    }
-
-    if (!removedCoverImg && node.type === 'element' && node.tagName === 'p' && hasTag(node, 'img')) {
+    if (!removedCoverImg && getTagName(node) === 'p' && hasTag(node, 'img')) {
       removedCoverImg = true;
       continue;
     }
 
-    if (removedCoverImg && !removedCaption && node.type === 'element' && node.tagName === 'p') {
+    if (removedCoverImg && !removedCaption && getTagName(node) === 'p') {
       const txt = getText(node).trim();
       if (txt.startsWith('样片来源') || txt.includes('Unsplash')) {
         removedCaption = true;
@@ -97,7 +219,7 @@ function stripLeadingHeadingAndTrailingHr(children) {
   const out = [];
   for (const node of children) {
     if (isWhitespaceText(node) || isHr(node)) continue;
-    if (node.type === 'element' && node.tagName === 'h2') continue;
+    if (getTagName(node) === 'h2') continue;
     out.push(node);
   }
   return out;
@@ -118,7 +240,7 @@ export default function rehypeCourseSections() {
     let current = null;
 
     for (const node of tree.children || []) {
-      if (node.type === 'element' && node.tagName === 'h2') {
+      if (getTagName(node) === 'h2') {
         if (current) sections.push(current);
         const text = getText(node).trim();
         const match = text.match(/^(\d+)\./);
@@ -131,7 +253,6 @@ export default function rehypeCourseSections() {
       } else if (current) {
         current.nodes.push(node);
       } else if (!isWhitespaceText(node) && !isHr(node)) {
-        // Keep any pre-h2 content (rare)
         sections.push({ secNum: 0, title: '', nodes: [node] });
       }
     }
@@ -139,12 +260,11 @@ export default function rehypeCourseSections() {
 
     const newChildren = [];
     for (const sec of sections) {
-      // sec-2 (Key Takeaways) and sec-8 (Checklist + Quiz) are rendered interactively from frontmatter
       if (sec.secNum === 2 || sec.secNum === 8) {
         continue;
       }
 
-      let bodyNodes =
+      const bodyNodes =
         sec.secNum === 1
           ? cleanSectionOne(sec.nodes)
           : stripLeadingHeadingAndTrailingHr(sec.nodes);

@@ -47,10 +47,10 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 
 <BaseLayout title={`${d.id} ${d.title}`} description={d.summary} activeNav="courses">
   <div class="gallery-container py-8">
-    <!-- 1440px: 3-column (248px | minmax(0, 780px) | 200px); 1280px (<=1360px): 2-column (232px | minmax(0, 1fr)) -->
-    <div class="grid grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[248px_minmax(0,780px)_200px] xl:grid-cols-[248px_minmax(0,780px)_200px] max-[1360px]:xl:grid-cols-[232px_minmax(0,1fr)] gap-7 items-start">
+    <!-- 1440px (>=1361px): 3-column (248px | 780px | 200px); 1280px (1024-1360px): 2-column (232px | 1fr) -->
+    <div class="course-layout-grid">
       <!-- Left Sticky Stage Navigation -->
-      <aside class="sticky top-20 hidden lg:block max-h-[calc(100vh-104px)] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+      <aside class="course-left-nav sticky top-20 max-h-[calc(100vh-104px)] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
         <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
           <a href="/courses" class="text-xs font-semibold text-[var(--text-primary)] no-underline hover:text-[var(--accent-primary)]">
             ← 全部课程地图
@@ -152,7 +152,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
           </div>
 
           <!-- Compact Horizontal 8-Block Anchor Pills (visible when <=1360px where right rail hides) -->
-          <div class="hidden max-[1360px]:flex flex-wrap items-center gap-1.5 pt-2">
+          <div class="course-inline-toc flex-wrap items-center gap-1.5 pt-2">
             {blocks.map((b) => (
               <a
                 href={`#${b.id}`}
@@ -168,21 +168,56 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         <section id="sec-1" class="space-y-4 scroll-mt-20">
           <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">1. 本课目标样片</h2>
           <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <button
-              type="button"
-              id="course-cover-btn"
-              class="block w-full aspect-[16/10] bg-[var(--bg-photo-mat)] p-3 cursor-zoom-in border-0 text-left relative group"
-              aria-label="在灯箱中放大查看目标样片"
-            >
-              <img
-                src={d.cover.src}
-                alt={d.cover.alt}
-                class="h-full w-full object-contain"
-              />
-              <span class="absolute bottom-3 right-3 rounded bg-[rgba(11,12,13,0.78)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]">
-                点击放大看原图 ↗
-              </span>
-            </button>
+            <div class="relative aspect-[16/10] w-full bg-[var(--bg-photo-mat)] p-3">
+              <button
+                type="button"
+                id="course-cover-btn"
+                class="block h-full w-full cursor-zoom-in border-0 bg-transparent p-0 text-left relative group"
+                aria-label="在灯箱中放大查看目标样片"
+              >
+                <img
+                  id="course-cover-img"
+                  src={d.cover.src}
+                  alt={d.cover.alt}
+                  class="h-full w-full object-contain"
+                />
+                <span class="absolute bottom-2 right-2 rounded bg-[rgba(11,12,13,0.78)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]">
+                  点击放大看原图 ↗
+                </span>
+              </button>
+
+              <div
+                id="course-cover-fallback"
+                class="hidden absolute inset-3 flex-col items-center justify-center gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center"
+              >
+                <svg class="h-8 w-8 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M8 5l1.5-2h5L16 5" />
+                </svg>
+                <div class="space-y-1">
+                  <div class="text-sm font-medium text-[var(--text-primary)]">外部 CC0 样片加载失败</div>
+                  <p class="m-0 text-xs text-[var(--text-muted)]">可能受网络波动或临时离线影响，课程图文、参数卡与练习均可正常学习。</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    id="course-cover-retry"
+                    class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-inverse)] hover:bg-[var(--accent-hover)] cursor-pointer transition-colors"
+                  >
+                    重新加载样片
+                  </button>
+                  <a
+                    href={d.cover.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+                  >
+                    前往 {d.cover.source} 原页 ↗
+                  </a>
+                </div>
+              </div>
+            </div>
             <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
               <span>{d.cover.alt}</span>
               <span>
@@ -355,8 +390,8 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         </nav>
       </article>
 
-      <!-- Right Sticky 8-Block Anchor TOC (visible at >1360px, e.g. 1440px) -->
-      <aside class="sticky top-20 hidden max-[1360px]:hidden xl:block rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+      <!-- Right Sticky 8-Block Anchor TOC (visible at >=1361px, e.g. 1440px; hidden at <=1360px, e.g. 1280px) -->
+      <aside class="course-right-toc sticky top-20 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">本课 8 步结构</div>
         <ul class="m-0 list-none p-0 space-y-1">
           {blocks.map((b) => (
@@ -376,7 +411,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
   </div>
 
   <!-- Mount LightingDiagram enhancer script for MDX SVG figures -->
-  <div class="hidden"><LightingDiagram /></div>
+  <LightingDiagram />
 
   <script define:vars={{ lessonId: d.id, cover: d.cover, lessonTitle: d.title, mvpIds: MVP_LESSON_IDS }}>
     window.__COURSE_CONTEXT__ = { lessonId, cover, lessonTitle, mvpIds };
@@ -405,6 +440,44 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
       setLastVisitedLesson(ctx.lessonId);
 
       const coverBtn = document.getElementById('course-cover-btn');
+      const coverImg = document.getElementById('course-cover-img') as HTMLImageElement | null;
+      const coverFallback = document.getElementById('course-cover-fallback');
+      const coverRetryBtn = document.getElementById('course-cover-retry') as HTMLButtonElement | null;
+
+      const showCoverFallback = () => {
+        coverBtn?.classList.add('hidden');
+        coverFallback?.classList.remove('hidden');
+        coverFallback?.classList.add('flex');
+      };
+
+      const showCoverImg = () => {
+        coverFallback?.classList.add('hidden');
+        coverFallback?.classList.remove('flex');
+        coverBtn?.classList.remove('hidden');
+      };
+
+      if (coverImg) {
+        coverImg.addEventListener('error', showCoverFallback);
+        coverImg.addEventListener('load', () => {
+          if (coverRetryBtn) {
+            coverRetryBtn.disabled = false;
+            coverRetryBtn.textContent = '重新加载样片';
+          }
+          showCoverImg();
+        });
+        if (coverImg.complete && coverImg.naturalWidth === 0) {
+          showCoverFallback();
+        }
+      }
+
+      coverRetryBtn?.addEventListener('click', () => {
+        if (!coverImg) return;
+        coverRetryBtn.disabled = true;
+        coverRetryBtn.textContent = '加载中...';
+        const sep = ctx.cover.src.includes('?') ? '&' : '?';
+        coverImg.src = `${ctx.cover.src}${sep}_retry=${Date.now()}`;
+      });
+
       coverBtn?.addEventListener('click', () => {
         const opener = (window as unknown as { openPhotoLightbox?: (o: unknown) => void }).openPhotoLightbox;
         if (typeof opener === 'function') {

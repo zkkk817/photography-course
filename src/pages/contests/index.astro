@@ -29,7 +29,7 @@ const items = contestsData.items.map((c) => {
         </p>
       </div>
       <div class="text-xs font-mono-tabular text-[var(--text-muted)]">
-        当前可投稿 <strong class="text-[var(--accent-primary)]">{items.length}</strong> 场 · as_of: {contestsData.as_of}
+        当前可投稿 <strong id="contests-total-count" class="text-[var(--accent-primary)]">{items.length}</strong> 场 · as_of: {contestsData.as_of}
       </div>
     </header>
 
@@ -109,7 +109,7 @@ const items = contestsData.items.map((c) => {
             >
               <!-- Left Segment (156px): Countdown + Exact Date -->
               <div class="w-full lg:w-[156px] shrink-0 flex lg:flex-col items-center lg:items-start justify-between gap-2">
-                <span class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-mono-tabular ${c.countdownStyle}`}>
+                <span data-contest-countdown class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-mono-tabular ${c.countdownStyle}`}>
                   {c.days_remaining === 0
                     ? '今日截稿'
                     : `剩余 ${String(c.days_remaining).padStart(2, '0')} 天`}
@@ -257,6 +257,7 @@ const items = contestsData.items.map((c) => {
 
   <script>
     import { getBookmarks, STATE_EVENT, toggleBookmark } from '../../lib/storage';
+    import { diffCalendarDays, getCountdownDisplay, getLocalTodayIso } from '../../lib/contest-date';
 
     const state = {
       region: 'ALL',
@@ -265,10 +266,48 @@ const items = contestsData.items.map((c) => {
       bookmarksOnly: false,
     };
 
+    const listEl = document.getElementById('contests-list');
     const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-contest-row]'));
+    const totalCountEl = document.getElementById('contests-total-count');
     const hitCountEl = document.getElementById('contests-hit-count');
     const emptyEl = document.getElementById('contests-empty-state');
     const bookmarkCheckbox = document.getElementById('contests-bookmark-only') as HTMLInputElement | null;
+
+    function syncContestDates() {
+      const todayIso = getLocalTodayIso();
+      let activeTotal = 0;
+
+      const activeRows: Array<{ row: HTMLElement; days: number }> = [];
+      rows.forEach((row) => {
+        const deadline = row.dataset.deadline || '';
+        const days = diffCalendarDays(deadline, todayIso);
+        if (days < 0) {
+          row.dataset.expired = 'true';
+          row.classList.add('hidden');
+          return;
+        }
+        row.dataset.expired = 'false';
+        row.dataset.daysRemaining = String(days);
+        activeTotal += 1;
+        activeRows.push({ row, days });
+
+        const badge = row.querySelector<HTMLElement>('[data-contest-countdown]');
+        if (badge) {
+          const disp = getCountdownDisplay(days, false);
+          badge.textContent = disp.text;
+          badge.className = `inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-mono-tabular ${disp.badgeClass}`;
+        }
+      });
+
+      if (listEl && activeRows.length > 0) {
+        activeRows.sort((a, b) => a.days - b.days);
+        for (const item of activeRows) {
+          listEl.appendChild(item.row);
+        }
+      }
+
+      if (totalCountEl) totalCountEl.textContent = String(activeTotal);
+    }
 
     function syncContestBookmarks() {
       const saved = new Set(getBookmarks().contests);
@@ -284,7 +323,13 @@ const items = contestsData.items.map((c) => {
     function applyContestFilters() {
       const saved = new Set(getBookmarks().contests);
       let count = 0;
+      let activeTotal = 0;
       rows.forEach((row) => {
+        if (row.dataset.expired === 'true') {
+          row.classList.add('hidden');
+          return;
+        }
+        activeTotal += 1;
         const okRegion = state.region === 'ALL' || row.dataset.region === state.region;
         const okFee = state.fee === 'ALL' || row.dataset.fee === state.fee;
         const okLevel = state.level === 'ALL' || row.dataset.level === state.level;
@@ -294,7 +339,18 @@ const items = contestsData.items.map((c) => {
         if (show) count += 1;
       });
       if (hitCountEl) hitCountEl.textContent = String(count);
-      if (emptyEl) emptyEl.classList.toggle('hidden', count > 0);
+      if (emptyEl) {
+        emptyEl.classList.toggle('hidden', count > 0);
+        const heading = emptyEl.querySelector('div');
+        const resetBtn = emptyEl.querySelector('#contests-empty-reset');
+        if (activeTotal === 0) {
+          if (heading) heading.textContent = '当前快照中的赛事均已截稿，请运行 py -3 scripts/fetch_contests.py 刷新';
+          resetBtn?.classList.add('hidden');
+        } else {
+          if (heading) heading.textContent = '当前筛选条件下暂无匹配赛事';
+          resetBtn?.classList.remove('hidden');
+        }
+      }
     }
 
     function updateButtons() {
@@ -340,6 +396,7 @@ const items = contestsData.items.map((c) => {
       });
     });
 
+    syncContestDates();
     syncContestBookmarks();
     applyContestFilters();
     window.addEventListener(STATE_EVENT, syncContestBookmarks);
