@@ -146,11 +146,11 @@ const hasSlot = Astro.slots.has('default');
         'aria-label',
         `${svg.getAttribute('aria-label') || '示意图'}（点击或按回车在灯箱中放大查看）`
       );
-      svg.addEventListener('click', () => openDiagramLightbox(zoomBtn || fig));
+      svg.addEventListener('click', () => openDiagramLightbox(svg));
       svg.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openDiagramLightbox(zoomBtn || svg);
+          openDiagramLightbox(svg);
         }
       });
       zoomBtn?.addEventListener('click', () => openDiagramLightbox(zoomBtn));

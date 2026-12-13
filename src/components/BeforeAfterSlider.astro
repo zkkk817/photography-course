@@ -110,21 +110,41 @@ const {
       const imgs = Array.from(stage.querySelectorAll<HTMLImageElement>('.ba-img'));
       const originalSrcs = imgs.map((img) => img.getAttribute('src') || '');
 
+      let retryTimer: number | undefined;
+      let pendingRetries = 0;
+
+      const resetRetryBtn = () => {
+        window.clearTimeout(retryTimer);
+        pendingRetries = 0;
+        if (retryBtn) {
+          retryBtn.disabled = false;
+          retryBtn.textContent = '重新加载对比图';
+        }
+      };
+
       const showFallback = () => {
         if (!fallback) return;
         fallback.classList.remove('hidden');
         fallback.classList.add('flex');
+        if (pendingRetries > 0) {
+          pendingRetries = Math.max(0, pendingRetries - 1);
+          if (pendingRetries === 0) resetRetryBtn();
+        } else {
+          resetRetryBtn();
+        }
       };
 
       const maybeHideFallback = () => {
+        if (pendingRetries > 0) {
+          pendingRetries = Math.max(0, pendingRetries - 1);
+        }
         const allOk = imgs.every((img) => img.complete && img.naturalWidth > 0);
         if (allOk && fallback) {
           fallback.classList.add('hidden');
           fallback.classList.remove('flex');
-          if (retryBtn) {
-            retryBtn.disabled = false;
-            retryBtn.textContent = '重新加载对比图';
-          }
+          resetRetryBtn();
+        } else if (pendingRetries === 0) {
+          resetRetryBtn();
         }
       };
 
@@ -144,6 +164,13 @@ const {
         e.stopPropagation();
         retryBtn.disabled = true;
         retryBtn.textContent = '加载中...';
+        pendingRetries = imgs.length;
+        window.clearTimeout(retryTimer);
+        retryTimer = window.setTimeout(() => {
+          const allOk = imgs.every((img) => img.complete && img.naturalWidth > 0);
+          if (allOk) maybeHideFallback();
+          else resetRetryBtn();
+        }, 10_000);
         const ts = Date.now();
         imgs.forEach((img, idx) => {
           const base = originalSrcs[idx];

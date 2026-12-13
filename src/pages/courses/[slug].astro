@@ -444,13 +444,25 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
       const coverFallback = document.getElementById('course-cover-fallback');
       const coverRetryBtn = document.getElementById('course-cover-retry') as HTMLButtonElement | null;
 
+      let coverRetryTimer: number | undefined;
+
+      const resetCoverRetryBtn = () => {
+        window.clearTimeout(coverRetryTimer);
+        if (coverRetryBtn) {
+          coverRetryBtn.disabled = false;
+          coverRetryBtn.textContent = '重新加载样片';
+        }
+      };
+
       const showCoverFallback = () => {
+        resetCoverRetryBtn();
         coverBtn?.classList.add('hidden');
         coverFallback?.classList.remove('hidden');
         coverFallback?.classList.add('flex');
       };
 
       const showCoverImg = () => {
+        resetCoverRetryBtn();
         coverFallback?.classList.add('hidden');
         coverFallback?.classList.remove('flex');
         coverBtn?.classList.remove('hidden');
@@ -458,13 +470,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 
       if (coverImg) {
         coverImg.addEventListener('error', showCoverFallback);
-        coverImg.addEventListener('load', () => {
-          if (coverRetryBtn) {
-            coverRetryBtn.disabled = false;
-            coverRetryBtn.textContent = '重新加载样片';
-          }
-          showCoverImg();
-        });
+        coverImg.addEventListener('load', showCoverImg);
         if (coverImg.complete && coverImg.naturalWidth === 0) {
           showCoverFallback();
         }
@@ -474,6 +480,11 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         if (!coverImg) return;
         coverRetryBtn.disabled = true;
         coverRetryBtn.textContent = '加载中...';
+        window.clearTimeout(coverRetryTimer);
+        coverRetryTimer = window.setTimeout(() => {
+          if (coverImg.complete && coverImg.naturalWidth > 0) showCoverImg();
+          else showCoverFallback();
+        }, 10_000);
         const sep = ctx.cover.src.includes('?') ? '&' : '?';
         coverImg.src = `${ctx.cover.src}${sep}_retry=${Date.now()}`;
       });

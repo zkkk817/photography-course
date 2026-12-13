@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "module": "weekly_picks_index",
   "as_of": "2026-12-12",
-  "generated_at": "2026-12-12T14:44:14Z",
+  "generated_at": "2026-12-13T03:43:20Z",
   "latest_week": "2026-W50",
   "weeks": [
     {
@@ -11,7 +11,7 @@
       "as_of": "2026-12-12",
       "slot6_slug": "architecture",
       "slot6_label_zh": "建筑与空间",
-      "completed_critiques": 0,
+      "completed_critiques": 6,
       "total_groups": 6
     }
   ]

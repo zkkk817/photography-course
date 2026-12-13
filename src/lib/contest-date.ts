@@ -37,3 +37,52 @@ export function getCountdownDisplay(daysRemaining: number, compact = false): {
       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]';
   return { text, tier, badgeClass };
 }
+
+export function watchLocalDateChange(onChange: (nextIso: string) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  let lastIso = getLocalTodayIso();
+  let midnightTimer: number | undefined;
+
+  const scheduleNextMidnight = () => {
+    window.clearTimeout(midnightTimer);
+    const now = new Date();
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      0,
+      0,
+      0,
+      200
+    );
+    const delay = Math.min(Math.max(200, nextMidnight.getTime() - now.getTime()), 86_400_500);
+    midnightTimer = window.setTimeout(() => {
+      check();
+      scheduleNextMidnight();
+    }, delay);
+  };
+
+  const check = () => {
+    const curIso = getLocalTodayIso();
+    if (curIso !== lastIso) {
+      lastIso = curIso;
+      onChange(curIso);
+      scheduleNextMidnight();
+    }
+  };
+
+  scheduleNextMidnight();
+  const intervalId = window.setInterval(check, 30_000);
+  const onVis = () => {
+    if (document.visibilityState === 'visible') check();
+  };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('focus', check);
+
+  return () => {
+    window.clearTimeout(midnightTimer);
+    window.clearInterval(intervalId);
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('focus', check);
+  };
+}

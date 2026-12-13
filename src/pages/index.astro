@@ -316,7 +316,12 @@ const mvpMetaMap = Object.fromEntries(
 
   <script>
     import { getMistakes, getProgress, STATE_EVENT } from '../lib/storage';
-    import { diffCalendarDays, getCountdownDisplay, getLocalTodayIso } from '../lib/contest-date';
+    import {
+      diffCalendarDays,
+      getCountdownDisplay,
+      getLocalTodayIso,
+      watchLocalDateChange,
+    } from '../lib/contest-date';
 
     interface HomeContest {
       id: string;
@@ -448,6 +453,9 @@ const mvpMetaMap = Object.fromEntries(
 
     renderHomeContests();
     renderHomeState();
+    watchLocalDateChange(() => {
+      renderHomeContests();
+    });
     window.addEventListener(STATE_EVENT, renderHomeState);
     window.addEventListener('storage', renderHomeState);
   </script>

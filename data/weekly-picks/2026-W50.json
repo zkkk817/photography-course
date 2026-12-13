@@ -5,7 +5,7 @@
   "iso_year": 2026,
   "iso_week": 50,
   "as_of": "2026-12-12",
-  "generated_at": "2026-12-12T14:44:14Z",
+  "generated_at": "2026-12-13T03:43:20Z",
   "copyright_notice": "仅限个人私有学习与组图评析使用（D1=B），图片版权归原作者及原发布平台所有。",
   "rotation": {
     "formula": "iso_week % 7",
@@ -189,17 +189,17 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "图 1 的林间小径把视线带向受光的橙叶。图 2 贴着暗色树干看向青绿水面，图 3 从密集的竹丛里露出一点星芒，图 4 又把亮处缩成叶间的倒影。四张都在森林深处留一个透光的开口，契合专题对幽微场所感的探索。",
+        "camera_and_composition": "图 1 用左侧粗树干作近景，右下小径把视线送进林内。图 2 用竖幅让近处树干与后方水面并列。图 4 从叶片和竹秆之间取景，倒影被框在中下部，前后层次比直接把镜头指向水面更清楚。",
+        "lighting_and_tone": "图 1 的草地和橙叶只在光斑处变亮，周围的绿仍然压得很深。图 2 转成偏冷的水面亮斑，图 3 的小亮点又与竹秆的暖色呼应。深影一直占较大面积，亮处虽小却能交代视线要去哪里。",
+        "exposure_and_prep_logic": "原片的拍摄参数未公开。练习时先找一条能安全停留的林间步道，观察光斑移到哪里再取景。先用直方图或高光警示检查亮叶和水面，风起时优先用较快快门保住叶缘，风停后再尝试更深景深。",
+        "post_and_takeaway": "可先把最亮的叶片和倒影拉回可见纹理，再只提一点近处树皮的阴影。让林中深绿保持克制，暖叶和冷水才容易分开。把照片缩到缩略图大小检查，亮处仍能带路就够了。",
+        "actionable_tip_for_beginner": "从步道边选一棵粗树，让树干占画面左侧约三分之一，等光落到后面的草地拍一张，再横移一步拍对照，选出亮处与前景轮廓分得更清楚的一张。"
       },
       "related_lesson_ids": [
         "4-3",
@@ -264,17 +264,17 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "《UNCOOL》从图 1 的眼睛与面部皮肤出发，依次转向图 2 的腹部疤痕和图 3 的义肢，最后在图 4 回到闭眼的正面半身像。局部和半身交替，让观众先注意具体的人体细节，再停下来体会人物的表情与姿态。",
+        "camera_and_composition": "图 1 把眼睛压在画面上半部，鼻梁和嘴唇沿下方展开。图 2 横幅让疤痕横穿画面，衣料边缘顺着身体转弯。图 3 用竖幅从肩下收到大腿，把手臂留成一条完整轮廓，图 4 则用居中半身和头顶留白让视线有落点。",
+        "lighting_and_tone": "图 1 鼻梁、嘴唇上的集中反光强调皮肤的细小起伏。图 3 的衣褶和手臂边缘有明显明暗分界，图 4 则用明亮墙面衬托脸和卷发，发际附近仍留着浅墙影。观看时可先比较高光边缘的大小，再观察皮肤纹理怎样显现。",
+        "exposure_and_prep_logic": "图像的 EXIF 未公开。复拍前先和被摄者约定取景范围与选片方式，在干净背景前分别拍半身和局部。用单点对焦对准靠近相机的眼睛或双方选定的细节，回看高光警示，确认明亮皮肤仍有层次。",
+        "post_and_takeaway": "可把暗部和肤色调整集中在全局曝光、白平衡和轻微色偏，保留表情、疤痕与皮肤纹理。将局部与半身照并排检查肤色，避免预设把原本的肤色差异拉成同一种色调。",
+        "actionable_tip_for_beginner": "请愿意参与的朋友站在窗边，让对方选一个可拍的细节，例如手和袖口。先拍一张平视半身，再保持光线方向拍那处细节，和对方一起挑能配成一组的两张。"
       },
       "related_lesson_ids": [
         "4-1",
@@ -339,21 +339,21 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "图 1 展开残荷的破叶，图 2 用贴近水面的倒影把断裂叶缘拉长，图 3 又把叶片与周围的弧形残茎分开。末张换成垂颈的黑色水鸟，颈部弧线和水纹接续了前面三张的曲线。",
+        "camera_and_composition": "四张竖幅都大面积保留水面。图 1 让破叶从左下斜着铺向右上，叶孔显出水面的亮色。图 2 把弯茎和水中倒影一起留进画框。图 4 让红喙停在右侧留白上方，水纹提示视线可以继续往下走。",
+        "lighting_and_tone": "残叶在前 3 张里接近深褐或黑色，灰绿及略带暖色的水面给剪影留出干净边界。图 4 也把深色主体放在较亮的灰水上，红喙成为最醒目的小色块。明暗差把叶孔、弯茎和颈部的形状显了出来。",
+        "exposure_and_prep_logic": "原帖提到使用折返镜头并遇到对焦困难，具体参数未公开。复拍残荷时先稳住机身，放大画面检查叶脉与叶缘。遇到游动的水鸟，可改用连续对焦并提高快门速度，再回看眼睛和喙是否清晰。",
+        "post_and_takeaway": "优先保住水面的细纹和暗叶边缘，避免用强锐化把柔和边缘推成白边。整理组图时可适度压低水面的杂色，统一前几张的色调，再让末张的红喙承担转场。",
+        "actionable_tip_for_beginner": "在岸边找一片枯叶，让亮水面填满背景，等水纹变小后拍一张包含倒影的竖照，再用同一机位拍一张只留叶形的版本，对照两张里叶孔和弯茎是否好辨认。"
       },
       "related_lesson_ids": [
-        "3-4",
         "2-1",
+        "1-3",
         "5-3"
       ],
       "source": "图虫公开标签周榜",
@@ -414,17 +414,17 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "图 1 里梯子末端与一小朵云相接，屋顶成了这次巧合的基座。图 2 里一只手和悬空的瓜从柱子旁露出，日常货摊突然有了动作。图 3 和图 4 是图 2 的不同尺寸缓存，按两个独立画面来比较对齐与时机。",
+        "camera_and_composition": "图 1 把梯子放近屋脊中线，屋顶两边斜坡把视线往上送，宽阔天空留出云的位置。图 2 用柱子分隔蓝墙和两侧瓜堆，把伸出的手和腾空的瓜留在墙面空处，人物即使被遮住也能读出动作。",
+        "lighting_and_tone": "图 1 屋面上的梯影轮廓很硬，白云和浅色墙面从暗屋檐里跳出来。图 2 的蓝墙面积大，绿色瓜堆和右侧红色网袋形成色块对照，手和空中的瓜在蓝色背景上留有清楚的边界。",
+        "exposure_and_prep_logic": "两幅的 EXIF 均未公开。拍类似梯与云的对齐，可以先调整站位再等云移动。拍类似货摊动作，可以提前选一块干净的背景，预判手出现的范围，用较快快门或短连拍，回看手和物件之间是否仍有空隙。",
+        "post_and_takeaway": "选片时优先找主体之间仍有空隙的那帧，再轻调明暗，让屋檐、梯影或柱边保有纹理。裁切要给白云和手边的活动空间留足余量。同一个瞬间的不同尺寸只选一张进入序列。",
+        "actionable_tip_for_beginner": "找一处带招牌或栏杆的街角，站在安全位置预先框好一块干净背景，等行人经过背景空处拍两三张，留下人物轮廓和固定线条分得最清楚的一张。"
       },
       "related_lesson_ids": [
         "2-2",
@@ -489,17 +489,17 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "这是四位摄影师对不同事件的报道选辑。图 1 由女儿的脸和交错的手呈现家庭遭遇，图 2 转到援助车周围的人群，图 3 让法院外的阿奇族女性占据中心，图 4 则用远景交代围栏内外。阅读时把每张照片与各自的官方图注配对，近景的感受和远景的现场信息都能找到出处。",
+        "camera_and_composition": "图 1 让肩膀和手臂从四周挤向画面中央的脸。图 2 保留底部人群与右上方聚集在卡车上的人，拥挤程度有了参照。图 3 用居中竖幅在主角背后留住同行者，图 4 用高视角保留围栏、车辆与象群的相对位置。",
+        "lighting_and_tone": "图 1 受光的脸和手从暗衣服中突出，观看顺序很集中。图 2 中远处人影被灰色尘霭压低反差，前景动作依然可辨。图 3 的黑白影调让表情、衣纹和手势处于同一层叙述，图 4 的浅土色则让深色围栏连成连续边界。",
+        "exposure_and_prep_logic": "图注提供事件背景，原片的相机参数未公开。练习纪实时先选不妨碍现场的安全位置。遇到连贯动作，可把快门设到能看清关键手势，并留一张较宽的画面交代地点和人物关系。",
+        "post_and_takeaway": "选片时同时看画面事实和图注证据。可以适量调整全局亮度，让关键手势和环境都可辨识。保留能说明关系的现场元素与前后帧，避免大幅裁切、局部压暗或拼接改变原场景的含义。",
+        "actionable_tip_for_beginner": "选一场允许拍摄的公开社区活动，在不打扰现场的前提下各拍一张环境、人物动作和细节，给每张写一句只包含已核实时间、地点和动作的图注。"
       },
       "related_lesson_ids": [
         "0-1",
@@ -564,17 +564,17 @@
           "exif": "未获取"
         }
       ],
-      "critique_status": "pending_vision_api",
-      "critique_model": "未获取",
-      "critique_generated_at": "未获取",
-      "critique_note": "未配置多模态视觉大模型 API Key（VISION_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY / DASHSCOPE_API_KEY），当前快照仅保留真实采集组图与元数据，五维评析显式标记「未获取」而不造假。配置 Key 后运行 scripts/analyze_series.py 即可补全。",
+      "critique_status": "completed",
+      "critique_model": "Codex",
+      "critique_generated_at": "2026-12-13T03:43:20Z",
+      "critique_note": "由 Codex 依据本地缓存图与已有作品元数据直接评析。原片 EXIF 未获取，参数部分为复拍练习建议。",
       "critique": {
-        "narrative_and_theme": "未获取",
-        "camera_and_composition": "未获取",
-        "lighting_and_tone": "未获取",
-        "exposure_and_prep_logic": "未获取",
-        "post_and_takeaway": "未获取",
-        "actionable_tip_for_beginner": "未获取"
+        "narrative_and_theme": "图 1 先交代老挝 Residence Bassac 的整片外立面、前院与蓝调天空，图 2 把视线抬到东京餐馆的三层招牌，图 3 收紧到另一家餐馆的木门、橱窗和菜篮。图 4 只留京都办公楼紫白相间的网格，让照明规律成为主体。",
+        "camera_and_composition": "图 1 的横幅用前庭与屋檐拉出横线，树木按间隔分出前后层。图 2 竖幅包住从路面到灯笼的全高，两旁建筑也交代了场所尺度。图 4 则把一排排灯格对齐画框，右上角标志给重复图案留了一个辨识点。",
+        "lighting_and_tone": "图 1 和图 2 都有蓝色天光衬暖色门窗或招牌，冷暖直接来自画面里的不同照明。图 3 的暖橱窗亮得集中，屋檐下仍能看见深色木纹。图 4 让白与紫光在黑色框架之间重复，高光节奏依赖暗缝仍可分辨。",
+        "exposure_and_prep_logic": "原片的拍摄参数未公开。练习时可在招牌已亮、天空还带蓝的时段到场，从正面后退，尽量保持手机或相机竖直。先以最亮招牌为准试拍，检查文字是否发白。若地面或墙面太暗，可固定机位另拍一张较亮版本作比较。",
+        "post_and_takeaway": "先以门框或灯格校正透视，保留招牌字符和格栅暗缝，再用高光滑块适量压回灯箱层次。白平衡只做小幅调整，让略冷的环境和偏暖的橱窗保有各自色温。",
+        "actionable_tip_for_beginner": "在天刚转蓝时找一间亮灯的店，打开网格线让门框尽量竖直，点按招牌并调低亮度到字还读得清，拍完放大检查边缘是否倾斜、店门口是否还有细节。"
       },
       "related_lesson_ids": [
         "2-2",

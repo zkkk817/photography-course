@@ -167,11 +167,13 @@
     sourceLabel?: string;
   }
 
+  type FocusableTrigger = (Element & { focus?: () => void }) | null;
+
   interface LightboxOptions {
     items: LightboxItem[];
     startIndex?: number;
     mode?: 'single' | 'series';
-    triggerEl?: HTMLElement | null;
+    triggerEl?: FocusableTrigger;
   }
 
   (() => {
@@ -208,7 +210,7 @@
     let currentIndex = 0;
     let isZoomed = false;
     let showInfo = true;
-    let returnFocusEl: HTMLElement | null = null;
+    let returnFocusEl: FocusableTrigger = null;
 
     const applyZoom = () => {
       if (!zoomBtn) return;
@@ -474,7 +476,7 @@
       if (!opts || !Array.isArray(opts.items) || opts.items.length === 0) return;
       items = opts.items;
       currentIndex = Math.max(0, Math.min(items.length - 1, opts.startIndex ?? 0));
-      returnFocusEl = opts.triggerEl ?? (document.activeElement as HTMLElement | null);
+      returnFocusEl = opts.triggerEl ?? (document.activeElement as FocusableTrigger);
       showInfo = true;
       sidebar?.classList.remove('hidden');
       if (infoBtn) infoBtn.textContent = '收起信息 (I)';

@@ -257,7 +257,12 @@ const items = contestsData.items.map((c) => {
 
   <script>
     import { getBookmarks, STATE_EVENT, toggleBookmark } from '../../lib/storage';
-    import { diffCalendarDays, getCountdownDisplay, getLocalTodayIso } from '../../lib/contest-date';
+    import {
+      diffCalendarDays,
+      getCountdownDisplay,
+      getLocalTodayIso,
+      watchLocalDateChange,
+    } from '../../lib/contest-date';
 
     const state = {
       region: 'ALL',
@@ -399,6 +404,10 @@ const items = contestsData.items.map((c) => {
     syncContestDates();
     syncContestBookmarks();
     applyContestFilters();
+    watchLocalDateChange(() => {
+      syncContestDates();
+      applyContestFilters();
+    });
     window.addEventListener(STATE_EVENT, syncContestBookmarks);
   </script>
 </BaseLayout>
