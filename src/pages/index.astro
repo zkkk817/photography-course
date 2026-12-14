@@ -270,7 +270,7 @@ const mvpMetaMap = Object.fromEntries(
                   <div class="mt-1.5 editorial-byline">
                     {leadGroup.platform} · {leadGroup.photos.length} 幅组照
                   </div>
-                  <p class="mt-2 mb-0 editorial-summary line-clamp-2">
+                  <p class="mt-2 mb-0 editorial-summary">
                     {summaryZh}
                   </p>
                   {showEn && (
@@ -330,7 +330,7 @@ const mvpMetaMap = Object.fromEntries(
                         <div class="mt-1 editorial-byline">
                           {prio ? `${prio.shortLabel} · ` : ''}{group.photos.length} 幅
                         </div>
-                        <p class="mt-1.5 mb-0 editorial-summary text-[13px] leading-[1.6] line-clamp-2">
+                        <p class="mt-1.5 mb-0 editorial-summary text-[13px] leading-[1.6]">
                           {summaryZh}
                         </p>
                         {showEn && (
@@ -379,7 +379,7 @@ const mvpMetaMap = Object.fromEntries(
                 class="flex items-center justify-between gap-3 py-3 no-underline group transition-colors"
               >
                 <div class="min-w-0">
-                  <div class="truncate text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                  <div class="text-[14px] font-semibold leading-snug break-words text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
                     {c.displayTitle}
                   </div>
                   <div class="mt-0.5 flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
@@ -458,12 +458,12 @@ const mvpMetaMap = Object.fromEntries(
                   rel="noopener noreferrer"
                   class="block mt-3.5 no-underline"
                 >
-                  <h3 class="m-0 editorial-title text-[17.5px] line-clamp-2 group-hover:text-[var(--accent-primary)]">
+                  <h3 class="m-0 editorial-title text-[17.5px] group-hover:text-[var(--accent-primary)]">
                     {col.title_zh}
                   </h3>
                 </a>
-                <div class="mt-1.5 editorial-byline">{col.author_or_source}</div>
-                <p class="mt-2 mb-0 editorial-summary text-[13.5px] line-clamp-2">
+                <div class="mt-1.5 editorial-byline leading-[1.5] break-words">{col.author_or_source}</div>
+                <p class="mt-2 mb-0 editorial-summary text-[13.5px]">
                   {col.summary_zh}
                 </p>
 
@@ -590,7 +590,7 @@ const mvpMetaMap = Object.fromEntries(
               class="flex items-center justify-between gap-3 py-3 no-underline group transition-colors"
             >
               <div class="min-w-0">
-                <div class="truncate text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">${escapeHtml(displayName)}</div>
+                <div class="text-[14px] font-semibold leading-snug break-words text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">${escapeHtml(displayName)}</div>
                 <div class="mt-0.5 flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
                   <span>${escapeHtml(c.region)}</span>
                   <span>·</span>

@@ -256,16 +256,16 @@ const yearRangeOptions = [
                     data-open-award-lightbox={idx}
                     class="block w-full text-left bg-transparent border-0 p-0 cursor-pointer"
                   >
-                    <h2 class="m-0 editorial-title text-[18px] line-clamp-2 group-hover:text-[var(--accent-primary)]" title={item.title_zh}>
+                    <h2 class="m-0 editorial-title text-[18px] group-hover:text-[var(--accent-primary)]">
                       {item.title_zh}
                     </h2>
                   </button>
 
-                  <div class="mt-1.5 editorial-byline truncate" title={`${item.contest_name_zh} · ${item.year} · ${item.award_level} · ${item.photographer}`}>
+                  <div class="mt-1.5 editorial-byline leading-[1.55] break-words">
                     {item.contest_name_zh} · {item.year} · {item.award_level} · {item.photographer}
                   </div>
 
-                  <p class="mt-2 mb-0 editorial-summary text-[14px] line-clamp-3">
+                  <p class="mt-2 mb-0 editorial-summary text-[14px]">
                     {displaySummary}
                   </p>
 

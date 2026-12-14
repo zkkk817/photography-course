@@ -549,6 +549,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
       const targetH = containerWidth < 900 ? 220 : 300;
       const minH = 190;
       const maxH = 380;
+      const multiPhotoMaxH = containerWidth < 900 ? 360 : 480;
 
       const allItems: PackedItem[] = photos.map((photo, idx) => ({
         photo,
@@ -598,14 +599,14 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 
       if (curRow.length > 0) {
         const h = (containerWidth - gap * (curRow.length - 1)) / sumAR;
-        if (curRow.length >= 2 && h <= maxH) {
+        if (curRow.length >= 2 && h <= multiPhotoMaxH) {
           rows.push({
             items: curRow,
             height: Math.round(Math.max(minH, h)),
             flush: true,
           });
         } else {
-          // Orphan / tall tail row: never stretch horizontally to distort aspect ratio
+          // Orphan single-photo tail row: never stretch horizontally to distort aspect ratio
           rows.push({
             items: curRow,
             height: Math.min(targetH, maxH),
@@ -639,7 +640,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
         if (row.flush && row.items.length > 0) {
           const sumW = rawWidths.reduce((acc, w) => acc + w, 0);
           const diff = containerWidth - totalGap - sumW;
-          if (Math.abs(diff) <= 8) {
+          if (Math.abs(diff) <= row.items.length * 4) {
             rawWidths[rawWidths.length - 1] += diff;
           }
         }
