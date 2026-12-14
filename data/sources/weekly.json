@@ -1,0 +1,130 @@
+{
+  "2026-W50": {
+    "landscape": {
+      "award_ids": [
+        "swpa-2026-landscape-j-fritz-rumpf",
+        "swpa-2025-landscape-ng-guang-ze",
+        "swpa-2024-landscape-marcin-zajac",
+        "swpa-2026-landscape-matteo-redaelli"
+      ],
+      "title_zh": "风景由哪里开始",
+      "title_en": "Where the Landscape Begins",
+      "summary_zh": "沙丘、溪流、孤立岩塔和云海分别用形状、明暗与远近交代空间。",
+      "summary_en": "Dunes, a winding stream, a solitary spire and an infrared cloudscape show how shape, tone and distance organize a landscape.",
+      "critique": {
+        "narrative_and_theme": "从沙丘里重叠的明暗带进入，再跟着文海溪流走向远山。犹他岩塔让视线停住，泰德峰则隔着云海把空间拉开。",
+        "camera_and_composition": "溪流是连续的引导线，岩塔是一枚垂直锚点。看沙丘和云海时，比较近景比例改变后远处会不会显得更加遥远。",
+        "lighting_and_tone": "晨光把沙丘切成明暗两面，夕阳压低犹他地貌的长阴影。文海的低饱和影调与泰德峰的红外效果属于不同的处理路径。",
+        "exposure_and_prep_logic": "练习时按太阳方向找位置，先用测光和高光警示保护亮沙与亮云。风吹草动时，同时确认快门能否保住前景形状。",
+        "post_and_takeaway": "把两张风景转为黑白预览，检查线条和亮暗能否继续承担主次，再决定彩色情绪和饱和度要保留多少。",
+        "actionable_tip_for_beginner": "在同一片风景里各拍一张带近处引导线和一张带远处锚点的照片，回看哪张更容易读。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    },
+    "portrait": {
+      "award_ids": [
+        "swpa-2024-portraiture-jonah-atkins",
+        "swpa-2025-portraiture-yeintze-boutamba",
+        "swpa-2025-portraiture-emmanuel-lucky",
+        "swpa-2026-portraiture-kalista-kemp"
+      ],
+      "title_zh": "人物和所处的地方",
+      "title_en": "The Person and the Place",
+      "summary_zh": "苹果树、卧室、混凝土墙和教堂外，分别示范环境如何参与人物肖像。",
+      "summary_en": "An apple tree, a bedroom, a concrete wall and the grounds of a church each give a portrait a different context.",
+      "critique": {
+        "narrative_and_theme": "四张从摆拍自画像、室内合照转到靠墙而坐与在教堂外相遇的人，正好能比较摄影师给现场保留了多少信息。",
+        "camera_and_composition": "卧室的窗框与家具交代空间，混凝土墙用留白托住坐姿。教堂外的近景收拢了注意力，视线落在人物面部和手臂。",
+        "lighting_and_tone": "秋日自画像有柔光附件的官方说明。并排看室内窗侧、高墙旁和户外面部的亮暗变化，注意阴影仍能透露多少表情。",
+        "exposure_and_prep_logic": "练习时先保护近侧眼睛的清晰度。双人合照可请两人靠近同一焦平面，再缩小一挡光圈拍一张对比。",
+        "post_and_takeaway": "统一观察皮肤的中间调，避免把柔光照片调成无层次的平刷。环境有生命力时可保留色彩和纹理，让它解释人物处境。",
+        "actionable_tip_for_beginner": "请同一个人在窗边和墙边各坐一次，先拍带环境的画面，再上前一步拍表情。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    },
+    "still_life": {
+      "award_ids": [
+        "swpa-2022-object-leonardo-reyes-gonz-lez",
+        "swpa-2024-object-toni-rinaldo",
+        "swpa-2024-object-martina-ceravolo",
+        "swpa-2026-object-hanhoon-lee-korea"
+      ],
+      "title_zh": "把日常物件看成形状",
+      "title_en": "Everyday Objects as Shapes",
+      "summary_zh": "废弃物、两把椅子、野胡萝卜花和黑底花序展示静物可以靠造型、色彩或图形成立。",
+      "summary_en": "Discarded objects, paired chairs and two botanical studies show how still life can be built from form, color or pattern.",
+      "critique": {
+        "narrative_and_theme": "从一组可辨认的弃物到两把并排的椅子，画面越来越精简。最后两张都拍植物，一张靠器物与留白展开，另一张只保留花序的结构。",
+        "camera_and_composition": "按椅背、墙角与花序中心画出构图骨架。留意主体偏离中央时，是哪根线或哪块空白把画面重新拉平衡。",
+        "lighting_and_tone": "椅子靠红绿对比获得辨识度。野胡萝卜的低反差保住质感，当归的黑底则让细小花枝清晰地从背景浮出来。",
+        "exposure_and_prep_logic": "练习时锁定相机位置，再分别调灯的横向位置和背景距离。检查直方图，也放大观察花枝或椅沿是否保有细节。",
+        "post_and_takeaway": "后期先处理桌面或墙面的干扰，再微调色彩。黑底花序应保留分枝结构和小花亮度，避免一股脑拉高对比。",
+        "actionable_tip_for_beginner": "用一朵小花和一个素色杯子拍两张，一张突出并置关系，一张去掉杯子专门表现花的结构。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    },
+    "street": {
+      "award_ids": [
+        "swpa-2022-street-photography-etienne-souchon",
+        "swpa-2024-street-photography-callie-eh",
+        "swpa-2024-street-photography-panfil-p-rvulescu",
+        "swpa-2025-street-photography-khairizal-maris"
+      ],
+      "title_zh": "街上的动作与相遇",
+      "title_en": "Movement and Encounters in the Street",
+      "summary_zh": "从哈瓦那孩童、婚礼窗边的挥手、城门下的相遇到球迷庆祝，观察动作如何在环境里变得可读。",
+      "summary_en": "A running child, a wedding wave, a meeting by a stone gateway and celebrating football fans show movement in public space.",
+      "critique": {
+        "narrative_and_theme": "哈瓦那画面靠奔跑的方向把人带进街道。婚礼的手势用车窗收紧，城门与球迷两张则把人与周围人的关系向外展开。",
+        "camera_and_composition": "分别找四张里的画框：街口的透视、反光车窗、石质拱门和相邻旗帜。它们提供了等候动作进入的位置。",
+        "lighting_and_tone": "注意黑白组的亮面和阴影，以及庆祝现场的火焰把人脸和旗帜染成同一色系。亮源的位置决定读者最先看哪儿。",
+        "exposure_and_prep_logic": "在安全距离站定，先对准预期经过的位置。动作来得快时可从约 1/500 秒试拍，并根据现场光线调整，不倒推原作参数。",
+        "post_and_takeaway": "优先验证手势与方向在小图是否可辨，再顺着背景切边检查多余信息。火光场景可用高光预警保住亮焰附近的人脸。",
+        "actionable_tip_for_beginner": "挑一个有框景的公共空间，合规地等合适主体经过，连续拍三次并挑出动作最清楚的一张。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    },
+    "photojournalism": {
+      "award_ids": [
+        "wpp-2025-john-moore-fin",
+        "wpp-2025-musuk-nolte-fin",
+        "wpp-2025-aubin-mukoni",
+        "smith-2024-paradise-lost"
+      ],
+      "title_zh": "人在环境压力之中",
+      "title_en": "People Under Environmental Pressure",
+      "summary_zh": "冷雨、干旱河道、基伍湖岸和委内瑞拉的日常场景，借人物动作交代环境及处境。",
+      "summary_en": "Cold rain, a dry riverbed, the shore of Lake Kivu and daily life in Venezuela show how actions can place people within an unfolding story.",
+      "critique": {
+        "narrative_and_theme": "夜间越境用围在一起取暖的动作交代处境。干河床、湖岸和远处火光逐渐扩大环境分量，让观者看见人与现场的关系。",
+        "camera_and_composition": "冷雨里的人围成一个近圆形；干河床把独行者留在广阔平面中；渔网和桌边人群则分别把现场信息放到前景。",
+        "lighting_and_tone": "火光勾出雨中衣物和帐布，荒地靠克制的颜色留下空旷感。桌面获得了近处照明，远方的火光同时保留在背景。",
+        "exposure_and_prep_logic": "对新闻纪实先把安全、位置和人物许可考虑在内。练习以自然光记录生活时，给举手、行走一类动作预留足够的快门速度。",
+        "post_and_takeaway": "保持原有事实和对象关系，编辑时只用必要的色调校正。给每张配一行能在可信来源核对的图说，再读一遍因果。",
+        "actionable_tip_for_beginner": "用一张场景照片和一张人物细节照片记录同一件日常小事，各写一句镜头前实际发生了什么。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    },
+    "architecture": {
+      "award_ids": [
+        "swpa-2021-architecture-klaus-lenzen",
+        "swpa-2023-architecture-mark-benham",
+        "swpa-2025-architecture-alessio-d-addato",
+        "swpa-2026-architecture-markus-naarttij-rvi"
+      ],
+      "title_zh": "用建筑画出明暗和秩序",
+      "title_en": "Architecture in Light and Structure",
+      "summary_zh": "楼梯、港口筒仓、密集住宅和夜间纸厂展示几何、仰角和局部照明如何改变建筑的读法。",
+      "summary_en": "A staircase, port silos, a dense housing complex and a paper mill at night show four different ways to frame built space.",
+      "critique": {
+        "narrative_and_theme": "先沿蓝窗旁的阶梯由下往上看，转向港口筒仓的堆叠，再从住宅夹缝看天空，最后读纸厂在夜间的层次。",
+        "camera_and_composition": "蓝窗用对角线拉开空间，筒仓以立面块面对齐维持平面秩序。怪兽大厦的仰角让观察者感到建筑向画心合拢。",
+        "lighting_and_tone": "阶梯、筒仓和纸厂都可以沿亮面辨认结构。纸厂微弱的亮点并未吞掉周围阴影，冷云给水泥楼体留出边界。",
+        "exposure_and_prep_logic": "白天先看楼的竖线和画幅边缘，夜景先试稳固机位，再看高光警示。需要矫正时提前留边，避免把建筑顶切掉。",
+        "post_and_takeaway": "对照矫正前后的画面，确认建筑的体量和原来想表达的紧迫感是否还在。适量留黑有助于保持工业夜景的层次。",
+        "actionable_tip_for_beginner": "选择一栋身边建筑，分别做平视与仰视构图，把最想保留的一根线标出来再比较。"
+      },
+      "critique_generated_at": "2026-12-13T14:54:49Z"
+    }
+  }
+}

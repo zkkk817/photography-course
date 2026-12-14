@@ -6,13 +6,13 @@ import hashlib
 import io
 import json
 import re
-import shutil
+import tempfile
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
@@ -58,6 +58,17 @@ def clean_text(raw: str) -> str:
     return re.sub(r"\s+", " ", (raw or "").replace("\xa0", " ")).strip()
 
 
+RSS_TRAILER = re.compile(
+    r"\s*(?:The post\s+.*?\bappeared first(?:\s+on)?\b|"
+    r"(?:Read more|Continue reading|Originally published on)\b).*\Z",
+    re.IGNORECASE,
+)
+
+
+def clean_summary(raw: str) -> str:
+    return RSS_TRAILER.sub("", clean_text(raw)).rstrip(" …")
+
+
 def slugify(text: str, max_len: int = 48) -> str:
     s = re.sub(r"[^a-zA-Z0-9]+", "-", text.lower()).strip("-")
     if not s:
@@ -73,17 +84,26 @@ def make_client(timeout: float = 15.0, headers: Optional[dict[str, str]] = None)
 
 
 def write_json_atomic(path: Path, payload: object) -> None:
+    write_bytes_atomic(path, (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode())
+
+
+def write_bytes_atomic(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        tmp = Path(handle.name)
+        try:
+            handle.write(content)
+            handle.close()
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def _normalize_image_bytes(raw_bytes: bytes, max_edge: int = 1600) -> tuple[bytes, str, int, int]:
     """Verify image integrity via Pillow, normalize to JPEG/WebP, cap huge dimensions."""
     with Image.open(io.BytesIO(raw_bytes)) as img:
         img.load()
-        fmt = (img.format or "JPEG").upper()
+        img = ImageOps.exif_transpose(img)
         w, h = img.size
         if w < 120 or h < 120:
             raise ValueError(f"Image too small ({w}x{h}), likely icon/tracker pixel.")
@@ -109,6 +129,8 @@ def cache_remote_image(
     web_prefix: str,
     referer: Optional[str] = None,
     max_edge: int = 1600,
+    return_source_size: bool = False,
+    versioned: bool = False,
 ) -> tuple[str, int, int]:
     """Download, verify, and cache a remote image into public/cache/...
 
@@ -124,8 +146,14 @@ def cache_remote_image(
     if "text/html" in ct:
         raise ValueError(f"Expected image bytes from {url}, got HTML ({ct}).")
     norm_bytes, ext, w, h = _normalize_image_bytes(resp.content, max_edge=max_edge)
-    out_file = dest_dir / f"{stem}{ext}"
-    out_file.write_bytes(norm_bytes)
+    suffix = f"-{hashlib.sha256(norm_bytes).hexdigest()[:12]}" if versioned else ""
+    out_file = dest_dir / f"{stem}{suffix}{ext}"
+    write_bytes_atomic(out_file, norm_bytes)
+    if return_source_size:
+        with Image.open(io.BytesIO(resp.content)) as original:
+            w, h = original.size
+            if original.getexif().get(274) in (5, 6, 7, 8):
+                w, h = h, w
     web_path = f"{web_prefix.rstrip('/')}/{out_file.name}"
     return web_path, w, h
 

@@ -1,0 +1,250 @@
+{
+  "$defs": {
+    "ColumnItem": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "title_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Zh"
+        },
+        "title_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title En"
+        },
+        "summary_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary Zh"
+        },
+        "summary_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary En"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9-]{2,119}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "author_or_source": {
+          "minLength": 1,
+          "title": "Author Or Source",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "专题策展",
+            "大师访谈",
+            "摄影书评",
+            "实战教程",
+            "获奖解析"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "cover": {
+          "pattern": "^/cache/columns/[a-z0-9-]+\\.jpg$",
+          "title": "Cover",
+          "type": "string"
+        },
+        "cover_url": {
+          "title": "Cover Url",
+          "type": "string"
+        },
+        "related_lesson_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Related Lesson Ids",
+          "type": "array"
+        },
+        "original_url": {
+          "title": "Original Url",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "author_or_source",
+        "category",
+        "cover",
+        "cover_url",
+        "related_lesson_ids",
+        "original_url",
+        "source",
+        "source_url",
+        "as_of"
+      ],
+      "title": "ColumnItem",
+      "type": "object"
+    },
+    "SourceStatusEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "source_key": {
+          "title": "Source Key",
+          "type": "string"
+        },
+        "source_name": {
+          "title": "Source Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fetched_count": {
+          "minimum": 0,
+          "title": "Fetched Count",
+          "type": "integer"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_key",
+        "source_name",
+        "status",
+        "fetched_count",
+        "source_url"
+      ],
+      "title": "SourceStatusEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0",
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "module": {
+      "const": "columns",
+      "default": "columns",
+      "title": "Module",
+      "type": "string"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "copyright_notice": {
+      "title": "Copyright Notice",
+      "type": "string"
+    },
+    "source_status": {
+      "items": {
+        "$ref": "#/$defs/SourceStatusEntry"
+      },
+      "minItems": 1,
+      "title": "Source Status",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ColumnItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "as_of",
+    "generated_at",
+    "copyright_notice",
+    "source_status",
+    "items"
+  ],
+  "title": "ColumnsSnapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

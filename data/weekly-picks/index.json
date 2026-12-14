@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0.0",
   "module": "weekly_picks_index",
-  "as_of": "2026-12-12",
-  "generated_at": "2026-12-13T03:43:20Z",
+  "as_of": "2026-12-14",
+  "generated_at": "2026-12-14T01:20:37Z",
   "latest_week": "2026-W50",
   "weeks": [
     {
       "week_id": "2026-W50",
       "file": "2026-W50.json",
-      "as_of": "2026-12-12",
+      "as_of": "2026-12-14",
       "slot6_slug": "architecture",
       "slot6_label_zh": "建筑与空间",
       "completed_critiques": 6,

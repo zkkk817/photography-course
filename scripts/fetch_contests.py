@@ -13,6 +13,7 @@ Guarantees:
 from __future__ import annotations
 
 import argparse
+import json
 import datetime as dt
 import json
 import re
@@ -511,15 +512,53 @@ def fetch_tuchong(client, today: dt.date, as_of: str) -> tuple[list[ContestItem]
         )
 
 
+def apply_translations(items, translations):
+    from PIL import Image
+    from common import PUBLIC_DIR, clean_summary
+    from source_quality import require_bilingual
+
+    for item in items:
+        row = translations.get(item.id)
+        if not row or item.name != row["original_title"]:
+            continue
+        text = {key: clean_summary(row[key]) for key in ("title_zh", "title_en", "summary_zh", "summary_en")}
+        for field in ("prize_summary", "eligibility"):
+            setattr(item, field, clean_summary(getattr(item, field)) or MISSING_VALUE)
+        if item.local_banner != MISSING_VALUE:
+            path = PUBLIC_DIR / item.local_banner.lstrip("/")
+            with Image.open(path) as im:
+                item.width, item.height = row.get("source_size", im.size)
+        item = item.model_copy(update=text)
+        require_bilingual(item)
+        yield item
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch ongoing photography contests into data/contests.json")
     parser.add_argument("--aap-limit", type=int, default=5, help="Max contests to fetch from All About Photo")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "contests.json")
+    parser.add_argument("--translations", type=Path, default=DATA_DIR / "sources" / "contests.json")
+    parser.add_argument("--from-snapshot", type=Path, help="Apply reviewed bilingual copy to an existing snapshot")
     args = parser.parse_args()
 
     today = dt.date.today()
     as_of = today.isoformat()
     generated_at = utc_now_iso()
+    from contracts import CARD_SCHEMA_VERSION
+    translations = json.loads(args.translations.read_text(encoding="utf-8"))
+    if args.from_snapshot:
+        previous = ContestsSnapshot.model_validate_json(args.from_snapshot.read_text(encoding="utf-8"))
+        active = [item for item in previous.items if item.deadline >= as_of]
+        items = list(apply_translations(active, translations))
+        if not items or len(items) != len(active):
+            print("Active entries lack reviewed translations; existing snapshot retained.", file=sys.stderr)
+            return 1
+        write_json_atomic(args.output, previous.model_copy(update={
+            "items": items, "generated_at": generated_at, "schema_version": CARD_SCHEMA_VERSION,
+            "expired_filtered_count": previous.expired_filtered_count + len(previous.items) - len(active),
+        }).model_dump())
+        print(f"{len(items)} active contests with bilingual copy")
+        return 0
 
     all_items: list[ContestItem] = []
     source_statuses: list[SourceStatusEntry] = []
@@ -544,7 +583,7 @@ def main() -> int:
     # Deduplicate by normalized name (keep first richer source, e.g. PCC before AAP)
     seen_names: set[str] = set()
     deduped: list[ContestItem] = []
-    for item in all_items:
+    for item in apply_translations(all_items, translations):
         norm = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", item.name.lower())
         if norm in seen_names:
             continue

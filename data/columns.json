@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.1.0",
+  "module": "columns",
+  "as_of": "2026-12-13",
+  "generated_at": "2026-12-13T15:04:46Z",
+  "copyright_notice": "本站提供策展摘要和原文链接，封面预览仅供个人私有学习。",
+  "source_status": [
+    {
+      "source_key": "canon-exposure-basics",
+      "source_name": "Canon USA",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.youtube.com/watch?v=Hv1MoejQBEE",
+      "note": ""
+    },
+    {
+      "source_key": "lensculture-magnum-contact-sheets",
+      "source_name": "LensCulture",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.lensculture.com/books/1274-magnum-contact-sheets",
+      "note": ""
+    },
+    {
+      "source_key": "magnum-get-started",
+      "source_name": "Magnum Photos",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.magnumphotos.com/theory-and-practice/get-started-in-photography/",
+      "note": ""
+    },
+    {
+      "source_key": "nikon-aperture",
+      "source_name": "Nikon Learn & Explore",
+      "status": "ok",
+      "fetched_count": 2,
+      "source_url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/understanding-maximum-aperture",
+      "note": ""
+    },
+    {
+      "source_key": "swpa-2026-overall-winners",
+      "source_name": "World Photography Organisation",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.worldphoto.org/blogs/16-04-26/sony-world-photography-awards-2026-overall-winners-announced",
+      "note": ""
+    },
+    {
+      "source_key": "wpp-stories-that-matter",
+      "source_name": "World Press Photo",
+      "status": "ok",
+      "fetched_count": 2,
+      "source_url": "https://www.worldpressphoto.org/calendar/2025/the-stories-that-matter",
+      "note": ""
+    },
+    {
+      "source_key": "xinhua-behind-the-photo",
+      "source_name": "新华社",
+      "status": "ok",
+      "fetched_count": 1,
+      "source_url": "https://www.xinhuanet.com/2022-08/23/c_1128937520.htm",
+      "note": ""
+    }
+  ],
+  "items": [
+    {
+      "width": 300,
+      "height": 366,
+      "title_zh": "《玛格南接触印样》",
+      "title_en": "Magnum Contact Sheets",
+      "summary_zh": "这本书将刊出的照片放回接触印样、图注与摄影师笔记中，读者可以贯通地看见拍摄、试选与定稿过程。",
+      "summary_en": "This book examines the work behind the published frame through photographers’ contact sheets, captions and notes.",
+      "id": "lensculture-magnum-contact-sheets",
+      "author_or_source": "Kristen Lubben · LensCulture",
+      "category": "摄影书评",
+      "cover": "/cache/columns/lensculture-magnum-contact-sheets-917dd222d3d0.jpg",
+      "cover_url": "https://cdn2.wwnorton.com/wwnproducts/T&H/4/1/9780500292914/9780500292914_300.jpg",
+      "related_lesson_ids": [
+        "0-1",
+        "2-1",
+        "5-1"
+      ],
+      "original_url": "https://www.lensculture.com/books/1274-magnum-contact-sheets",
+      "source": "LensCulture",
+      "source_url": "https://www.lensculture.com/books/1274-magnum-contact-sheets",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 1727,
+      "height": 966,
+      "title_zh": "玛格南摄影入门",
+      "title_en": "Get Started in Photography",
+      "summary_zh": "这套免费入门课以玛格南作品与讲师的创作经验为例，把曝光、构图、选片和视觉表达串成可跟做的练习。",
+      "summary_en": "A free beginner’s course that combines exposure, composition and editing with exercises in developing a visual voice.",
+      "id": "magnum-get-started",
+      "author_or_source": "Tammy Oler · Magnum Photos",
+      "category": "实战教程",
+      "cover": "/cache/columns/magnum-get-started-5faed3fe3ae1.jpg",
+      "cover_url": "https://www.magnumphotos.com/wp-content/uploads/2026/09/Screenshot-2026-08-18-at-12.44.27.jpg",
+      "related_lesson_ids": [
+        "0-1",
+        "1-1",
+        "2-1",
+        "5-1"
+      ],
+      "original_url": "https://www.magnumphotos.com/theory-and-practice/get-started-in-photography/",
+      "source": "Magnum Photos",
+      "source_url": "https://www.magnumphotos.com/theory-and-practice/get-started-in-photography/",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 480,
+      "height": 378,
+      "title_zh": "理解最大光圈",
+      "title_en": "Understanding Maximum Aperture",
+      "summary_zh": "尼康用样图解释 f 值与进光量、景深的关系，并比较人像与风光拍摄怎样选择光圈。",
+      "summary_en": "Nikon connects f-numbers to exposure and depth of field, and compares ways to choose an aperture for portraits and landscapes.",
+      "id": "nikon-aperture",
+      "author_or_source": "Nikon Learn & Explore",
+      "category": "实战教程",
+      "cover": "/cache/columns/nikon-aperture-5e469e67978d.jpg",
+      "cover_url": "https://images.contentstack.io/v3/assets/blt0e5ec1de4817c440/bltf566b3262d12fbb6/65cf97bc4bd78942ff6793ff/max-aperture-hero-rep-image.jpg",
+      "related_lesson_ids": [
+        "1-1",
+        "1-3",
+        "4-1",
+        "4-3"
+      ],
+      "original_url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/understanding-maximum-aperture",
+      "source": "Nikon Learn & Explore",
+      "source_url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/understanding-maximum-aperture",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 640,
+      "height": 469,
+      "title_zh": "学会读相机的直方图",
+      "title_en": "Learning How to Use Your Camera’s Histogram",
+      "summary_zh": "介绍如何用回放直方图和高光警示发现过曝、阴影失真，并了解什么时候主动调整曝光。",
+      "summary_en": "A guide to recognizing clipped highlights and shadows, using playback histograms and highlight warnings.",
+      "id": "nikon-histogram",
+      "author_or_source": "Nikon Learn & Explore",
+      "category": "实战教程",
+      "cover": "/cache/columns/nikon-histogram-087bddb405d3.jpg",
+      "cover_url": "https://images.contentstack.io/v3/assets/blt0e5ec1de4817c440/blt41340926ef3b5f7a/65cf9ab67a33800831ec31f1/histogram-main-001.jpg",
+      "related_lesson_ids": [
+        "1-1",
+        "1-2",
+        "5-1"
+      ],
+      "original_url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/learning-how-to-use-your-cameras-histogram",
+      "source": "Nikon Learn & Explore",
+      "source_url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/learning-how-to-use-your-cameras-histogram",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "title_zh": "佳能摄影基础：光圈、快门速度与感光度",
+      "title_en": "Canon Back to Basics: Aperture, Shutter Speed & ISO",
+      "summary_zh": "佳能短课介绍曝光三要素，适合对照练习：每次只改光圈、快门速度或 ISO 中的一项，观察画面的变化。",
+      "summary_en": "Canon’s short lesson introduces the three exposure controls and relates each to the result you see in a photograph.",
+      "id": "canon-exposure-basics",
+      "author_or_source": "Canon USA",
+      "category": "实战教程",
+      "cover": "/cache/columns/canon-exposure-basics-507515e718b8.jpg",
+      "cover_url": "https://i.ytimg.com/vi/Hv1MoejQBEE/maxresdefault.jpg",
+      "related_lesson_ids": [
+        "1-1",
+        "1-2",
+        "1-3"
+      ],
+      "original_url": "https://www.youtube.com/watch?v=Hv1MoejQBEE",
+      "source": "Canon USA",
+      "source_url": "https://www.youtube.com/watch?v=Hv1MoejQBEE",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 900,
+      "height": 600,
+      "title_zh": "这些故事为何重要",
+      "title_en": "The Stories That Matter",
+      "summary_zh": "荷赛邀请入展摄影师讲述获奖项目的拍摄背景和纪实过程，适合配合作品顺序读组照。",
+      "summary_en": "Awarded photographers discuss the projects shown in the 2025 World Press Photo exhibition and the reporting behind them.",
+      "id": "wpp-stories-that-matter",
+      "author_or_source": "World Press Photo",
+      "category": "大师访谈",
+      "cover": "/cache/columns/wpp-stories-that-matter-04fba747453d.jpg",
+      "cover_url": "https://www.worldpressphoto.org/getmedia/2883faa5-b6b1-4c6e-a017-3de011c0310f/WPP-25_STM_Socials2.jpg?maxsidesize=900&resizemode=force",
+      "related_lesson_ids": [
+        "0-1",
+        "2-2",
+        "5-1"
+      ],
+      "original_url": "https://www.worldpressphoto.org/calendar/2025/the-stories-that-matter",
+      "source": "World Press Photo",
+      "source_url": "https://www.worldpressphoto.org/calendar/2025/the-stories-that-matter",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 600,
+      "height": 900,
+      "title_zh": "读懂 2025 荷赛年度照片",
+      "title_en": "Meet the World Press Photo of the Year",
+      "summary_zh": "荷赛介绍 2025 年度照片及入围作品，并交代评委怎样从人物、背景与报道语境理解获奖影像。",
+      "summary_en": "The World Press Photo jury explains the context and the editorial choices behind the 2025 Photo of the Year and its finalists.",
+      "id": "wpp-2025-photo-of-the-year",
+      "author_or_source": "World Press Photo",
+      "category": "获奖解析",
+      "cover": "/cache/columns/wpp-2025-photo-of-the-year-5bf7a09278c6.jpg",
+      "cover_url": "https://www.worldpressphoto.org/getmedia/ad87ab75-3bfe-4395-9130-124ced736ae7/WPP-2025Contest-WestCentralAndSouthAsia-SIN-SamarAbuElouf.jpg?maxsidesize=900&resizemode=force",
+      "related_lesson_ids": [
+        "0-1",
+        "2-1",
+        "2-2"
+      ],
+      "original_url": "https://www.worldpressphoto.org/news/2025/world-press-photo-of-the-year-announced",
+      "source": "World Press Photo",
+      "source_url": "https://www.worldpressphoto.org/news/2025/world-press-photo-of-the-year-announced",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 3429,
+      "height": 5143,
+      "title_zh": "2026 索尼世界摄影奖总获奖名单解读",
+      "title_en": "Sony World Photography Awards 2026: Overall Winners Announced",
+      "summary_zh": "主办方发布各组总获奖结果，结合作品图说明获奖者关注的题材与创作路径，适合并读公开组与专业组。",
+      "summary_en": "The organizer presents the overall winners and describes what their works explore, with examples from multiple competition categories.",
+      "id": "swpa-2026-overall-winners",
+      "author_or_source": "World Photography Organisation",
+      "category": "获奖解析",
+      "cover": "/cache/columns/swpa-2026-overall-winners-261af6d71b02.jpg",
+      "cover_url": "https://www.worldphoto.org/sites/default/files/inline-images/16687_6818973_0_%20%C2%A9%20Elle%20Leontiev%2C%20Australia%2C%20Winner%2C%20Open%20Competition%2C%20Portraiture%2C%202026%20Sony%20World%20Photography%20Awards.jpg",
+      "related_lesson_ids": [
+        "0-1",
+        "2-1",
+        "4-1",
+        "5-3"
+      ],
+      "original_url": "https://www.worldphoto.org/blogs/16-04-26/sony-world-photography-awards-2026-overall-winners-announced",
+      "source": "World Photography Organisation",
+      "source_url": "https://www.worldphoto.org/blogs/16-04-26/sony-world-photography-awards-2026-overall-winners-announced",
+      "as_of": "2026-12-13"
+    },
+    {
+      "width": 1000,
+      "height": 627,
+      "title_zh": "我在现场·照片背后的故事｜摄影，直面悲欢",
+      "title_en": "Behind the Photo: The Joy and Grief of the Finish Line",
+      "summary_zh": "新华社摄影记者回顾东京奥运会获奖组照的拍摄，从现场站位与等待时机讲起，解释如何记录冲线前后的悲喜。",
+      "summary_en": "Xinhua photographers explain how they anticipated and photographed decisive moments at the Tokyo Olympics.",
+      "id": "xinhua-behind-the-photo",
+      "author_or_source": "新华社｜我在现场",
+      "category": "专题策展",
+      "cover": "/cache/columns/xinhua-behind-the-photo-e067fe6051f2.jpg",
+      "cover_url": "https://www.xinhuanet.com/2022-08/23/1128937520_16612179092241n.jpeg",
+      "related_lesson_ids": [
+        "1-1",
+        "1-3",
+        "2-2"
+      ],
+      "original_url": "https://www.xinhuanet.com/2022-08/23/c_1128937520.htm",
+      "source": "新华社",
+      "source_url": "https://www.xinhuanet.com/2022-08/23/c_1128937520.htm",
+      "as_of": "2026-12-13"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ Checks enforced (exit code 0 ONLY when errors == 0 and warnings == 0):
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import datetime as dt
 import json
 import sys
@@ -33,9 +34,11 @@ from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import DATA_DIR, INBOX_DIR, PUBLIC_DIR, WEEKLY_DIR
+from award_sources import AWARD_SOURCES
+from common import DATA_DIR, INBOX_DIR, PUBLIC_DIR, WEEKLY_DIR, clean_summary
 from contracts import (
     AwardsSnapshot,
+    ColumnsSnapshot,
     ContestsSnapshot,
     FORBIDDEN_PLACEHOLDERS,
     InboxSubmissionsFile,
@@ -43,6 +46,7 @@ from contracts import (
     WeeklyPicksIndex,
     WeeklyPicksSnapshot,
 )
+from source_quality import EVIDENCE_KIND, LOW_QUALITY, MIN_EDGE, check_evidence, public_url, require_bilingual, sha256
 
 
 class ValidationReport:
@@ -93,7 +97,10 @@ def _verify_cached_image(web_path: str, ref_loc: str, report: ValidationReport) 
     if not web_path.startswith("/cache/"):
         report.error(f"Invalid cache path '{web_path}' at {ref_loc} (must start with '/cache/').")
         return
-    disk_path = PUBLIC_DIR / web_path.lstrip("/")
+    disk_path = (PUBLIC_DIR / web_path.lstrip("/")).resolve()
+    if not disk_path.is_relative_to((PUBLIC_DIR / "cache").resolve()):
+        report.error(f"Cached path leaves public/cache at {ref_loc}.")
+        return
     if not disk_path.is_file():
         report.error(f"Missing cached image on disk: {disk_path} (referenced at {ref_loc}).")
         return
@@ -126,6 +133,43 @@ def _check_as_of_not_future(as_of: str, loc: str, today: dt.date, report: Valida
         report.error(f"Invalid ISO date '{as_of}' at {loc}.")
 
 
+def validate_card(item, loc, report):
+    try:
+        require_bilingual(item)
+        for field in ("source_url", "official_url", "original_url", "cover_url", "banner_url"):
+            url = getattr(item, field, None)
+            if url and url != MISSING_VALUE:
+                public_url(url)
+    except ValueError as exc:
+        report.error(f"{loc}: {exc}")
+
+
+def validate_dimensions(item, web_path, loc, report, *, reviewed=False):
+    _verify_cached_image(web_path, loc, report)
+    if web_path == MISSING_VALUE:
+        if reviewed:
+            report.error(f"{loc}: missing reviewed image")
+        return
+    if web_path not in report.checked_images:
+        return
+    if not item.width or not item.height:
+        report.error(f"{loc}: missing original image dimensions")
+        return
+    path = PUBLIC_DIR / web_path.lstrip("/")
+    with Image.open(path) as image:
+        w, h = image.size
+    if abs(item.width * h - item.height * w) > max(item.width, item.height) or w > item.width or h > item.height:
+        report.error(f"{loc}: source dimensions do not match the cached aspect ratio")
+    if reviewed:
+        quality = item.quality
+        if not quality or not item.source_priority or quality.evidence_kind != EVIDENCE_KIND[item.source_priority]:
+            report.error(f"{loc}: inconsistent tier or missing visual review")
+        elif sha256(path.read_bytes()) != quality.cache_sha256:
+            report.error(f"{loc}: cache bytes differ from reviewed image")
+        if max(item.width, item.height) < MIN_EDGE or max(w, h) < MIN_EDGE:
+            report.error(f"{loc}: image below {MIN_EDGE}px")
+
+
 def validate_awards(today: dt.date, report: ValidationReport) -> int:
     path = DATA_DIR / "awards.json"
     if not path.is_file():
@@ -142,12 +186,34 @@ def validate_awards(today: dt.date, report: ValidationReport) -> int:
     _check_as_of_not_future(snap.as_of, "awards.as_of", today, report)
 
     seen_ids: set[str] = set()
+    seen_images: set[str] = set()
+    counts = Counter(item.contest_key for item in snap.items)
+    if {s.source_key: s.fetched_count for s in snap.source_status} != {key: counts[key] for key in AWARD_SOURCES}:
+        report.error("awards: source counts do not match the official archive registry")
     for idx, item in enumerate(snap.items):
         if item.id in seen_ids:
             report.error(f"Duplicate award id '{item.id}' at awards.items[{idx}].")
         seen_ids.add(item.id)
         _check_as_of_not_future(item.as_of, f"awards.items[{idx}].as_of", today, report)
-        _verify_cached_image(item.local_image, f"awards.items[{idx}].local_image", report)
+        loc = f"awards.{item.id}"
+        validate_card(item, loc, report)
+        validate_dimensions(item, item.local_image, loc, report, reviewed=True)
+        source = AWARD_SOURCES[item.contest_key]
+        try:
+            if item.source_priority != source.priority or not source.accepts(item.source_url):
+                raise ValueError("Wrong tier or outside official archive")
+            if not source.first_year <= item.year <= today.year:
+                raise ValueError("Award year outside archive range")
+            check_evidence(source.priority, item.source_url, item.award_level)
+            if item.quality:
+                if item.quality.evidence_url != item.source_url or item.quality.image_sha256 in seen_images:
+                    raise ValueError("Mismatched evidence or duplicate source image")
+                seen_images.add(item.quality.image_sha256)
+                _check_as_of_not_future(item.quality.reviewed_as_of, loc, today, report)
+            if any(LOW_QUALITY.search(value or "") for value in (item.title_zh, item.title_en, item.summary_en, item.summary_zh)):
+                raise ValueError("Rejected editorial content")
+        except ValueError as exc:
+            report.error(f"{loc}: {exc}")
     return len(snap.items)
 
 
@@ -175,7 +241,13 @@ def validate_contests(today: dt.date, report: ValidationReport) -> int:
         dl = dt.date.fromisoformat(item.deadline)
         if dl < today:
             report.error(f"Expired contest '{item.id}' ({item.name}): deadline {item.deadline} < today {today.isoformat()}.")
-        _verify_cached_image(item.local_banner, f"contests.items[{idx}].local_banner", report)
+        loc = f"contests.{item.id}"
+        validate_card(item, loc, report)
+        validate_dimensions(item, item.local_banner, loc, report)
+        for key in ("prize_summary", "eligibility"):
+            value = getattr(item, key)
+            if clean_summary(value) != value:
+                report.error(f"{loc}: source trailer in {key}")
     return len(snap.items)
 
 
@@ -227,10 +299,58 @@ def validate_weekly(today: dt.date, require_critique: bool, report: ValidationRe
                     f"Group '{g.group_slug}' in {snap.week_id} has critique_status='{g.critique_status}' "
                     f"but --require-critique was enabled."
                 )
-            for p in g.photos:
-                _verify_cached_image(p.local_image, f"weekly.{snap.week_id}.{g.group_slug}.photos[{p.index}]", report)
+            if wf.name == idx_model.latest_week + ".json":
+                loc = f"weekly.{snap.week_id}.{g.group_slug}"
+                validate_card(g, loc, report)
+                priorities = [p.source_priority or "" for p in g.photos]
+                if not all(priorities) or priorities != sorted(priorities) or g.source_priority != priorities[0]:
+                    report.error(f"{loc}: invalid P1–P4 order")
+                for p in g.photos:
+                    where = f"{loc}.photo[{p.index}]"
+                    validate_dimensions(p, p.local_image, where, report, reviewed=True)
+                    validate_card(p, where, report)
+                    if not p.photographer:
+                        report.error(f"{where}: missing photographer attribution")
+                    if p.quality:
+                        try:
+                            public_url(p.original_url)
+                            if p.original_url != p.quality.evidence_url:
+                                raise ValueError("Photo source differs from review evidence")
+                            if p.source_priority:
+                                if not p.quality.evidence_label:
+                                    raise ValueError("Missing selection evidence")
+                                check_evidence(p.source_priority, p.original_url, p.quality.evidence_label, p.quality.likes)
+                            _check_as_of_not_future(p.quality.reviewed_as_of, where, today, report)
+                        except ValueError as exc:
+                            report.error(f"{where}: {exc}")
+            else:
+                for p in g.photos:
+                    _verify_cached_image(p.local_image, f"weekly.{snap.week_id}.{g.group_slug}.photos[{p.index}]", report)
 
     return len(weekly_files), total_groups
+
+
+def validate_columns(today, report):
+    path = DATA_DIR / "columns.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        snap = ColumnsSnapshot.model_validate(raw)
+    except (OSError, ValueError) as exc:
+        report.error(f"columns: {type(exc).__name__}")
+        return 0
+    _scan_placeholders(raw, "columns", report, "columns")
+    _check_as_of_not_future(snap.as_of, "columns.as_of", today, report)
+    seen_ids, seen_urls = set(), set()
+    for item in snap.items:
+        loc = f"columns.{item.id}"
+        if item.id in seen_ids or item.original_url in seen_urls:
+            report.error(f"{loc}: duplicate ID or article URL")
+        seen_ids.add(item.id)
+        seen_urls.add(item.original_url)
+        _check_as_of_not_future(item.as_of, loc, today, report)
+        validate_card(item, loc, report)
+        validate_dimensions(item, item.cover, loc, report)
+    return len(snap.items)
 
 
 def validate_inbox(report: ValidationReport) -> int:
@@ -257,6 +377,7 @@ def main() -> int:
 
     awards_n = validate_awards(today, report)
     contests_n = validate_contests(today, report)
+    columns_n = validate_columns(today, report)
     weeks_n, groups_n = validate_weekly(today, args.require_critique, report)
     inbox_n = validate_inbox(report)
 
@@ -265,6 +386,7 @@ def main() -> int:
     print("============================================================")
     print(f"  data/awards.json         : {awards_n} items")
     print(f"  data/contests.json       : {contests_n} active items (0 expired)")
+    print(f"  data/columns.json        : {columns_n} articles and courses")
     print(f"  data/weekly-picks/*.json : {weeks_n} week(s), {groups_n} groups")
     print(f"  inbox/weekly-submissions : {inbox_n} entry/entries")
     print(f"  public/cache/ verified   : {len(report.checked_images)} images ({report.total_image_bytes / (1024 * 1024):.2f} MiB), 0 broken")

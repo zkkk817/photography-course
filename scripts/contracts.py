@@ -13,6 +13,8 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SCHEMA_VERSION = "1.0.0"
+CARD_SCHEMA_VERSION = "1.1.0"
+CardSchemaVersion = Literal["1.0.0", "1.1.0"]
 MISSING_VALUE = "未获取"
 
 FORBIDDEN_PLACEHOLDERS = {
@@ -191,6 +193,43 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class BilingualCard(StrictModel):
+    # Legacy snapshots still load. The data validator requires all four fields
+    # on the current snapshots, and the publishers populate them together.
+    title_zh: Optional[str] = None
+    title_en: Optional[str] = None
+    summary_zh: Optional[str] = None
+    summary_en: Optional[str] = None
+
+
+class ImageDimensions(StrictModel):
+    width: Optional[int] = Field(default=None, ge=1)
+    height: Optional[int] = Field(default=None, ge=1)
+
+
+class ImageReview(StrictModel):
+    image_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    cache_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    evidence_url: str
+    evidence_kind: Literal["official_award", "community_award", "community_popular"]
+    evidence_label: Optional[str] = None
+    likes: Optional[int] = Field(default=None, ge=0)
+    reviewed_as_of: str
+
+    @field_validator("evidence_url")
+    @classmethod
+    def _v_evidence_url(cls, v: str) -> str:
+        return _check_http_url(v, "evidence_url")
+
+    @field_validator("reviewed_as_of")
+    @classmethod
+    def _v_reviewed_date(cls, v: str) -> str:
+        return _check_iso_date(v, "reviewed_as_of")
+
+
+SourcePriority = Literal["P1", "P2", "P3", "P4"]
+
+
 class SourceStatusEntry(StrictModel):
     source_key: str
     source_name: str
@@ -209,9 +248,13 @@ class SourceStatusEntry(StrictModel):
 # Module A: Global Photography Awards (data/awards.json)
 # ---------------------------------------------------------------------------
 
-class AwardItem(StrictModel):
+class AwardItem(BilingualCard, ImageDimensions):
     id: str = Field(min_length=3, max_length=120)
-    contest_key: Literal["wpp", "swpa", "ipa", "wpy", "aap", "natgeo"]
+    contest_key: Literal[
+        "pulitzer", "wpp", "poyi", "smith", "swpa", "ipa", "lensculture",
+        "loba", "taylor-wessing", "aap", "wpy", "natgeo", "siena", "huasai",
+        "cpa", "xmage",
+    ]
     contest_name: str
     contest_name_zh: str
     year: int = Field(ge=2000, le=2035)
@@ -231,6 +274,8 @@ class AwardItem(StrictModel):
     local_image: str
     image_width: Optional[int] = Field(default=None, ge=1)
     image_height: Optional[int] = Field(default=None, ge=1)
+    source_priority: Optional[Literal["P1", "P2"]] = None
+    quality: Optional[ImageReview] = None
     official_url: str
     source: str
     source_url: str
@@ -286,8 +331,6 @@ class AwardItem(StrictModel):
             if len(self.craft_highlights) < 3:
                 raise ValueError("Award with analysis_status='completed' must have at least 3 craft_highlights.")
         else:
-            if self.summary_zh != MISSING_VALUE:
-                raise ValueError("Award with analysis_status='pending_vision_api' must set summary_zh='未获取'.")
             if self.craft_highlights:
                 raise ValueError("Award with analysis_status='pending_vision_api' must have empty craft_highlights.")
         return self
@@ -300,7 +343,7 @@ class AwardsAvailableFilters(StrictModel):
 
 
 class AwardsSnapshot(StrictModel):
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: CardSchemaVersion = CARD_SCHEMA_VERSION
     module: Literal["awards"] = "awards"
     as_of: str
     generated_at: str
@@ -324,7 +367,7 @@ class AwardsSnapshot(StrictModel):
 # Module B: Ongoing Contests (data/contests.json)
 # ---------------------------------------------------------------------------
 
-class ContestItem(StrictModel):
+class ContestItem(BilingualCard, ImageDimensions):
     id: str = Field(min_length=3, max_length=120)
     name: str
     organizer: str
@@ -395,7 +438,7 @@ class ContestItem(StrictModel):
 
 
 class ContestsSnapshot(StrictModel):
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: CardSchemaVersion = CARD_SCHEMA_VERSION
     module: Literal["contests"] = "contests"
     as_of: str
     generated_at: str
@@ -419,7 +462,7 @@ class ContestsSnapshot(StrictModel):
 # Module C: Weekly Picks (data/weekly-picks/YYYY-Wxx.json)
 # ---------------------------------------------------------------------------
 
-class SeriesPhoto(StrictModel):
+class SeriesPhoto(BilingualCard):
     index: int = Field(ge=1, le=12)
     title: str
     caption: str
@@ -428,6 +471,10 @@ class SeriesPhoto(StrictModel):
     width: int = Field(ge=1)
     height: int = Field(ge=1)
     exif: str = MISSING_VALUE
+    photographer: Optional[str] = None
+    award_id: Optional[str] = None
+    source_priority: Optional[SourcePriority] = None
+    quality: Optional[ImageReview] = None
 
     @field_validator("title", "caption", "exif")
     @classmethod
@@ -491,7 +538,7 @@ class RotationMeta(StrictModel):
     pool: list[RotationPoolEntry] = Field(min_length=7, max_length=7)
 
 
-class WeeklyGroupSeries(StrictModel):
+class WeeklyGroupSeries(BilingualCard):
     slot: int = Field(ge=1, le=6)
     is_rotating_slot: bool
     group_slug: str
@@ -504,6 +551,7 @@ class WeeklyGroupSeries(StrictModel):
     platform: str
     summary: str
     photos: list[SeriesPhoto] = Field(min_length=3, max_length=9)
+    source_priority: Optional[SourcePriority] = None
     critique_status: Literal["completed", "pending_vision_api"]
     critique_model: str
     critique_generated_at: str
@@ -574,7 +622,7 @@ class WeeklyGroupSeries(StrictModel):
 
 
 class WeeklyPicksSnapshot(StrictModel):
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: CardSchemaVersion = CARD_SCHEMA_VERSION
     module: Literal["weekly_picks"] = "weekly_picks"
     week_id: str
     iso_year: int = Field(ge=2024, le=2035)
@@ -649,6 +697,56 @@ class WeeklyPicksIndex(StrictModel):
     weeks: list[WeeklyPicksIndexEntry] = Field(min_length=1)
 
 
+class ColumnItem(BilingualCard, ImageDimensions):
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{2,119}$")
+    author_or_source: str = Field(min_length=1)
+    category: Literal["专题策展", "大师访谈", "摄影书评", "实战教程", "获奖解析"]
+    cover: str = Field(pattern=r"^/cache/columns/[a-z0-9-]+\.jpg$")
+    cover_url: str
+    related_lesson_ids: list[str] = Field(min_length=1)
+    original_url: str
+    source: str = Field(min_length=1)
+    source_url: str
+    as_of: str
+
+    @field_validator("original_url", "source_url", "cover_url")
+    @classmethod
+    def _v_urls(cls, v: str, info) -> str:
+        return _check_http_url(v, info.field_name)
+
+    @field_validator("as_of")
+    @classmethod
+    def _v_as_of(cls, v: str) -> str:
+        return _check_iso_date(v, "as_of")
+
+    @field_validator("related_lesson_ids")
+    @classmethod
+    def _v_lessons(cls, v: list[str]) -> list[str]:
+        if set(v) - ALL_LESSON_IDS:
+            raise ValueError("Unknown related_lesson_ids")
+        return v
+
+
+class ColumnsSnapshot(StrictModel):
+    schema_version: Literal["1.1.0"] = CARD_SCHEMA_VERSION
+    module: Literal["columns"] = "columns"
+    as_of: str
+    generated_at: str
+    copyright_notice: str
+    source_status: list[SourceStatusEntry] = Field(min_length=1)
+    items: list[ColumnItem] = Field(min_length=1)
+
+    @field_validator("as_of")
+    @classmethod
+    def _v_as_of(cls, v: str) -> str:
+        return _check_iso_date(v, "as_of")
+
+    @field_validator("generated_at")
+    @classmethod
+    def _v_generated(cls, v: str) -> str:
+        return _check_iso_utc(v, "generated_at")
+
+
 # ---------------------------------------------------------------------------
 # Inbox Submission Template (inbox/weekly-submissions.json)
 # ---------------------------------------------------------------------------
@@ -705,6 +803,7 @@ def export_json_schemas(schema_dir: Path) -> list[Path]:
     targets = [
         ("awards.schema.json", AwardsSnapshot),
         ("contests.schema.json", ContestsSnapshot),
+        ("columns.schema.json", ColumnsSnapshot),
         ("weekly-picks.schema.json", WeeklyPicksSnapshot),
         ("weekly-picks-index.schema.json", WeeklyPicksIndex),
         ("inbox-submissions.schema.json", InboxSubmissionsFile),
@@ -721,7 +820,7 @@ def export_json_schemas(schema_dir: Path) -> list[Path]:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
-    files = export_json_schemas(root / "schemas")
+    files = export_json_schemas(root / "data" / "schemas")
     print(f"Exported {len(files)} JSON Schema files:")
     for f in files:
         print(f"  - {f.relative_to(root)}")

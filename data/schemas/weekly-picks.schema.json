@@ -1,0 +1,697 @@
+{
+  "$defs": {
+    "FiveDimCritique": {
+      "additionalProperties": false,
+      "properties": {
+        "narrative_and_theme": {
+          "description": "维度1：组图叙事与主题（起承转合与成立原因）",
+          "title": "Narrative And Theme",
+          "type": "string"
+        },
+        "camera_and_composition": {
+          "description": "维度2：机位与构图拆解（焦段透视、机位高低、引导线、前景/留白）",
+          "title": "Camera And Composition",
+          "type": "string"
+        },
+        "lighting_and_tone": {
+          "description": "维度3：光线与影调分析（光向/光质/光比、高光阴影控制）",
+          "title": "Lighting And Tone",
+          "type": "string"
+        },
+        "exposure_and_prep_logic": {
+          "description": "维度4：参数逻辑与前期准备（快门/光圈/焦段选择逻辑与时机把控）",
+          "title": "Exposure And Prep Logic",
+          "type": "string"
+        },
+        "post_and_takeaway": {
+          "description": "维度5：后期色彩与小白可学一招（色调倾向 + 可模仿动作）",
+          "title": "Post And Takeaway",
+          "type": "string"
+        },
+        "actionable_tip_for_beginner": {
+          "description": "一句话可执行实操动作（明天就能照着拍）",
+          "title": "Actionable Tip For Beginner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "narrative_and_theme",
+        "camera_and_composition",
+        "lighting_and_tone",
+        "exposure_and_prep_logic",
+        "post_and_takeaway",
+        "actionable_tip_for_beginner"
+      ],
+      "title": "FiveDimCritique",
+      "type": "object"
+    },
+    "ImageReview": {
+      "additionalProperties": false,
+      "properties": {
+        "image_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Image Sha256",
+          "type": "string"
+        },
+        "cache_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Cache Sha256",
+          "type": "string"
+        },
+        "evidence_url": {
+          "title": "Evidence Url",
+          "type": "string"
+        },
+        "evidence_kind": {
+          "enum": [
+            "official_award",
+            "community_award",
+            "community_popular"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "evidence_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Label"
+        },
+        "likes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Likes"
+        },
+        "reviewed_as_of": {
+          "title": "Reviewed As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_sha256",
+        "cache_sha256",
+        "evidence_url",
+        "evidence_kind",
+        "reviewed_as_of"
+      ],
+      "title": "ImageReview",
+      "type": "object"
+    },
+    "RotationMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "const": "iso_week % 7",
+          "default": "iso_week % 7",
+          "title": "Formula",
+          "type": "string"
+        },
+        "rotation_index": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Rotation Index",
+          "type": "integer"
+        },
+        "default_slot6_slug": {
+          "title": "Default Slot6 Slug",
+          "type": "string"
+        },
+        "default_slot6_label_zh": {
+          "title": "Default Slot6 Label Zh",
+          "type": "string"
+        },
+        "active_slot6_slug": {
+          "title": "Active Slot6 Slug",
+          "type": "string"
+        },
+        "active_slot6_label_zh": {
+          "title": "Active Slot6 Label Zh",
+          "type": "string"
+        },
+        "overridden": {
+          "title": "Overridden",
+          "type": "boolean"
+        },
+        "override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Override Reason"
+        },
+        "pool": {
+          "items": {
+            "$ref": "#/$defs/RotationPoolEntry"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "title": "Pool",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rotation_index",
+        "default_slot6_slug",
+        "default_slot6_label_zh",
+        "active_slot6_slug",
+        "active_slot6_label_zh",
+        "overridden",
+        "pool"
+      ],
+      "title": "RotationMeta",
+      "type": "object"
+    },
+    "RotationPoolEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "slug": {
+          "title": "Slug",
+          "type": "string"
+        },
+        "label_zh": {
+          "title": "Label Zh",
+          "type": "string"
+        },
+        "label_en": {
+          "title": "Label En",
+          "type": "string"
+        },
+        "focus": {
+          "title": "Focus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "slug",
+        "label_zh",
+        "label_en",
+        "focus"
+      ],
+      "title": "RotationPoolEntry",
+      "type": "object"
+    },
+    "SeriesPhoto": {
+      "additionalProperties": false,
+      "properties": {
+        "title_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Zh"
+        },
+        "title_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title En"
+        },
+        "summary_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary Zh"
+        },
+        "summary_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary En"
+        },
+        "index": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "original_url": {
+          "title": "Original Url",
+          "type": "string"
+        },
+        "local_image": {
+          "title": "Local Image",
+          "type": "string"
+        },
+        "width": {
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "exif": {
+          "default": "未获取",
+          "title": "Exif",
+          "type": "string"
+        },
+        "photographer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Photographer"
+        },
+        "award_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Award Id"
+        },
+        "source_priority": {
+          "anyOf": [
+            {
+              "enum": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Priority"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "index",
+        "title",
+        "caption",
+        "original_url",
+        "local_image",
+        "width",
+        "height"
+      ],
+      "title": "SeriesPhoto",
+      "type": "object"
+    },
+    "SourceStatusEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "source_key": {
+          "title": "Source Key",
+          "type": "string"
+        },
+        "source_name": {
+          "title": "Source Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fetched_count": {
+          "minimum": 0,
+          "title": "Fetched Count",
+          "type": "integer"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_key",
+        "source_name",
+        "status",
+        "fetched_count",
+        "source_url"
+      ],
+      "title": "SourceStatusEntry",
+      "type": "object"
+    },
+    "WeeklyGroupSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "title_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Zh"
+        },
+        "title_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title En"
+        },
+        "summary_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary Zh"
+        },
+        "summary_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary En"
+        },
+        "slot": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Slot",
+          "type": "integer"
+        },
+        "is_rotating_slot": {
+          "title": "Is Rotating Slot",
+          "type": "boolean"
+        },
+        "group_slug": {
+          "title": "Group Slug",
+          "type": "string"
+        },
+        "group_label_zh": {
+          "title": "Group Label Zh",
+          "type": "string"
+        },
+        "group_label_en": {
+          "title": "Group Label En",
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "inbox_manual",
+            "public_auto"
+          ],
+          "title": "Track",
+          "type": "string"
+        },
+        "series_id": {
+          "title": "Series Id",
+          "type": "string"
+        },
+        "series_title": {
+          "title": "Series Title",
+          "type": "string"
+        },
+        "photographer": {
+          "title": "Photographer",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "photos": {
+          "items": {
+            "$ref": "#/$defs/SeriesPhoto"
+          },
+          "maxItems": 9,
+          "minItems": 3,
+          "title": "Photos",
+          "type": "array"
+        },
+        "source_priority": {
+          "anyOf": [
+            {
+              "enum": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Priority"
+        },
+        "critique_status": {
+          "enum": [
+            "completed",
+            "pending_vision_api"
+          ],
+          "title": "Critique Status",
+          "type": "string"
+        },
+        "critique_model": {
+          "title": "Critique Model",
+          "type": "string"
+        },
+        "critique_generated_at": {
+          "title": "Critique Generated At",
+          "type": "string"
+        },
+        "critique_note": {
+          "title": "Critique Note",
+          "type": "string"
+        },
+        "critique": {
+          "$ref": "#/$defs/FiveDimCritique"
+        },
+        "related_lesson_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Related Lesson Ids",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "is_rotating_slot",
+        "group_slug",
+        "group_label_zh",
+        "group_label_en",
+        "track",
+        "series_id",
+        "series_title",
+        "photographer",
+        "platform",
+        "summary",
+        "photos",
+        "critique_status",
+        "critique_model",
+        "critique_generated_at",
+        "critique_note",
+        "critique",
+        "related_lesson_ids",
+        "source",
+        "source_url",
+        "as_of"
+      ],
+      "title": "WeeklyGroupSeries",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.1.0",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "module": {
+      "const": "weekly_picks",
+      "default": "weekly_picks",
+      "title": "Module",
+      "type": "string"
+    },
+    "week_id": {
+      "title": "Week Id",
+      "type": "string"
+    },
+    "iso_year": {
+      "maximum": 2035,
+      "minimum": 2024,
+      "title": "Iso Year",
+      "type": "integer"
+    },
+    "iso_week": {
+      "maximum": 53,
+      "minimum": 1,
+      "title": "Iso Week",
+      "type": "integer"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "copyright_notice": {
+      "title": "Copyright Notice",
+      "type": "string"
+    },
+    "rotation": {
+      "$ref": "#/$defs/RotationMeta"
+    },
+    "source_status": {
+      "items": {
+        "$ref": "#/$defs/SourceStatusEntry"
+      },
+      "minItems": 1,
+      "title": "Source Status",
+      "type": "array"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/WeeklyGroupSeries"
+      },
+      "maxItems": 6,
+      "minItems": 6,
+      "title": "Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "week_id",
+    "iso_year",
+    "iso_week",
+    "as_of",
+    "generated_at",
+    "copyright_notice",
+    "rotation",
+    "source_status",
+    "groups"
+  ],
+  "title": "WeeklyPicksSnapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

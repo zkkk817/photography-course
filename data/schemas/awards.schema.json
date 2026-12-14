@@ -1,0 +1,483 @@
+{
+  "$defs": {
+    "AwardItem": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "title_zh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Zh"
+        },
+        "title_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title En"
+        },
+        "summary_zh": {
+          "title": "Summary Zh",
+          "type": "string"
+        },
+        "summary_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary En"
+        },
+        "id": {
+          "maxLength": 120,
+          "minLength": 3,
+          "title": "Id",
+          "type": "string"
+        },
+        "contest_key": {
+          "enum": [
+            "pulitzer",
+            "wpp",
+            "poyi",
+            "smith",
+            "swpa",
+            "ipa",
+            "lensculture",
+            "loba",
+            "taylor-wessing",
+            "aap",
+            "wpy",
+            "natgeo",
+            "siena",
+            "huasai",
+            "cpa",
+            "xmage"
+          ],
+          "title": "Contest Key",
+          "type": "string"
+        },
+        "contest_name": {
+          "title": "Contest Name",
+          "type": "string"
+        },
+        "contest_name_zh": {
+          "title": "Contest Name Zh",
+          "type": "string"
+        },
+        "year": {
+          "maximum": 2035,
+          "minimum": 2000,
+          "title": "Year",
+          "type": "integer"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "category_raw": {
+          "title": "Category Raw",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Tags",
+          "type": "array"
+        },
+        "award_level": {
+          "title": "Award Level",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "photographer": {
+          "title": "Photographer",
+          "type": "string"
+        },
+        "country": {
+          "title": "Country",
+          "type": "string"
+        },
+        "official_caption": {
+          "title": "Official Caption",
+          "type": "string"
+        },
+        "craft_highlights": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Craft Highlights",
+          "type": "array"
+        },
+        "analysis_status": {
+          "enum": [
+            "completed",
+            "pending_vision_api"
+          ],
+          "title": "Analysis Status",
+          "type": "string"
+        },
+        "related_lesson_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Related Lesson Ids",
+          "type": "array"
+        },
+        "cover_url": {
+          "title": "Cover Url",
+          "type": "string"
+        },
+        "local_image": {
+          "title": "Local Image",
+          "type": "string"
+        },
+        "image_width": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Width"
+        },
+        "image_height": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Height"
+        },
+        "source_priority": {
+          "anyOf": [
+            {
+              "enum": [
+                "P1",
+                "P2"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Priority"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "official_url": {
+          "title": "Official Url",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary_zh",
+        "id",
+        "contest_key",
+        "contest_name",
+        "contest_name_zh",
+        "year",
+        "category",
+        "category_raw",
+        "tags",
+        "award_level",
+        "title",
+        "photographer",
+        "country",
+        "official_caption",
+        "analysis_status",
+        "related_lesson_ids",
+        "cover_url",
+        "local_image",
+        "official_url",
+        "source",
+        "source_url",
+        "as_of"
+      ],
+      "title": "AwardItem",
+      "type": "object"
+    },
+    "AwardsAvailableFilters": {
+      "additionalProperties": false,
+      "properties": {
+        "contests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contests",
+          "type": "array"
+        },
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "years": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Years",
+          "type": "array"
+        }
+      },
+      "required": [
+        "contests",
+        "categories",
+        "years"
+      ],
+      "title": "AwardsAvailableFilters",
+      "type": "object"
+    },
+    "ImageReview": {
+      "additionalProperties": false,
+      "properties": {
+        "image_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Image Sha256",
+          "type": "string"
+        },
+        "cache_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Cache Sha256",
+          "type": "string"
+        },
+        "evidence_url": {
+          "title": "Evidence Url",
+          "type": "string"
+        },
+        "evidence_kind": {
+          "enum": [
+            "official_award",
+            "community_award",
+            "community_popular"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "evidence_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Label"
+        },
+        "likes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Likes"
+        },
+        "reviewed_as_of": {
+          "title": "Reviewed As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_sha256",
+        "cache_sha256",
+        "evidence_url",
+        "evidence_kind",
+        "reviewed_as_of"
+      ],
+      "title": "ImageReview",
+      "type": "object"
+    },
+    "SourceStatusEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "source_key": {
+          "title": "Source Key",
+          "type": "string"
+        },
+        "source_name": {
+          "title": "Source Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fetched_count": {
+          "minimum": 0,
+          "title": "Fetched Count",
+          "type": "integer"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_key",
+        "source_name",
+        "status",
+        "fetched_count",
+        "source_url"
+      ],
+      "title": "SourceStatusEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.1.0",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "module": {
+      "const": "awards",
+      "default": "awards",
+      "title": "Module",
+      "type": "string"
+    },
+    "as_of": {
+      "title": "As Of",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "copyright_notice": {
+      "title": "Copyright Notice",
+      "type": "string"
+    },
+    "source_status": {
+      "items": {
+        "$ref": "#/$defs/SourceStatusEntry"
+      },
+      "minItems": 1,
+      "title": "Source Status",
+      "type": "array"
+    },
+    "available_filters": {
+      "$ref": "#/$defs/AwardsAvailableFilters"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/AwardItem"
+      },
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "as_of",
+    "generated_at",
+    "copyright_notice",
+    "source_status",
+    "available_filters",
+    "items"
+  ],
+  "title": "AwardsSnapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
