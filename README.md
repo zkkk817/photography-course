@@ -2,6 +2,8 @@
 
 面向摄影零基础学习者的个人私有系统学习站，围绕「前期准备 → 参数设置 → 机位构图 → 用光灯位 → 后期调色 → 拍砸自检」打造可执行闭环，并集成全球获奖作品馆、进行中赛事日历与每周 5+1 精选评析。
 
+> **在线访问（GitHub Pages）**：[https://zkkk817.github.io/photography-course/](https://zkkk817.github.io/photography-course/)
+
 ## 一、Windows 一键启动（推荐）
 
 双击根目录的 `start.bat`（或在命令行执行 `start.bat`）：
