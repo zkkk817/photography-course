@@ -7,6 +7,7 @@ import LightingDiagram from '../../components/LightingDiagram.astro';
 import Checklist from '../../components/Checklist.astro';
 import QuizCard from '../../components/QuizCard.astro';
 import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
@@ -24,6 +25,7 @@ export async function getStaticPaths() {
 const { course, prevCourse, nextCourse } = Astro.props;
 const { Content } = await render(course);
 const d = course.data;
+const resolvedCover = { ...d.cover, src: withBase(d.cover.src) };
 
 const allGlossary = await getCollection('glossary');
 const glossaryMap = new Map(allGlossary.map((g) => [g.data.slug, g.data]));
@@ -52,7 +54,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
       <!-- Left Sticky Stage Navigation -->
       <aside class="course-left-nav sticky top-20 max-h-[calc(100vh-104px)] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
         <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
-          <a href="/courses" class="text-xs font-semibold text-[var(--text-primary)] no-underline hover:text-[var(--accent-primary)]">
+          <a href={withBase('/courses')} class="text-xs font-semibold text-[var(--text-primary)] no-underline hover:text-[var(--accent-primary)]">
             ← 全部课程地图
           </a>
           <span class="font-mono-tabular text-[11px] text-[var(--accent-primary)]" id="sidebar-mvp-ratio">0/12</span>
@@ -71,7 +73,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
                     return (
                       <li>
                         <a
-                          href={`/courses/${l.id}`}
+                          href={withBase(`/courses/${l.id}`)}
                           class={`flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs no-underline transition-colors ${
                             isCurrent
                               ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold border border-[rgba(224,164,67,0.4)]'
@@ -106,7 +108,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 
         <div class="border-t border-[var(--border-subtle)] pt-3">
           <a
-            href="/courses/mistakes"
+            href={withBase('/courses/mistakes')}
             class="flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
           >
             <span>我的错题本</span>
@@ -120,7 +122,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         <!-- Lesson Header -->
         <header class="space-y-3 border-b border-[var(--border-subtle)] pb-6">
           <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-            <a href="/courses" class="hover:text-[var(--accent-primary)] no-underline text-[var(--text-muted)]">系统课程</a>
+            <a href={withBase('/courses')} class="hover:text-[var(--accent-primary)] no-underline text-[var(--text-muted)]">系统课程</a>
             <span>/</span>
             <span>{d.stageTitle}</span>
             <span>/</span>
@@ -177,8 +179,8 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
               >
                 <img
                   id="course-cover-img"
-                  src={d.cover.src}
-                  alt={d.cover.alt}
+                  src={resolvedCover.src}
+                  alt={resolvedCover.alt}
                   class="h-full w-full object-contain"
                 />
                 <span class="absolute bottom-2 right-2 rounded bg-[rgba(8,9,11,0.82)] border border-[rgba(255,255,255,0.16)] px-2.5 py-1 text-[11px] text-white group-hover:text-[#DFA344]">
@@ -346,7 +348,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
             <div class="flex flex-wrap gap-2">
               {relatedGlossary.map((g) => (
                 <a
-                  href={`/glossary/${g.slug}`}
+                  href={withBase(`/glossary/${g.slug}`)}
                   class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--status-info)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
                 >
                   <span>{g.term}</span>
@@ -361,7 +363,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         <nav aria-label="上下课导航" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--border-subtle)]">
           {prevCourse ? (
             <a
-              href={`/courses/${prevCourse.data.id}`}
+              href={withBase(`/courses/${prevCourse.data.id}`)}
               class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors"
             >
               <div class="text-xs text-[var(--text-muted)]">← 上一课</div>
@@ -375,7 +377,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
           )}
           {nextCourse ? (
             <a
-              href={`/courses/${nextCourse.data.id}`}
+              href={withBase(`/courses/${nextCourse.data.id}`)}
               class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-right no-underline hover:border-[var(--accent-primary)] transition-colors"
             >
               <div class="text-xs text-[var(--text-muted)]">下一课 →</div>
@@ -413,7 +415,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
   <!-- Mount LightingDiagram enhancer script for MDX SVG figures -->
   <LightingDiagram />
 
-  <script define:vars={{ lessonId: d.id, cover: d.cover, lessonTitle: d.title, mvpIds: MVP_LESSON_IDS }}>
+  <script define:vars={{ lessonId: d.id, cover: resolvedCover, lessonTitle: d.title, mvpIds: MVP_LESSON_IDS }}>
     window.__COURSE_CONTEXT__ = { lessonId, cover, lessonTitle, mvpIds };
   </script>
 

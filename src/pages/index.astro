@@ -11,6 +11,7 @@ import {
   loadWeeklyIndex,
   loadWeeklySnapshot,
 } from '../lib/data';
+import { withBase } from '../lib/url';
 
 const globalAsOf = getGlobalAsOf();
 const contestsData = loadContests();
@@ -82,14 +83,14 @@ const mvpMetaMap = Object.fromEntries(
         <div class="flex flex-wrap items-center gap-3 shrink-0">
           <a
             id="home-mistakes-btn"
-            href="/courses/mistakes"
+            href={withBase('/courses/mistakes')}
             class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-[13.5px] font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
             错题本 (<span id="home-mistakes-btn-count" class="font-mono-tabular">0</span>)
           </a>
           <a
             id="home-continue-btn"
-            href="/courses/0-1"
+            href={withBase('/courses/0-1')}
             class="rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-5 py-2.5 text-[13.5px] font-semibold text-[var(--text-inverse)] no-underline hover:bg-[var(--accent-hover)] transition-colors"
           >
             从 0-1 好照片三原则开始 →
@@ -107,7 +108,7 @@ const mvpMetaMap = Object.fromEntries(
             实心卡片为已上线 <strong class="text-[var(--accent-primary)]">12 课 MVP</strong>（可点击进入学习与自测）；虚线条目为 v1.5 滚动补齐队列。
           </p>
         </div>
-        <a href="/courses" class="text-xs font-medium text-[var(--accent-primary)] hover:underline no-underline">
+        <a href={withBase('/courses')} class="text-xs font-medium text-[var(--accent-primary)] hover:underline no-underline">
           进入课程中心全览 →
         </a>
       </div>
@@ -131,7 +132,7 @@ const mvpMetaMap = Object.fromEntries(
                 {stage.lessons.map((lesson) =>
                   lesson.mvp ? (
                     <a
-                      href={`/courses/${lesson.id}`}
+                      href={withBase(`/courses/${lesson.id}`)}
                       data-lesson-card={lesson.id}
                       class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 no-underline hover:border-[var(--accent-primary)] transition-colors group"
                     >
@@ -226,7 +227,7 @@ const mvpMetaMap = Object.fromEntries(
               </span>
             )}
           </div>
-          <a href="/weekly" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+          <a href={withBase('/weekly')} class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
             查看全部 6 组 Justified 展墙 →
           </a>
         </div>
@@ -245,10 +246,10 @@ const mvpMetaMap = Object.fromEntries(
               const badgeText = prio ? `${leadGroup.group_label_zh} · ${prio.shortLabel}` : leadGroup.group_label_zh;
               return (
                 <article class="group">
-                  <a href={`/weekly?group=${leadGroup.group_slug}`} class="editorial-thumb block no-underline">
+                  <a href={withBase(`/weekly/?group=${leadGroup.group_slug}`)} class="editorial-thumb block no-underline">
                     {firstPhoto?.local_image ? (
                       <img
-                        src={firstPhoto.local_image}
+                        src={withBase(firstPhoto.local_image)}
                         alt={titleZh}
                         width={firstPhoto.width ?? undefined}
                         height={firstPhoto.height ?? undefined}
@@ -262,7 +263,7 @@ const mvpMetaMap = Object.fromEntries(
                     )}
                     <span class="editorial-corner-badge">{badgeText}</span>
                   </a>
-                  <a href={`/weekly?group=${leadGroup.group_slug}`} class="block mt-3.5 no-underline">
+                  <a href={withBase(`/weekly/?group=${leadGroup.group_slug}`)} class="block mt-3.5 no-underline">
                     <h3 class="m-0 editorial-title text-[19px] group-hover:text-[var(--accent-primary)]">
                       {titleZh}
                     </h3>
@@ -303,10 +304,10 @@ const mvpMetaMap = Object.fromEntries(
                 return (
                   <article class="group">
                     <div class="grid grid-cols-[148px_minmax(0,1fr)] gap-4 items-start">
-                      <a href={`/weekly?group=${group.group_slug}`} class="editorial-thumb block no-underline">
+                      <a href={withBase(`/weekly/?group=${group.group_slug}`)} class="editorial-thumb block no-underline">
                         {firstPhoto?.local_image ? (
                           <img
-                            src={firstPhoto.local_image}
+                            src={withBase(firstPhoto.local_image)}
                             alt={titleZh}
                             width={firstPhoto.width ?? undefined}
                             height={firstPhoto.height ?? undefined}
@@ -322,7 +323,7 @@ const mvpMetaMap = Object.fromEntries(
                       </a>
 
                       <div class="min-w-0">
-                        <a href={`/weekly?group=${group.group_slug}`} class="block no-underline">
+                        <a href={withBase(`/weekly/?group=${group.group_slug}`)} class="block no-underline">
                           <h3 class="m-0 editorial-title text-[16px] group-hover:text-[var(--accent-primary)]">
                             {titleZh}
                           </h3>
@@ -364,7 +365,7 @@ const mvpMetaMap = Object.fromEntries(
       <div>
         <div class="flex items-baseline justify-between gap-3 mb-4">
           <h2 class="m-0 text-xl font-bold tracking-tight text-[var(--text-primary)]">即将截稿赛事</h2>
-          <a id="home-contests-total" href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+          <a id="home-contests-total" href={withBase('/contests')} class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
             全部赛事 ({contestsData.items.length}) →
           </a>
         </div>
@@ -403,7 +404,7 @@ const mvpMetaMap = Object.fromEntries(
         </div>
 
         <div class="border-t border-[var(--border-hairline)] pt-3">
-          <a href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+          <a href={withBase('/contests')} class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
             查看全部 <span id="home-contests-footer-count">{contestsData.items.length}</span> 场进行中赛事 →
           </a>
         </div>
@@ -419,7 +420,7 @@ const mvpMetaMap = Object.fromEntries(
             汇集权威摄影书评、大师访谈、获奖解析与原厂实战教程，直达站内配套课程
           </p>
         </div>
-        <a href="/columns" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+        <a href={withBase('/columns')} class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
           进入全部专栏 ({columnsData.items.length}) →
         </a>
       </div>
@@ -439,7 +440,7 @@ const mvpMetaMap = Object.fromEntries(
                 >
                   {col.cover ? (
                     <img
-                      src={col.cover}
+                      src={withBase(col.cover)}
                       alt={col.title_zh}
                       loading="lazy"
                       class={`editorial-img h-full w-full ${isPortrait ? 'object-contain p-2' : 'object-cover'}`}
@@ -485,7 +486,7 @@ const mvpMetaMap = Object.fromEntries(
                   <div class="flex flex-wrap gap-1.5">
                     {col.related_lesson_ids.slice(0, 3).map((lid) => (
                       <a
-                        href={`/courses/${lid}`}
+                        href={withBase(`/courses/${lid}`)}
                         class="font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:underline"
                       >
                         {lid}
@@ -521,6 +522,7 @@ const mvpMetaMap = Object.fromEntries(
 
   <script>
     import { getMistakes, getProgress, STATE_EVENT } from '../lib/storage';
+    import { withBase } from '../lib/url';
     import {
       diffCalendarDays,
       getCountdownDisplay,
@@ -631,7 +633,7 @@ const mvpMetaMap = Object.fromEntries(
           : mvpOrder.find((id) => !doneSet.has(id))) || mvpOrder[0];
 
       if (continueBtn && nextId && mvpMeta[nextId]) {
-        continueBtn.href = `/courses/${nextId}`;
+        continueBtn.href = withBase(`/courses/${nextId}`);
         continueBtn.textContent =
           doneSet.size === 0 && !lastVisitedLesson
             ? `从 ${nextId} ${mvpMeta[nextId].title}开始 →`

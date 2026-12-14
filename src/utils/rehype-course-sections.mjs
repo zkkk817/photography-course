@@ -158,7 +158,45 @@ function normalizeSvgAttrs(node) {
   }
 }
 
-function enhanceNodes(nodes) {
+const EXTERNAL_SCHEME_RE = /^[a-zA-Z][a-zA-Z\d+\-.]*:/;
+
+function normalizeBase(raw) {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const withLead = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLead.endsWith('/') ? withLead : `${withLead}/`;
+}
+
+function prefixWithBase(rawUrl, base) {
+  if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+  const path = rawUrl.trim();
+  if (!path) return rawUrl;
+  if (
+    path.startsWith('#') ||
+    path.startsWith('?') ||
+    path.startsWith('//') ||
+    EXTERNAL_SCHEME_RE.test(path)
+  ) {
+    return rawUrl;
+  }
+  if (base === '/') {
+    return path.startsWith('/') ? path : `/${path}`;
+  }
+  const baseNoTrailing = base.slice(0, -1);
+  if (
+    path === baseNoTrailing ||
+    path.startsWith(base) ||
+    path.startsWith(`${baseNoTrailing}?`) ||
+    path.startsWith(`${baseNoTrailing}#`)
+  ) {
+    return path;
+  }
+  if (path === '/') return base;
+  const clean = path.startsWith('/') ? path.slice(1) : path;
+  return `${base}${clean}`;
+}
+
+function enhanceNodes(nodes, base) {
   for (const node of nodes) {
     if (!node) continue;
     const tag = getTagName(node);
@@ -172,17 +210,49 @@ function enhanceNodes(nodes) {
       normalizeSvgAttrs(node);
     }
 
-    if (
-      tag === 'a' &&
-      node.type === 'element' &&
-      typeof node.properties?.href === 'string' &&
-      node.properties.href.startsWith('/glossary/')
-    ) {
-      addClassToNode(node, 'glossary-inline-link');
+    if (tag === 'a') {
+      if (node.type === 'element' && typeof node.properties?.href === 'string') {
+        const origHref = node.properties.href;
+        if (origHref.startsWith('/glossary/')) {
+          addClassToNode(node, 'glossary-inline-link');
+        }
+        if (origHref.startsWith('/') && !origHref.startsWith('//')) {
+          node.properties.href = prefixWithBase(origHref, base);
+        }
+      } else if (isMdxJsx(node) && Array.isArray(node.attributes)) {
+        const hrefAttr = node.attributes.find(
+          (a) => a.type === 'mdxJsxAttribute' && a.name === 'href' && typeof a.value === 'string'
+        );
+        if (hrefAttr) {
+          const origHref = hrefAttr.value;
+          if (origHref.startsWith('/glossary/')) {
+            addClassToNode(node, 'glossary-inline-link');
+          }
+          if (origHref.startsWith('/') && !origHref.startsWith('//')) {
+            hrefAttr.value = prefixWithBase(origHref, base);
+          }
+        }
+      }
+    }
+
+    if (tag === 'img') {
+      if (node.type === 'element' && typeof node.properties?.src === 'string') {
+        const origSrc = node.properties.src;
+        if (origSrc.startsWith('/') && !origSrc.startsWith('//')) {
+          node.properties.src = prefixWithBase(origSrc, base);
+        }
+      } else if (isMdxJsx(node) && Array.isArray(node.attributes)) {
+        const srcAttr = node.attributes.find(
+          (a) => a.type === 'mdxJsxAttribute' && a.name === 'src' && typeof a.value === 'string'
+        );
+        if (srcAttr && srcAttr.value.startsWith('/') && !srcAttr.value.startsWith('//')) {
+          srcAttr.value = prefixWithBase(srcAttr.value, base);
+        }
+      }
     }
 
     if (Array.isArray(node.children)) {
-      enhanceNodes(node.children);
+      enhanceNodes(node.children, base);
     }
   }
 }
@@ -225,12 +295,13 @@ function stripLeadingHeadingAndTrailingHr(children) {
   return out;
 }
 
-export default function rehypeCourseSections() {
+export default function rehypeCourseSections(options = {}) {
+  const base = normalizeBase(options.base || process.env.BASE_PATH || '/');
   return (tree, file) => {
     const filePath = (file?.history?.[0] || file?.path || '').replace(/\\/g, '/');
     const isCourse = filePath.includes('/content/courses/');
 
-    enhanceNodes(tree.children || []);
+    enhanceNodes(tree.children || [], base);
 
     if (!isCourse) {
       return;

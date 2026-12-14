@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/url';
+
 interface Props {
   beforeSrc: string;
   afterSrc: string;
@@ -31,7 +33,7 @@ const {
   >
     <!-- Base layer: Before -->
     <img
-      src={beforeSrc}
+      src={withBase(beforeSrc)}
       alt={`${alt} - ${beforeLabel}`}
       draggable="false"
       loading="lazy"
@@ -40,7 +42,7 @@ const {
     <!-- Top layer: After (clipped from left edge by pct%) -->
     <div class="ba-after-layer absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 0 0 50%);">
       <img
-        src={afterSrc}
+        src={withBase(afterSrc)}
         alt={`${alt} - ${afterLabel}`}
         draggable="false"
         loading="lazy"

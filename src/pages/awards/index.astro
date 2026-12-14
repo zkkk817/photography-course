@@ -7,10 +7,12 @@ import {
   hasDistinctEnglish,
   loadAwards,
 } from '../../lib/data';
+import { withBase } from '../../lib/url';
 
 const awardsData = loadAwards();
 const items = awardsData.items.map((item) => ({
   ...item,
+  local_image: withBase(item.local_image),
   title_zh: decodeHtmlEntities(item.title_zh || item.title),
   title_en: decodeHtmlEntities(item.title_en || item.title),
   summary_zh: decodeHtmlEntities(item.summary_zh),
@@ -288,7 +290,7 @@ const yearRangeOptions = [
                       <span class="text-[11px] text-[var(--text-muted)] mr-1">{item.category}</span>
                       {item.related_lesson_ids.map((lid) => (
                         <a
-                          href={`/courses/${lid}`}
+                          href={withBase(`/courses/${lid}`)}
                           title={lessonTitleMap[lid]}
                           class="rounded-[var(--radius-sharp)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]"
                         >

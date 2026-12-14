@@ -147,6 +147,8 @@
 </div>
 
 <script>
+  import { withBase } from '../lib/url';
+
   interface LightboxMetaItem {
     label: string;
     value: string;
@@ -283,7 +285,7 @@
       } else if (item.src && imgEl) {
         svgHost?.classList.add('hidden');
         svgHost?.classList.remove('flex');
-        imgEl.src = item.src;
+        imgEl.src = withBase(item.src);
         imgEl.alt = item.title || '';
         imgEl.classList.remove('hidden');
       } else {
@@ -354,7 +356,7 @@
         lessonsEl.innerHTML = list
           .map(
             (l) =>
-              `<a href="/courses/${encodeURIComponent(l.id)}" class="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[rgba(224,164,67,0.22)]">${escapeHtml(l.label)} →</a>`
+              `<a href="${escapeAttr(withBase(`/courses/${encodeURIComponent(l.id)}`))}" class="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[rgba(224,164,67,0.22)]">${escapeHtml(l.label)} →</a>`
           )
           .join('');
       }
@@ -389,7 +391,7 @@
                 >
                   ${
                     it.src
-                      ? `<img src="${escapeAttr(it.src)}" alt="" class="h-full w-full object-cover" loading="lazy" />`
+                      ? `<img src="${escapeAttr(withBase(it.src))}" alt="" class="h-full w-full object-cover" loading="lazy" />`
                       : `<span class="flex h-full w-full items-center justify-center text-[10px] text-[var(--text-muted)]">${idx + 1}</span>`
                   }
                 </button>`;

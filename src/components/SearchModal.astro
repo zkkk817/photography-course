@@ -59,6 +59,8 @@
 </div>
 
 <script>
+  import { withBase } from '../lib/url';
+
   interface PagefindResultData {
     url: string;
     excerpt: string;
@@ -93,7 +95,7 @@
     const loadPagefind = async (): Promise<PagefindModule | null> => {
       if (pagefind) return pagefind;
       try {
-        const pfUrl = '/pagefind/pagefind.js';
+        const pfUrl = withBase('/pagefind/pagefind.js');
         const mod = (await import(/* @vite-ignore */ pfUrl)) as PagefindModule;
         if (typeof mod.init === 'function') await mod.init();
         pagefind = mod;
@@ -105,6 +107,7 @@
 
     const escapeHtml = (s: string) =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escapeAttr = (s: string) => escapeHtml(s).replace(/"/g, '&quot;');
 
     const runSearch = async () => {
       const q = input.value.trim();
@@ -157,7 +160,7 @@
           const title = item.meta?.title || item.url;
           return `
             <a
-              href="${item.url}"
+              href="${escapeAttr(withBase(item.url))}"
               class="block rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 hover:border-[var(--accent-primary)] transition-colors"
             >
               <div class="flex items-center justify-between gap-2">

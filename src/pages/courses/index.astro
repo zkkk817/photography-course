@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+import { withBase } from '../../lib/url';
 
 const allCourses = await getCollection('courses');
 const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
@@ -26,13 +27,13 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
       </div>
       <div class="flex items-center gap-3">
         <a
-          href="/glossary"
+          href={withBase('/glossary')}
           class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
         >
           术语表 (15)
         </a>
         <a
-          href="/courses/mistakes"
+          href={withBase('/courses/mistakes')}
           class="rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]"
         >
           进入错题本 (<span id="courses-mistake-count" class="font-mono-tabular">0</span>)
@@ -60,7 +61,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
               if (lesson.mvp && entry) {
                 return (
                   <a
-                    href={`/courses/${lesson.id}`}
+                    href={withBase(`/courses/${lesson.id}`)}
                     class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-3"
                   >
                     <div class="space-y-2">

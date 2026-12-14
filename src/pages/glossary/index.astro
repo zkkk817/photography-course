@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/url';
 
 const terms = await getCollection('glossary');
 const grouped = new Map<string, typeof terms>();
@@ -22,7 +23,7 @@ for (const t of terms) {
           课程正文中的蓝色虚线词条均直达对应词条，支持 Pagefind 站内全文检索。
         </p>
       </div>
-      <a href="/courses" class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--accent-primary)]">
+      <a href={withBase('/courses')} class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--accent-primary)]">
         ← 返回课程中心
       </a>
     </header>
@@ -34,7 +35,7 @@ for (const t of terms) {
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {items.map((item) => (
               <a
-                href={`/glossary/${item.data.slug}`}
+                href={withBase(`/glossary/${item.data.slug}`)}
                 class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 no-underline hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between gap-3"
               >
                 <div>

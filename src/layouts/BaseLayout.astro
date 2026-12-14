@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SearchModal from '../components/SearchModal.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { getGlobalAsOf } from '../lib/data';
+import { withBase } from '../lib/url';
 import { MVP_LESSON_IDS } from '../data/curriculum';
 
 interface Props {
@@ -20,12 +21,12 @@ const {
 } = Astro.props;
 
 const navItems = [
-  { key: 'home', label: '首页', href: '/' },
-  { key: 'courses', label: '系统课程', href: '/courses' },
-  { key: 'columns', label: '精选专栏', href: '/columns' },
-  { key: 'awards', label: '获奖作品馆', href: '/awards' },
-  { key: 'contests', label: '赛事日历', href: '/contests' },
-  { key: 'weekly', label: '每周精选', href: '/weekly' },
+  { key: 'home', label: '首页', href: withBase('/') },
+  { key: 'courses', label: '系统课程', href: withBase('/courses') },
+  { key: 'columns', label: '精选专栏', href: withBase('/columns') },
+  { key: 'awards', label: '获奖作品馆', href: withBase('/awards') },
+  { key: 'contests', label: '赛事日历', href: withBase('/contests') },
+  { key: 'weekly', label: '每周精选', href: withBase('/weekly') },
 ] as const;
 
 const totalMvp = MVP_LESSON_IDS.length;
@@ -60,7 +61,7 @@ const totalMvp = MVP_LESSON_IDS.length;
     <header class="sticky top-0 z-40 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md">
       <div class="gallery-container flex h-full items-center justify-between gap-4">
         <!-- Brand -->
-        <a href="/" class="flex items-center gap-2.5 shrink-0 no-underline group">
+        <a href={withBase('/')} class="flex items-center gap-2.5 shrink-0 no-underline group">
           <span class="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--accent-soft)] text-[var(--accent-primary)]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -125,7 +126,7 @@ const totalMvp = MVP_LESSON_IDS.length;
           </button>
 
           <a
-            href="/courses"
+            href={withBase('/courses')}
             title="查看 12 课 MVP 学习进度"
             class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs no-underline hover:border-[var(--accent-primary)] transition-colors"
           >
@@ -155,9 +156,9 @@ const totalMvp = MVP_LESSON_IDS.length;
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>仅限个人私有学习使用 · 作品版权归原作者及赛事方所有</span>
           <span class="text-[var(--border-strong)]">|</span>
-          <a href="/glossary" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">摄影术语表 (15)</a>
-          <a href="/courses/mistakes" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">我的错题本</a>
-          <a href="/columns" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">精选专栏</a>
+          <a href={withBase('/glossary')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">摄影术语表 (15)</a>
+          <a href={withBase('/courses/mistakes')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">我的错题本</a>
+          <a href={withBase('/columns')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">精选专栏</a>
         </div>
         <div class="font-mono-tabular">
           数据快照截至 <span class="text-[var(--text-secondary)]">as_of: {asOf}</span>

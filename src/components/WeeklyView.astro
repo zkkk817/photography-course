@@ -6,6 +6,7 @@ import {
   type WeeklyIndex,
   type WeeklySnapshot,
 } from '../lib/data';
+import { withBase } from '../lib/url';
 
 interface Props {
   snapshot: WeeklySnapshot | null;
@@ -42,6 +43,7 @@ const decodedGroups = (snapshot?.groups ?? []).map((g) => ({
     caption: decodeHtmlEntities(p.caption),
     summary_zh: decodeHtmlEntities(p.summary_zh || p.caption),
     summary_en: decodeHtmlEntities(p.summary_en || ''),
+    local_image: withBase(p.local_image),
     photographer: decodeHtmlEntities(p.photographer || g.photographer),
   })),
 }));
@@ -87,7 +89,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 
           {prevWeek ? (
             <a
-              href={`/weekly/${prevWeek.week_id}`}
+              href={withBase(`/weekly/${prevWeek.week_id}`)}
               class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
             >
               ← 上一期
@@ -112,7 +114,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 
           {nextWeek ? (
             <a
-              href={`/weekly/${nextWeek.week_id}`}
+              href={withBase(`/weekly/${nextWeek.week_id}`)}
               class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
             >
               下一期 →
@@ -337,6 +339,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 
 <script>
   import { getBookmarks, STATE_EVENT, toggleBookmark } from '../lib/storage';
+  import { withBase } from '../lib/url';
 
   interface QualityMeta {
     evidence_label?: string;
@@ -450,7 +453,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 
     weekSelect?.addEventListener('change', () => {
       if (weekSelect.value) {
-        window.location.href = `/weekly/${weekSelect.value}`;
+        window.location.href = withBase(`/weekly/${weekSelect.value}`);
       }
     });
 
@@ -864,7 +867,7 @@ const firstPrio = getPriorityBadge(firstGroup?.source_priority);
         lessonsBox.innerHTML = g.related_lesson_ids
           .map(
             (lid) =>
-              `<a href="/courses/${lid}" class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]">
+              `<a href="${withBase(`/courses/${lid}`)}" class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]">
                 <span class="font-mono-tabular">${lid}</span>
                 <span>${escapeHtml(lessonTitles[lid] || '')}</span>
                 <span>→</span>

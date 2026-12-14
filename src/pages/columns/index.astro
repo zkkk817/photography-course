@@ -2,10 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLessonMeta } from '../../data/curriculum';
 import { decodeHtmlEntities, hasDistinctEnglish, loadColumns } from '../../lib/data';
+import { withBase } from '../../lib/url';
 
 const columnsData = loadColumns();
 const items = columnsData.items.map((item) => ({
   ...item,
+  cover: withBase(item.cover),
   title_zh: decodeHtmlEntities(item.title_zh),
   title_en: decodeHtmlEntities(item.title_en || ''),
   summary_zh: decodeHtmlEntities(item.summary_zh),
@@ -166,7 +168,7 @@ const lessonTitleMap = Object.fromEntries(
                     <div class="flex flex-wrap gap-1.5">
                       {col.related_lesson_ids.map((lid) => (
                         <a
-                          href={`/courses/${lid}`}
+                          href={withBase(`/courses/${lid}`)}
                           title={lessonTitleMap[lid]}
                           class="rounded-[var(--radius-sharp)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]"
                         >

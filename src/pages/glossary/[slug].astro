@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLessonMeta } from '../../data/curriculum';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const terms = await getCollection('glossary');
@@ -20,7 +21,7 @@ const d = entry.data;
   <div class="gallery-container py-8">
     <article class="mx-auto max-w-[760px] space-y-6" data-pagefind-body data-pagefind-filter="频道:术语表">
       <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <a href="/glossary" class="no-underline text-[var(--text-muted)] hover:text-[var(--accent-primary)]">术语表</a>
+        <a href={withBase('/glossary')} class="no-underline text-[var(--text-muted)] hover:text-[var(--accent-primary)]">术语表</a>
         <span>/</span>
         <span>{d.category}</span>
       </div>
@@ -46,7 +47,7 @@ const d = entry.data;
               if (meta?.mvp) {
                 return (
                   <a
-                    href={`/courses/${lid}`}
+                    href={withBase(`/courses/${lid}`)}
                     class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]"
                   >
                     <span class="font-mono-tabular">{lid}</span>

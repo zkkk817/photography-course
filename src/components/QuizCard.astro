@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/url';
+
 interface QuizQuestion {
   question: string;
   options: string[];
@@ -85,7 +87,7 @@ const optionLetters = ['A', 'B', 'C', 'D'];
       </button>
     </div>
     <a
-      href="/courses/mistakes"
+      href={withBase('/courses/mistakes')}
       class="text-xs text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
     >
       前往错题本复习 →
