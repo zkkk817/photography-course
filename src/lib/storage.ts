@@ -15,10 +15,12 @@ export interface BookmarksState {
   awards: string[];
   contests: string[];
   weekly: string[];
+  columns: string[];
 }
 
 export type ChecklistState = Record<string, number[]>;
 
+export const THEME_KEY = 'photo_learn_theme';
 export const PROGRESS_KEY = 'photo_progress_v1';
 export const MISTAKES_KEY = 'photo_mistakes_v1';
 export const BOOKMARKS_KEY = 'photo_bookmarks_v1';
@@ -119,6 +121,7 @@ export function getBookmarks(): BookmarksState {
     awards: Array.isArray(data.awards) ? data.awards : [],
     contests: Array.isArray(data.contests) ? data.contests : [],
     weekly: Array.isArray(data.weekly) ? data.weekly : [],
+    columns: Array.isArray(data.columns) ? data.columns : [],
   };
 }
 

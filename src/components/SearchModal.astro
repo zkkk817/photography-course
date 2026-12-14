@@ -34,13 +34,13 @@
 
     <!-- Channel Filter Pills -->
     <div class="flex flex-wrap items-center gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5" id="search-channel-tabs">
-      {['全部', '系统课程', '术语表', '每周精选', '获奖作品', '赛事日历'].map((ch, i) => (
+      {['全部', '系统课程', '精选专栏', '术语表', '每周精选', '获奖作品', '赛事日历'].map((ch, i) => (
         <button
           type="button"
           data-search-channel={ch}
           class={`rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
             i === 0
-              ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[rgba(224,164,67,0.45)]'
+              ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-primary)]'
               : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)]'
           }`}
         >
@@ -164,7 +164,7 @@
                 <span class="text-[14px] font-semibold text-[var(--text-primary)]">${escapeHtml(title)}</span>
                 <span class="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] text-[var(--accent-primary)]">${escapeHtml(ch)}</span>
               </div>
-              <div class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] [&_mark]:bg-[rgba(224,164,67,0.28)] [&_mark]:text-[var(--text-primary)] [&_mark]:px-0.5 [&_mark]:rounded">
+              <div class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] [&_mark]:bg-[var(--accent-soft)] [&_mark]:text-[var(--accent-primary)] [&_mark]:px-0.5 [&_mark]:rounded">
                 ${item.excerpt || ''}
               </div>
             </a>`;
@@ -178,7 +178,7 @@
         const active = btn.dataset.searchChannel === channel;
         btn.className = `rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
           active
-            ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[rgba(224,164,67,0.45)]'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] border border-[var(--accent-primary)]'
             : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)]'
         }`;
       });

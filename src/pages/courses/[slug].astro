@@ -181,7 +181,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
                   alt={d.cover.alt}
                   class="h-full w-full object-contain"
                 />
-                <span class="absolute bottom-2 right-2 rounded bg-[rgba(11,12,13,0.78)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]">
+                <span class="absolute bottom-2 right-2 rounded bg-[rgba(8,9,11,0.82)] border border-[rgba(255,255,255,0.16)] px-2.5 py-1 text-[11px] text-white group-hover:text-[#DFA344]">
                   点击放大看原图 ↗
                 </span>
               </button>
@@ -538,15 +538,15 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 
         if (completeBtn) {
           completeBtn.textContent = isDone ? '✓ 本课已学完（点击取消）' : '标记本课已学';
-          completeBtn.style.borderColor = isDone ? '#45B37C' : '';
-          completeBtn.style.color = isDone ? '#45B37C' : '';
+          completeBtn.style.borderColor = isDone ? 'var(--status-success)' : '';
+          completeBtn.style.color = isDone ? 'var(--status-success)' : '';
           completeBtn.style.backgroundColor = isDone ? 'rgba(69,179,124,0.12)' : '';
         }
 
         if (practiceBtn) {
           practiceBtn.textContent = isPracticeDone ? '✓ 已完成实拍练习' : '标记已完成练习';
-          practiceBtn.style.borderColor = isPracticeDone ? '#45B37C' : '';
-          practiceBtn.style.color = isPracticeDone ? '#45B37C' : '';
+          practiceBtn.style.borderColor = isPracticeDone ? 'var(--status-success)' : '';
+          practiceBtn.style.color = isPracticeDone ? 'var(--status-success)' : '';
           practiceBtn.style.backgroundColor = isPracticeDone ? 'rgba(69,179,124,0.12)' : '';
         }
       };

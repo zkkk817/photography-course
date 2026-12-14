@@ -4,6 +4,9 @@ import { CURRICULUM_STAGES, MVP_LESSONS, MVP_LESSON_IDS } from '../data/curricul
 import {
   decodeHtmlEntities,
   getGlobalAsOf,
+  getPriorityBadge,
+  hasDistinctEnglish,
+  loadColumns,
   loadContests,
   loadWeeklyIndex,
   loadWeeklySnapshot,
@@ -14,13 +17,15 @@ const contestsData = loadContests();
 const allActiveContestsPayload = contestsData.items.map((c) => ({
   id: c.id,
   name: c.name,
+  title_zh: c.title_zh || c.name,
   region: c.region,
   deadline: c.deadline,
   fee_type: c.fee_type,
   entry_fee: c.entry_fee,
   official_url: c.official_url,
 }));
-const upcomingContests = contestsData.items.slice(0, 4).map((c) => {
+
+const upcomingContests = contestsData.items.slice(0, 6).map((c) => {
   const urgent = c.days_remaining <= 7;
   const warning = c.days_remaining > 7 && c.days_remaining <= 30;
   const badgeClass = urgent
@@ -28,7 +33,7 @@ const upcomingContests = contestsData.items.slice(0, 4).map((c) => {
     : warning
     ? 'border-[rgba(229,169,60,0.45)] bg-[rgba(229,169,60,0.12)] text-[var(--status-warning)]'
     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]';
-  return { ...c, badgeClass };
+  return { ...c, displayTitle: decodeHtmlEntities(c.title_zh || c.name), badgeClass };
 });
 
 const weeklyIndex = loadWeeklyIndex();
@@ -36,6 +41,11 @@ const latestWeekId = weeklyIndex.latest_week || weeklyIndex.weeks[0]?.week_id ||
 const weeklySnapshot = latestWeekId ? loadWeeklySnapshot(latestWeekId) : null;
 const rotatingGroup = weeklySnapshot?.groups.find((g) => g.is_rotating_slot) ?? weeklySnapshot?.groups[5];
 const previewGroups = weeklySnapshot?.groups.slice(0, 3) ?? [];
+const leadGroup = previewGroups[0];
+const sideGroups = previewGroups.slice(1, 3);
+
+const columnsData = loadColumns();
+const previewColumns = columnsData.items.slice(0, 3);
 
 const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 const electiveStage = CURRICULUM_STAGES.find((s) => s.isElective);
@@ -46,13 +56,13 @@ const mvpMetaMap = Object.fromEntries(
 ---
 
 <BaseLayout title="首页 · 学习地图与动态概览" activeNav="home" asOf={globalAsOf}>
-  <div class="gallery-container py-8 space-y-10">
-    <!-- Hero Progress Banner (~120px) -->
+  <div class="gallery-container py-8 space-y-12">
+    <!-- Hero Progress Banner -->
     <section class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-7 py-6">
       <div class="flex flex-wrap items-center justify-between gap-6">
         <div class="space-y-2 max-w-[740px]">
-          <div class="flex items-center gap-3">
-            <span class="rounded-full border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
               30 课必修 + 10 课进阶 · 首版 12 课 MVP 已上线
             </span>
             <span class="text-xs font-mono-tabular text-[var(--text-muted)]">
@@ -143,7 +153,7 @@ const mvpMetaMap = Object.fromEntries(
                   ) : (
                     <div
                       title="12 课 MVP 验收后按每批 3 课滚动更新"
-                      class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[rgba(18,19,21,0.45)] px-3 py-2 cursor-not-allowed opacity-75"
+                      class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-70"
                     >
                       <div class="min-w-0 flex items-center gap-2">
                         <span class="font-mono-tabular text-xs text-[var(--text-muted)]">{lesson.id}</span>
@@ -165,7 +175,7 @@ const mvpMetaMap = Object.fromEntries(
       {electiveStage && (
         <details class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-4">
           <summary class="flex cursor-pointer items-center justify-between gap-4 text-[14px] font-semibold text-[var(--text-primary)] list-none">
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
               <span>{electiveStage.title}</span>
               <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-0.5 text-[11px] font-normal text-[var(--text-muted)]">
                 v1.5 扩展 · 完整承接每周精选第 6 组轮换专题
@@ -196,95 +206,182 @@ const mvpMetaMap = Object.fromEntries(
       )}
     </section>
 
-    <!-- Bottom Dual Column: Weekly Picks Preview (62%) + Upcoming Contests (38%) -->
-    <section class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6">
-      <!-- Left: Weekly Picks -->
-      <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-col justify-between gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <h2 class="m-0 text-[16px] font-semibold text-[var(--text-primary)]">
+    <!-- Editorial Dual Column (items-start, frameless, ZERO gray void) -->
+    <section class="grid grid-cols-1 lg:grid-cols-[1.65fr_1fr] gap-10 items-start border-t border-[var(--border-hairline)] pt-10">
+      <!-- Left: Weekly Picks Asymmetric Editorial Collage -->
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="m-0 text-xl font-bold tracking-tight text-[var(--text-primary)]">
               本周精选速览
             </h2>
             {weeklySnapshot && (
-              <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-mono-tabular text-[var(--text-secondary)]">
+              <span class="font-mono-tabular text-xs text-[var(--text-muted)]">
                 {weeklySnapshot.week_id}
               </span>
             )}
             {rotatingGroup && (
-              <span class="rounded-full border border-dashed border-[rgba(224,164,67,0.55)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
+              <span class="rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
                 ★ 第 6 组轮换：{rotatingGroup.group_label_zh}
               </span>
             )}
           </div>
           <a href="/weekly" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
-            查看全部 6 组评析 →
+            查看全部 6 组 Justified 展墙 →
           </a>
         </div>
 
-        {previewGroups.length > 0 ? (
-          <div class="grid grid-cols-3 gap-4">
-            {previewGroups.map((group) => {
-              const firstPhoto = group.photos[0];
+        {leadGroup ? (
+          <div class="grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-7 items-start">
+            <!-- Lead Editorial Card (Natural Aspect Ratio, Zero Cropping, Zero Mat Void) -->
+            {(() => {
+              const firstPhoto = leadGroup.photos[0];
+              const titleZh = decodeHtmlEntities(leadGroup.title_zh || leadGroup.series_title);
+              const titleEn = decodeHtmlEntities(leadGroup.title_en || leadGroup.series_title);
+              const summaryZh = decodeHtmlEntities(leadGroup.summary_zh || leadGroup.summary);
+              const summaryEn = decodeHtmlEntities(leadGroup.summary_en || leadGroup.summary);
+              const prio = getPriorityBadge(leadGroup.source_priority || firstPhoto?.source_priority);
+              const showEn = hasDistinctEnglish(titleZh, titleEn, summaryZh, summaryEn);
+              const badgeText = prio ? `${leadGroup.group_label_zh} · ${prio.shortLabel}` : leadGroup.group_label_zh;
               return (
-                <a
-                  href={`/weekly?group=${group.group_slug}`}
-                  class="group rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden no-underline hover:border-[var(--accent-primary)] transition-colors flex flex-col"
-                >
-                  <div class="aspect-[4/3] w-full bg-[var(--bg-photo-mat)] p-2 flex items-center justify-center">
+                <article class="group">
+                  <a href={`/weekly?group=${leadGroup.group_slug}`} class="editorial-thumb block no-underline">
                     {firstPhoto?.local_image ? (
                       <img
                         src={firstPhoto.local_image}
-                        alt={decodeHtmlEntities(group.series_title)}
+                        alt={titleZh}
+                        width={firstPhoto.width ?? undefined}
+                        height={firstPhoto.height ?? undefined}
                         loading="lazy"
-                        class="h-full w-full object-contain"
+                        class="editorial-img w-full h-auto max-h-[420px] object-contain"
                       />
                     ) : (
-                      <span class="text-xs text-[var(--text-muted)]">本地缓存图暂未就绪</span>
+                      <div class="aspect-[3/2] flex items-center justify-center text-xs text-[var(--text-muted)]">
+                        本地缓存图暂未就绪
+                      </div>
                     )}
+                    <span class="editorial-corner-badge">{badgeText}</span>
+                  </a>
+                  <a href={`/weekly?group=${leadGroup.group_slug}`} class="block mt-3.5 no-underline">
+                    <h3 class="m-0 editorial-title text-[19px] group-hover:text-[var(--accent-primary)]">
+                      {titleZh}
+                    </h3>
+                  </a>
+                  <div class="mt-1.5 editorial-byline">
+                    {leadGroup.platform} · {leadGroup.photos.length} 幅组照
                   </div>
-                  <div class="p-3 space-y-1">
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
-                      <span class="font-semibold text-[var(--accent-primary)]">{group.group_label_zh}</span>
-                      <span class="font-mono-tabular text-[var(--text-muted)]">{group.photos.length} 图</span>
-                    </div>
-                    <div class="line-clamp-2 text-[13px] font-medium leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                      {decodeHtmlEntities(group.series_title)}
-                    </div>
-                    <div class="text-[11px] text-[var(--text-muted)] truncate">
-                      {group.platform} · {group.photographer}
-                    </div>
-                  </div>
-                </a>
+                  <p class="mt-2 mb-0 editorial-summary line-clamp-2">
+                    {summaryZh}
+                  </p>
+                  {showEn && (
+                    <details class="bilingual-toggle">
+                      <summary>英文原文 ▾</summary>
+                      <div class="bilingual-toggle-body">
+                        {titleEn && titleEn !== titleZh && (
+                          <div class="bilingual-en-title">{titleEn}</div>
+                        )}
+                        {summaryEn && summaryEn !== summaryZh && (
+                          <p class="m-0 bilingual-en-summary">{summaryEn}</p>
+                        )}
+                      </div>
+                    </details>
+                  )}
+                </article>
               );
-            })}
+            })()}
+
+            <!-- Right 2-Card Stack (Natural Portrait/Landscape Thumbnails, Zero Gray Box) -->
+            <div class="space-y-7">
+              {sideGroups.map((group) => {
+                const firstPhoto = group.photos[0];
+                const titleZh = decodeHtmlEntities(group.title_zh || group.series_title);
+                const titleEn = decodeHtmlEntities(group.title_en || group.series_title);
+                const summaryZh = decodeHtmlEntities(group.summary_zh || group.summary);
+                const summaryEn = decodeHtmlEntities(group.summary_en || group.summary);
+                const prio = getPriorityBadge(group.source_priority || firstPhoto?.source_priority);
+                const showEn = hasDistinctEnglish(titleZh, titleEn, summaryZh, summaryEn);
+                return (
+                  <article class="group">
+                    <div class="grid grid-cols-[148px_minmax(0,1fr)] gap-4 items-start">
+                      <a href={`/weekly?group=${group.group_slug}`} class="editorial-thumb block no-underline">
+                        {firstPhoto?.local_image ? (
+                          <img
+                            src={firstPhoto.local_image}
+                            alt={titleZh}
+                            width={firstPhoto.width ?? undefined}
+                            height={firstPhoto.height ?? undefined}
+                            loading="lazy"
+                            class="editorial-img w-full h-auto block"
+                          />
+                        ) : (
+                          <div class="aspect-[4/3] flex items-center justify-center text-[11px] text-[var(--text-muted)]">
+                            暂未就绪
+                          </div>
+                        )}
+                        <span class="editorial-corner-badge">{group.group_label_zh}</span>
+                      </a>
+
+                      <div class="min-w-0">
+                        <a href={`/weekly?group=${group.group_slug}`} class="block no-underline">
+                          <h3 class="m-0 editorial-title text-[16px] group-hover:text-[var(--accent-primary)]">
+                            {titleZh}
+                          </h3>
+                        </a>
+                        <div class="mt-1 editorial-byline">
+                          {prio ? `${prio.shortLabel} · ` : ''}{group.photos.length} 幅
+                        </div>
+                        <p class="mt-1.5 mb-0 editorial-summary text-[13px] leading-[1.6] line-clamp-2">
+                          {summaryZh}
+                        </p>
+                        {showEn && (
+                          <details class="bilingual-toggle">
+                            <summary>英文原文 ▾</summary>
+                            <div class="bilingual-toggle-body">
+                              {titleEn && titleEn !== titleZh && (
+                                <div class="bilingual-en-title">{titleEn}</div>
+                              )}
+                              {summaryEn && summaryEn !== summaryZh && (
+                                <p class="m-0 bilingual-en-summary">{summaryEn}</p>
+                              )}
+                            </div>
+                          </details>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         ) : (
-          <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
+          <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] p-8 text-center text-xs text-[var(--text-muted)]">
             本周精选尚未生成，请运行 <code>py -3 scripts/fetch_weekly.py</code>。
           </div>
         )}
       </div>
 
-      <!-- Right: Upcoming Contests -->
-      <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="m-0 text-[16px] font-semibold text-[var(--text-primary)]">即将截稿赛事</h2>
+      <!-- Right: Upcoming Contests Compact Editorial List (0px gray void) -->
+      <div>
+        <div class="flex items-baseline justify-between gap-3 mb-4">
+          <h2 class="m-0 text-xl font-bold tracking-tight text-[var(--text-primary)]">即将截稿赛事</h2>
           <a id="home-contests-total" href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
             全部赛事 ({contestsData.items.length}) →
           </a>
         </div>
 
-        <div id="home-upcoming-contests" class="space-y-2.5">
+        <div id="home-upcoming-contests" class="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
           {upcomingContests.length > 0 ? (
             upcomingContests.map((c) => (
               <a
                 href={c.official_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 no-underline hover:border-[var(--border-strong)] transition-colors"
+                class="flex items-center justify-between gap-3 py-3 no-underline group transition-colors"
               >
                 <div class="min-w-0">
-                  <div class="truncate text-[13.5px] font-medium text-[var(--text-primary)]">{c.name}</div>
+                  <div class="truncate text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+                    {c.displayTitle}
+                  </div>
                   <div class="mt-0.5 flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
                     <span>{c.region}</span>
                     <span>·</span>
@@ -299,12 +396,120 @@ const mvpMetaMap = Object.fromEntries(
               </a>
             ))
           ) : (
-            <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
+            <div class="py-8 text-center text-xs text-[var(--text-muted)]">
               当前暂无进行中赛事，请运行 <code>py -3 scripts/fetch_contests.py</code>。
             </div>
           )}
         </div>
+
+        <div class="border-t border-[var(--border-hairline)] pt-3">
+          <a href="/contests" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+            查看全部 <span id="home-contests-footer-count">{contestsData.items.length}</span> 场进行中赛事 →
+          </a>
+        </div>
       </div>
+    </section>
+
+    <!-- New Section: 精选专栏速览 (3-Column LensCulture Editorial Grid) -->
+    <section class="border-t border-[var(--border-hairline)] pt-10 space-y-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <h2 class="m-0 text-xl font-bold tracking-tight text-[var(--text-primary)]">精选专栏速览</h2>
+          <p class="mt-1 mb-0 editorial-summary text-[13.5px]">
+            汇集权威摄影书评、大师访谈、获奖解析与原厂实战教程，直达站内配套课程
+          </p>
+        </div>
+        <a href="/columns" class="text-xs font-medium text-[var(--accent-primary)] no-underline hover:underline">
+          进入全部专栏 ({columnsData.items.length}) →
+        </a>
+      </div>
+
+      {previewColumns.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10 items-start">
+          {previewColumns.map((col) => {
+            const isPortrait = Boolean(col.width && col.height && col.height > col.width);
+            const showEn = hasDistinctEnglish(col.title_zh, col.title_en, col.summary_zh, col.summary_en);
+            return (
+              <article class="group">
+                <a
+                  href={col.original_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="editorial-thumb block aspect-[3/2] no-underline"
+                >
+                  {col.cover ? (
+                    <img
+                      src={col.cover}
+                      alt={col.title_zh}
+                      loading="lazy"
+                      class={`editorial-img h-full w-full ${isPortrait ? 'object-contain p-2' : 'object-cover'}`}
+                    />
+                  ) : (
+                    <div class="flex h-full w-full items-center justify-center text-xs font-mono-tabular text-[var(--text-muted)]">
+                      {col.source}
+                    </div>
+                  )}
+                  <span class="editorial-corner-badge">{col.category}</span>
+                </a>
+
+                <a
+                  href={col.original_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="block mt-3.5 no-underline"
+                >
+                  <h3 class="m-0 editorial-title text-[17.5px] line-clamp-2 group-hover:text-[var(--accent-primary)]">
+                    {col.title_zh}
+                  </h3>
+                </a>
+                <div class="mt-1.5 editorial-byline">{col.author_or_source}</div>
+                <p class="mt-2 mb-0 editorial-summary text-[13.5px] line-clamp-2">
+                  {col.summary_zh}
+                </p>
+
+                {showEn && (
+                  <details class="bilingual-toggle">
+                    <summary>英文原文 ▾</summary>
+                    <div class="bilingual-toggle-body">
+                      {col.title_en && col.title_en !== col.title_zh && (
+                        <div class="bilingual-en-title">{col.title_en}</div>
+                      )}
+                      {col.summary_en && col.summary_en !== col.summary_zh && (
+                        <p class="m-0 bilingual-en-summary">{col.summary_en}</p>
+                      )}
+                    </div>
+                  </details>
+                )}
+
+                <div class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap gap-1.5">
+                    {col.related_lesson_ids.slice(0, 3).map((lid) => (
+                      <a
+                        href={`/courses/${lid}`}
+                        class="font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:underline"
+                      >
+                        {lid}
+                      </a>
+                    ))}
+                  </div>
+                  <a
+                    href={col.original_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[11.5px] text-[var(--text-muted)] hover:text-[var(--accent-primary)] no-underline"
+                  >
+                    阅读原文 ↗
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] p-8 text-center text-xs text-[var(--text-muted)]">
+          专栏快照暂未生成，请运行 <code>py -3 scripts/fetch_columns.py</code>。
+        </div>
+      )}
     </section>
   </div>
 
@@ -326,6 +531,7 @@ const mvpMetaMap = Object.fromEntries(
     interface HomeContest {
       id: string;
       name: string;
+      title_zh?: string;
       region: string;
       deadline: string;
       fee_type: string;
@@ -345,6 +551,7 @@ const mvpMetaMap = Object.fromEntries(
       const list = (window as unknown as { __HOME_CONTESTS__?: HomeContest[] }).__HOME_CONTESTS__ || [];
       const container = document.getElementById('home-upcoming-contests');
       const totalLink = document.getElementById('home-contests-total');
+      const footerCount = document.getElementById('home-contests-footer-count');
       if (!container) return;
 
       const todayIso = getLocalTodayIso();
@@ -356,30 +563,34 @@ const mvpMetaMap = Object.fromEntries(
       if (totalLink) {
         totalLink.textContent = `全部赛事 (${active.length}) →`;
       }
+      if (footerCount) {
+        footerCount.textContent = String(active.length);
+      }
 
       if (active.length === 0) {
         container.innerHTML = `
-          <div class="rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-8 text-center text-xs text-[var(--text-muted)]">
+          <div class="py-8 text-center text-xs text-[var(--text-muted)]">
             当前暂无进行中赛事，请运行 <code>py -3 scripts/fetch_contests.py</code>。
           </div>`;
         return;
       }
 
       container.innerHTML = active
-        .slice(0, 4)
+        .slice(0, 6)
         .map((c) => {
           const disp = getCountdownDisplay(c.days, true);
           const feeLabel =
             c.fee_type === 'free' ? '免费' : c.entry_fee === '未获取' ? '费用未获取' : c.entry_fee;
+          const displayName = c.title_zh || c.name;
           return `
             <a
               href="${escapeHtml(c.official_url)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 no-underline hover:border-[var(--border-strong)] transition-colors"
+              class="flex items-center justify-between gap-3 py-3 no-underline group transition-colors"
             >
               <div class="min-w-0">
-                <div class="truncate text-[13.5px] font-medium text-[var(--text-primary)]">${escapeHtml(c.name)}</div>
+                <div class="truncate text-[14px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">${escapeHtml(displayName)}</div>
                 <div class="mt-0.5 flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
                   <span>${escapeHtml(c.region)}</span>
                   <span>·</span>
@@ -414,7 +625,6 @@ const mvpMetaMap = Object.fromEntries(
       if (mistakeEl) mistakeEl.textContent = String(mistakes.length);
       if (mistakeBtnCount) mistakeBtnCount.textContent = String(mistakes.length);
 
-      // Determine next CTA lesson
       const nextId =
         (lastVisitedLesson && mvpMeta[lastVisitedLesson] && !doneSet.has(lastVisitedLesson)
           ? lastVisitedLesson
@@ -434,14 +644,14 @@ const mvpMetaMap = Object.fromEntries(
         const id = badge.dataset.lessonStatus || '';
         if (doneSet.has(id)) {
           badge.textContent = '已完成';
-          badge.style.color = '#45B37C';
-          badge.style.borderColor = 'rgba(69,179,124,0.45)';
+          badge.style.color = 'var(--status-success)';
+          badge.style.borderColor = 'var(--status-success)';
           badge.style.backgroundColor = 'rgba(69,179,124,0.12)';
         } else if (lastVisitedLesson === id) {
           badge.textContent = '学习中';
-          badge.style.color = '#E0A443';
-          badge.style.borderColor = 'rgba(224,164,67,0.45)';
-          badge.style.backgroundColor = 'rgba(224,164,67,0.14)';
+          badge.style.color = 'var(--accent-primary)';
+          badge.style.borderColor = 'var(--accent-primary)';
+          badge.style.backgroundColor = 'var(--accent-soft)';
         } else {
           badge.textContent = '待学';
           badge.style.color = '';

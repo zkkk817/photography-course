@@ -51,7 +51,7 @@ const optionLetters = ['A', 'B', 'C', 'D'];
                 type="radio"
                 name={`quiz-${lessonId}-${qIdx}`}
                 value={optIdx}
-                class="mt-1 shrink-0 accent-[#E0A443] cursor-pointer"
+                class="mt-1 shrink-0 accent-[var(--accent-primary)] cursor-pointer"
               />
               <span class="font-mono-tabular font-semibold text-[var(--text-muted)]">{optionLetters[optIdx]}.</span>
               <span class="flex-1">{opt}</span>
@@ -170,13 +170,13 @@ const optionLetters = ['A', 'B', 'C', 'D'];
         fs.querySelectorAll<HTMLElement>('[data-quiz-option]').forEach((optEl) => {
           const optIdx = Number(optEl.dataset.quizOption);
           if (optIdx === q.answerIndex) {
-            optEl.style.borderColor = '#45B37C';
+            optEl.style.borderColor = 'var(--status-success)';
             optEl.style.backgroundColor = 'rgba(69, 179, 124, 0.14)';
-            optEl.style.color = '#ECEEF2';
+            optEl.style.color = 'var(--text-primary)';
           } else if (optIdx === chosen && !isCorrect) {
-            optEl.style.borderColor = '#E05A5A';
+            optEl.style.borderColor = 'var(--status-danger)';
             optEl.style.backgroundColor = 'rgba(224, 90, 90, 0.14)';
-            optEl.style.color = '#ECEEF2';
+            optEl.style.color = 'var(--text-primary)';
           }
           const input = optEl.querySelector<HTMLInputElement>('input');
           if (input) input.disabled = true;
@@ -191,11 +191,11 @@ const optionLetters = ['A', 'B', 'C', 'D'];
         scoreBadge.textContent = `得分 ${correctCount} / ${questions.length}`;
         scoreBadge.classList.remove('hidden');
         scoreBadge.style.backgroundColor =
-          correctCount === questions.length ? 'rgba(69,179,124,0.16)' : 'rgba(224,164,67,0.16)';
+          correctCount === questions.length ? 'rgba(69,179,124,0.16)' : 'var(--accent-soft)';
         scoreBadge.style.color =
-          correctCount === questions.length ? '#45B37C' : '#E0A443';
+          correctCount === questions.length ? 'var(--status-success)' : 'var(--accent-primary)';
         scoreBadge.style.border =
-          correctCount === questions.length ? '1px solid rgba(69,179,124,0.4)' : '1px solid rgba(224,164,67,0.4)';
+          correctCount === questions.length ? '1px solid var(--status-success)' : '1px solid var(--accent-primary)';
       }
 
       if (submitBtn) submitBtn.classList.add('hidden');

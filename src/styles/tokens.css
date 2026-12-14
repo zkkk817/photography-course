@@ -1,36 +1,98 @@
-:root {
-  /* Backgrounds — Neutral Zero-Tint Dark Gray Gallery */
-  --bg-photo-mat: #0B0C0D;
-  --bg-canvas: #121315;
-  --bg-surface: #1A1C1F;
-  --bg-elevated: #22252A;
-  --bg-overlay: rgba(11, 12, 13, 0.92);
+/* v1.1 Dual Theme Tokens: 暗房黑（默认）/ 美术馆暖白 */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* Borders */
-  --border-subtle: #2A2E35;
-  --border-strong: #3C424D;
+  /* 暗房黑（默认）— 深炭黑画廊 */
+  --bg-photo-mat: #08090B;
+  --bg-canvas: #101113;
+  --bg-surface: #17191C;
+  --bg-elevated: #202328;
+  --bg-header: rgba(16, 17, 19, 0.88);
+  --bg-filter-bar: rgba(16, 17, 19, 0.92);
+  --bg-overlay: rgba(8, 9, 11, 0.94);
 
-  /* Text */
-  --text-primary: #ECEEF2;
-  --text-secondary: #A6ADB8;
-  --text-muted: #767E8A;
-  --text-inverse: #121315;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: #262930;
+  --border-strong: #3A3F4A;
 
-  /* Single Accent — Warm Amber Gold */
-  --accent-primary: #E0A443;
-  --accent-hover: #EDB95E;
-  --accent-soft: rgba(224, 164, 67, 0.14);
+  --text-primary: #F0F1F3;
+  --text-secondary: #B2B7C0;
+  --text-muted: #7C838F;
+  --text-inverse: #101113;
 
-  /* Semantic Status */
+  --accent-primary: #DFA344;
+  --accent-hover: #ECBA64;
+  --accent-soft: rgba(223, 163, 68, 0.13);
+
+  --badge-scrim: linear-gradient(135deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0) 76%);
+  --badge-text: #FFFFFF;
+
   --status-success: #45B37C;
   --status-warning: #E5A93C;
   --status-danger: #E05A5A;
   --status-info: #5B9BD5;
 
-  /* Radii & Typography */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  /* Architectural Radii & Editorial Typography */
+  --radius-sharp: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Georgia", "Times New Roman", serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-zoom: 400ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* 美术馆暖白 — 对标 LensCulture 纸质画册风 */
+  --bg-photo-mat: #EFECE6;
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #F3F1EC;
+  --bg-elevated: #FFFFFF;
+  --bg-header: rgba(250, 249, 246, 0.90);
+  --bg-filter-bar: rgba(250, 249, 246, 0.94);
+  --bg-overlay: rgba(12, 13, 15, 0.94);
+
+  --border-hairline: rgba(24, 24, 27, 0.10);
+  --border-subtle: #E5E2DC;
+  --border-strong: #CBC6BC;
+
+  --text-primary: #18181B;
+  --text-secondary: #4A4945;
+  --text-muted: #6E6A63;
+  --text-inverse: #FAF9F6;
+
+  --accent-primary: #A66D14;
+  --accent-hover: #8C5A0D;
+  --accent-soft: rgba(166, 109, 20, 0.10);
+
+  --badge-scrim: linear-gradient(135deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 46%, rgba(0, 0, 0, 0) 76%);
+  --badge-text: #FFFFFF;
+
+  --status-success: #1E7E50;
+  --status-warning: #B37408;
+  --status-danger: #C53939;
+  --status-info: #2B6CB0;
+}
+
+/* Scoped darkroom palette for color-critical viewing stages (lightbox stage, BA slider, darkroom diagrams) */
+.darkroom-surface {
+  --bg-photo-mat: #08090B;
+  --bg-canvas: #101113;
+  --bg-surface: #17191C;
+  --bg-elevated: #202328;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: #262930;
+  --border-strong: #3A3F4A;
+  --text-primary: #F0F1F3;
+  --text-secondary: #B2B7C0;
+  --text-muted: #7C838F;
+  --text-inverse: #101113;
+  --accent-primary: #DFA344;
+  --accent-hover: #ECBA64;
+  --accent-soft: rgba(223, 163, 68, 0.13);
 }

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { loadContests } from '../../lib/data';
+import { decodeHtmlEntities, hasDistinctEnglish, loadContests } from '../../lib/data';
 
 const contestsData = loadContests();
 const items = contestsData.items.map((c) => {
@@ -14,18 +14,34 @@ const items = contestsData.items.map((c) => {
   const isUnknownFee = c.fee_type === 'unknown' || c.entry_fee === '未获取' || !c.entry_fee;
   const isFree = c.fee_type === 'free';
   const feeFilterValue = isUnknownFee ? 'unknown' : isFree ? 'free' : 'paid';
-  return { ...c, countdownStyle, isUnknownFee, isFree, feeFilterValue };
+  const titleZh = decodeHtmlEntities(c.title_zh || c.name);
+  const titleEn = decodeHtmlEntities(c.title_en || c.name);
+  const summaryZh = decodeHtmlEntities(c.summary_zh || '');
+  const summaryEn = decodeHtmlEntities(c.summary_en || '');
+  const showEn = hasDistinctEnglish(titleZh, titleEn, summaryZh, summaryEn);
+  return {
+    ...c,
+    titleZh,
+    titleEn,
+    summaryZh,
+    summaryEn,
+    showEn,
+    countdownStyle,
+    isUnknownFee,
+    isFree,
+    feeFilterValue,
+  };
 });
 ---
 
 <BaseLayout title="进行中摄影赛事日历" activeNav="contests" asOf={contestsData.as_of}>
   <div class="gallery-container py-8 space-y-6" data-pagefind-body data-pagefind-filter="频道:赛事日历">
     <!-- Header -->
-    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
       <div class="space-y-1.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">进行中摄影赛事日历</h1>
-        <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">
-          已自动剔除 <code class="font-mono-tabular text-xs">deadline &lt; today</code> 的过期赛事（默认按截稿日期升序排列）。
+        <h1 class="m-0 text-2xl font-bold tracking-tight text-[var(--text-primary)]">进行中摄影赛事日历</h1>
+        <p class="m-0 editorial-summary text-[14px]">
+          已自动剔除 <code class="font-mono-tabular text-xs">deadline &lt; today</code> 的过期赛事（默认按截稿日期升序排列，支持中英对照）。
         </p>
       </div>
       <div class="text-xs font-mono-tabular text-[var(--text-muted)]">
@@ -34,18 +50,18 @@ const items = contestsData.items.map((c) => {
     </header>
 
     <!-- Disclaimer Strip -->
-    <div class="rounded-[var(--radius-sm)] border border-[rgba(229,169,60,0.35)] bg-[rgba(229,169,60,0.08)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
+    <div class="rounded-[var(--radius-sm)] border border-[rgba(229,169,60,0.35)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
       <strong class="text-[var(--status-warning)]">参赛提示：</strong>
       {contestsData.disclaimer} 数据快照截至 <span class="font-mono-tabular text-[var(--text-primary)]">{contestsData.as_of}</span>。
     </div>
 
     <!-- Filter Bar -->
-    <section class="sticky top-14 z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[rgba(26,28,31,0.95)] backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-4">
+    <section class="sticky top-14 z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-filter-bar)] backdrop-blur-md p-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-4">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs text-[var(--text-muted)] mr-1">区域</span>
           {['ALL', '国际', '国内'].map((r, i) => (
-            <button type="button" data-cfilter="region" data-cval={r} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+            <button type="button" data-cfilter="region" data-cval={r} class={i === 0 ? 'filter-pill-active' : 'filter-pill'}>
               {r === 'ALL' ? '全部' : r}
             </button>
           ))}
@@ -59,7 +75,7 @@ const items = contestsData.items.map((c) => {
             { val: 'paid', label: '付费' },
             { val: 'unknown', label: '费用未获取' },
           ].map((f, i) => (
-            <button type="button" data-cfilter="fee" data-cval={f.val} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+            <button type="button" data-cfilter="fee" data-cval={f.val} class={i === 0 ? 'filter-pill-active' : 'filter-pill'}>
               {f.label}
             </button>
           ))}
@@ -68,7 +84,7 @@ const items = contestsData.items.map((c) => {
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs text-[var(--text-muted)] mr-1">级别</span>
           {['ALL', '新手友好', '进阶', '专业'].map((lv, i) => (
-            <button type="button" data-cfilter="level" data-cval={lv} class={i === 0 ? 'c-pill-active' : 'c-pill'}>
+            <button type="button" data-cfilter="level" data-cval={lv} class={i === 0 ? 'filter-pill-active' : 'filter-pill'}>
               {lv === 'ALL' ? '全部' : lv}
             </button>
           ))}
@@ -77,7 +93,7 @@ const items = contestsData.items.map((c) => {
 
       <div class="flex items-center gap-3 shrink-0">
         <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
-          <input type="checkbox" id="contests-bookmark-only" class="accent-[#E0A443] cursor-pointer" />
+          <input type="checkbox" id="contests-bookmark-only" class="accent-[var(--accent-primary)] cursor-pointer" />
           <span>仅看收藏</span>
         </label>
         <span class="text-xs font-mono-tabular text-[var(--text-secondary)]">
@@ -93,13 +109,13 @@ const items = contestsData.items.map((c) => {
       </div>
     </section>
 
-    <!-- Wide 3-Segment Contest Rows -->
+    <!-- Wide 3-Segment Editorial Contest Rows (Bilingual ZH + Collapsible EN) -->
     {items.length > 0 ? (
       <>
-        <div id="contests-list" class="space-y-3">
+        <div id="contests-list" class="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
           {items.map((c) => (
             <article
-              class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 flex flex-col lg:flex-row lg:items-center gap-5 hover:border-[var(--border-strong)] transition-colors"
+              class="py-5 flex flex-col lg:flex-row lg:items-start gap-6"
               data-contest-row
               data-contest-id={c.id}
               data-region={c.region}
@@ -108,7 +124,7 @@ const items = contestsData.items.map((c) => {
               data-deadline={c.deadline}
             >
               <!-- Left Segment (156px): Countdown + Exact Date -->
-              <div class="w-full lg:w-[156px] shrink-0 flex lg:flex-col items-center lg:items-start justify-between gap-2">
+              <div class="w-full lg:w-[156px] shrink-0 flex lg:flex-col items-center lg:items-start justify-between gap-2 pt-0.5">
                 <span data-contest-countdown class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold font-mono-tabular ${c.countdownStyle}`}>
                   {c.days_remaining === 0
                     ? '今日截稿'
@@ -119,14 +135,14 @@ const items = contestsData.items.map((c) => {
                 </div>
               </div>
 
-              <!-- Middle Segment (Flex): Name, Organizer, Categories, Prize/Eligibility -->
+              <!-- Middle Segment (Flex): Title_zh, Organizer, Summary_zh, Collapsible EN -->
               <div class="min-w-0 flex-1 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                  <span class="editorial-byline text-[var(--accent-primary)]">
                     {c.region}
                   </span>
-                  <h2 class="m-0 text-[15.5px] font-semibold text-[var(--text-primary)] leading-snug">
-                    {c.name}
+                  <h2 class="m-0 editorial-title text-[17px]">
+                    {c.titleZh}
                   </h2>
                 </div>
 
@@ -135,25 +151,45 @@ const items = contestsData.items.map((c) => {
                     主办方：{c.organizer && c.organizer !== '未获取' ? c.organizer : '未获取'}
                   </span>
                   <span>·</span>
-                  <span class="flex flex-wrap items-center gap-1">
+                  <span class="flex flex-wrap items-center gap-1.5">
                     {c.categories.map((cat) => (
-                      <span class="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                      <span class="rounded-[var(--radius-sharp)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
                         {cat}
                       </span>
                     ))}
                   </span>
                 </div>
 
-                <div class="text-[12.5px] text-[var(--text-secondary)] truncate" title={c.prize_summary !== '未获取' ? c.prize_summary : c.eligibility}>
-                  {c.prize_summary && c.prize_summary !== '未获取'
-                    ? `奖项：${c.prize_summary}`
-                    : c.eligibility && c.eligibility !== '未获取'
-                    ? `要求：${c.eligibility}`
-                    : '奖项与参赛资格：未获取（请以官网最新简章为准）'}
-                </div>
+                {c.summaryZh ? (
+                  <p class="m-0 editorial-summary text-[13.5px]">
+                    {c.summaryZh}
+                  </p>
+                ) : (
+                  <div class="text-[12.5px] text-[var(--text-secondary)] truncate" title={c.prize_summary !== '未获取' ? c.prize_summary : c.eligibility}>
+                    {c.prize_summary && c.prize_summary !== '未获取'
+                      ? `奖项：${c.prize_summary}`
+                      : c.eligibility && c.eligibility !== '未获取'
+                      ? `要求：${c.eligibility}`
+                      : '奖项与参赛资格：未获取（请以官网最新简章为准）'}
+                  </div>
+                )}
+
+                {c.showEn && (
+                  <details class="bilingual-toggle">
+                    <summary>英文原文 ▾</summary>
+                    <div class="bilingual-toggle-body">
+                      {c.titleEn && c.titleEn !== c.titleZh && (
+                        <div class="bilingual-en-title">{c.titleEn}</div>
+                      )}
+                      {c.summaryEn && c.summaryEn !== c.summaryZh && (
+                        <p class="m-0 bilingual-en-summary">{c.summaryEn}</p>
+                      )}
+                    </div>
+                  </details>
+                )}
               </div>
 
-              <!-- Right Segment (240px+): Fee Badge, Level, Bookmark, Official URL -->
+              <!-- Right Segment (270px): Fee Badge, Level, Bookmark, Official URL -->
               <div class="w-full lg:w-[270px] shrink-0 flex flex-wrap lg:flex-col items-center lg:items-end justify-between gap-2.5">
                 <div class="flex flex-wrap items-center justify-end gap-2">
                   {c.isUnknownFee ? (
@@ -174,7 +210,7 @@ const items = contestsData.items.map((c) => {
                     <span
                       class={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                         c.level === '新手友好'
-                          ? 'border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                       }`}
                     >
@@ -192,7 +228,7 @@ const items = contestsData.items.map((c) => {
                     type="button"
                     data-bookmark-contest={c.id}
                     aria-label="收藏赛事"
-                    class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
+                    class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
                   >
                     ☆ 收藏
                   </button>
@@ -200,7 +236,7 @@ const items = contestsData.items.map((c) => {
                     href={c.official_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.24)] transition-colors"
+                    class="rounded-[var(--radius-sm)] border border-[var(--accent-primary)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] no-underline hover:opacity-90 transition-opacity"
                   >
                     前往官网 ↗
                   </a>
@@ -210,7 +246,7 @@ const items = contestsData.items.map((c) => {
           ))}
         </div>
 
-        <div id="contests-empty-state" class="hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
+        <div id="contests-empty-state" class="hidden rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
           <div class="text-base font-semibold text-[var(--text-primary)]">当前筛选条件下暂无匹配赛事</div>
           <button
             type="button"
@@ -228,32 +264,6 @@ const items = contestsData.items.map((c) => {
       </div>
     )}
   </div>
-
-  <style>
-    .c-pill {
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-elevated);
-      padding: 4px 11px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .c-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-    .c-pill-active {
-      border-radius: 999px;
-      border: 1px solid rgba(224, 164, 67, 0.45);
-      background-color: var(--accent-soft);
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-primary);
-      cursor: pointer;
-    }
-  </style>
 
   <script>
     import { getBookmarks, STATE_EVENT, toggleBookmark } from '../../lib/storage';
@@ -320,8 +330,8 @@ const items = contestsData.items.map((c) => {
         const id = btn.dataset.bookmarkContest || '';
         const active = saved.has(id);
         btn.textContent = active ? '★ 已收藏' : '☆ 收藏';
-        btn.style.color = active ? '#E0A443' : '';
-        btn.style.borderColor = active ? 'rgba(224,164,67,0.55)' : '';
+        btn.style.color = active ? 'var(--accent-primary)' : '';
+        btn.style.borderColor = active ? 'var(--accent-primary)' : '';
       });
     }
 
@@ -362,7 +372,7 @@ const items = contestsData.items.map((c) => {
       document.querySelectorAll<HTMLButtonElement>('[data-cfilter]').forEach((btn) => {
         const grp = btn.dataset.cfilter as 'region' | 'fee' | 'level';
         const val = btn.dataset.cval || 'ALL';
-        btn.className = state[grp] === val ? 'c-pill-active' : 'c-pill';
+        btn.className = state[grp] === val ? 'filter-pill-active' : 'filter-pill';
       });
     }
 

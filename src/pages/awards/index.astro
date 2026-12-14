@@ -1,13 +1,43 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLessonMeta } from '../../data/curriculum';
-import { loadAwards } from '../../lib/data';
+import {
+  decodeHtmlEntities,
+  getPriorityBadge,
+  hasDistinctEnglish,
+  loadAwards,
+} from '../../lib/data';
 
 const awardsData = loadAwards();
-const items = awardsData.items;
+const items = awardsData.items.map((item) => ({
+  ...item,
+  title_zh: decodeHtmlEntities(item.title_zh || item.title),
+  title_en: decodeHtmlEntities(item.title_en || item.title),
+  summary_zh: decodeHtmlEntities(item.summary_zh),
+  summary_en: decodeHtmlEntities(item.summary_en || item.official_caption),
+  official_caption: decodeHtmlEntities(item.official_caption),
+}));
+
 const contests = awardsData.available_filters.contests;
 const categories = awardsData.available_filters.categories;
-const years = awardsData.available_filters.years;
+
+const contestZhMap: Record<string, string> = {};
+items.forEach((it) => {
+  if (it.contest_name && it.contest_name_zh && !contestZhMap[it.contest_name]) {
+    contestZhMap[it.contest_name] = it.contest_name_zh;
+  }
+});
+
+const primaryContestOrder = [
+  'Pulitzer Prize',
+  'World Press Photo',
+  'Sony World Photography Awards',
+  'LensCulture Awards',
+  'Leica Oskar Barnack Award',
+  'HUAWEI XMAGE / Xiaomi Leica',
+];
+const primaryContests = primaryContestOrder.filter((c) => contests.includes(c));
+const extraContests = contests.filter((c) => !primaryContests.includes(c));
 
 const unavailableSources = awardsData.source_status.filter((s) => s.status !== 'ok');
 
@@ -17,20 +47,29 @@ const lessonTitleMap = Object.fromEntries(
     getLessonMeta(id)?.title || id,
   ])
 );
+
+const yearRangeOptions = [
+  { val: 'ALL', label: '全部年份' },
+  { val: '2026', label: '2026' },
+  { val: '2025', label: '2025' },
+  { val: '2024', label: '2024' },
+  { val: '2022-2023', label: '2022–2023' },
+  { val: '<=2021', label: '2021 及更早' },
+];
 ---
 
 <BaseLayout title="全球获奖作品馆" activeNav="awards" asOf={awardsData.as_of}>
-  <div class="gallery-container py-8 space-y-6" data-pagefind-body data-pagefind-filter="频道:获奖作品">
-    <!-- Header -->
-    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+  <div class="gallery-container py-8 space-y-7" data-pagefind-body data-pagefind-filter="频道:获奖作品">
+    <!-- Editorial Header -->
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
       <div class="space-y-1.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">全球获奖作品馆</h1>
-        <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">
+        <h1 class="m-0 text-2xl font-bold tracking-tight text-[var(--text-primary)]">全球获奖作品馆</h1>
+        <p class="m-0 editorial-summary text-[14px]">
           {awardsData.copyright_notice}
         </p>
       </div>
       <div class="flex items-center gap-3 text-xs font-mono-tabular text-[var(--text-muted)]">
-        <span>共收录 {items.length} 件</span>
+        <span>共收录 {items.length} 件（覆盖 {contests.length} 组权威赛事 · 2016–2026）</span>
         <span>·</span>
         <span>as_of: {awardsData.as_of}</span>
       </div>
@@ -39,7 +78,7 @@ const lessonTitleMap = Object.fromEntries(
     <!-- Transparent Source Status Note for Unavailable Sources -->
     {unavailableSources.length > 0 && (
       <div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="font-semibold text-[var(--text-secondary)]">采集源透明度说明：</span>
+        <span class="font-semibold text-[var(--text-secondary)]">图源门禁透明度说明：</span>
         {unavailableSources.map((s) => (
           <span>
             <strong class="text-[var(--text-secondary)]">{s.source_name}</strong>（0 条 · {s.note}）
@@ -48,32 +87,34 @@ const lessonTitleMap = Object.fromEntries(
       </div>
     )}
 
-    <!-- Sticky Multi-Tag Filter Bar -->
-    <section class="sticky top-14 z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[rgba(26,28,31,0.95)] backdrop-blur-md p-4 space-y-3">
+    <!-- Sticky 3-Row Multi-Tag Filter Bar (Anti-Bloat Collapsible Contests) -->
+    <section class="sticky top-14 z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-filter-bar)] backdrop-blur-md p-4 space-y-3">
+      <!-- Row 1: Source Priority + Year Range + Actions -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-4">
-          <!-- Contest Filter -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs text-[var(--text-muted)] mr-1">赛事</span>
-            <button type="button" data-filter-group="contest" data-filter-value="ALL" class="filter-pill-active">
-              全部
+            <span class="text-xs text-[var(--text-muted)] mr-1">来源等级</span>
+            <button type="button" data-filter-group="priority" data-filter-value="ALL" class="filter-pill-active">
+              全部等级
             </button>
-            {contests.map((c) => (
-              <button type="button" data-filter-group="contest" data-filter-value={c} class="filter-pill">
-                {c}
-              </button>
-            ))}
+            <button type="button" data-filter-group="priority" data-filter-value="P1" class="filter-pill">
+              世界大赛获奖 (P1)
+            </button>
+            <button type="button" data-filter-group="priority" data-filter-value="P2" class="filter-pill">
+              国内大赛获奖 (P2)
+            </button>
           </div>
 
-          <!-- Year Filter -->
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs text-[var(--text-muted)] mr-1">年份</span>
-            <button type="button" data-filter-group="year" data-filter-value="ALL" class="filter-pill-active">
-              全部
-            </button>
-            {years.map((y) => (
-              <button type="button" data-filter-group="year" data-filter-value={String(y)} class="filter-pill font-mono-tabular">
-                {y}
+            {yearRangeOptions.map((y, idx) => (
+              <button
+                type="button"
+                data-filter-group="yearRange"
+                data-filter-value={y.val}
+                class={`${idx === 0 ? 'filter-pill-active' : 'filter-pill'} ${y.val !== 'ALL' ? 'font-mono-tabular' : ''}`}
+              >
+                {y.label}
               </button>
             ))}
           </div>
@@ -81,7 +122,7 @@ const lessonTitleMap = Object.fromEntries(
 
         <div class="flex items-center gap-3 shrink-0">
           <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
-            <input type="checkbox" id="awards-bookmark-only" class="accent-[#E0A443] cursor-pointer" />
+            <input type="checkbox" id="awards-bookmark-only" class="accent-[var(--accent-primary)] cursor-pointer" />
             <span>仅看收藏</span>
           </label>
           <span class="text-xs font-mono-tabular text-[var(--text-secondary)]">
@@ -97,8 +138,41 @@ const lessonTitleMap = Object.fromEntries(
         </div>
       </div>
 
-      <!-- Category Filter Row -->
-      <div class="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+      <!-- Row 2: Contests (Primary 6 + Collapsible Long-Tail) -->
+      <div class="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-2.5">
+        <span class="text-xs text-[var(--text-muted)] mr-1">赛事</span>
+        <button type="button" data-filter-group="contest" data-filter-value="ALL" class="filter-pill-active">
+          全部赛事
+        </button>
+        {primaryContests.map((c) => (
+          <button type="button" data-filter-group="contest" data-filter-value={c} class="filter-pill">
+            {contestZhMap[c] || c}
+          </button>
+        ))}
+
+        {extraContests.length > 0 && (
+          <>
+            <span id="awards-extra-contests" class="hidden flex-wrap items-center gap-1.5">
+              {extraContests.map((c) => (
+                <button type="button" data-filter-group="contest" data-filter-value={c} class="filter-pill">
+                  {contestZhMap[c] || c}
+                </button>
+              ))}
+            </span>
+            <button
+              type="button"
+              id="awards-toggle-contests-btn"
+              aria-expanded="false"
+              class="rounded-full border border-dashed border-[var(--border-strong)] bg-transparent px-3 py-1 text-xs text-[var(--accent-primary)] hover:border-[var(--accent-primary)] cursor-pointer transition-colors"
+            >
+              + 更多赛事 ({extraContests.length}) ▾
+            </button>
+          </>
+        )}
+      </div>
+
+      <!-- Row 3: Categories -->
+      <div class="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-2.5">
         <span class="text-xs text-[var(--text-muted)] mr-1">题材</span>
         <button type="button" data-filter-group="category" data-filter-value="ALL" class="filter-pill-active">
           全部题材
@@ -111,99 +185,112 @@ const lessonTitleMap = Object.fromEntries(
       </div>
     </section>
 
-    <!-- 3-Column Uncropped Gallery Grid (both 1440px & 1280px) -->
+    <!-- 3-Column Frameless LensCulture-Style Gallery Grid (Zero Cropping) -->
     {items.length > 0 ? (
       <>
-        <div id="awards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div id="awards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 items-start">
           {items.map((item, idx) => {
-            const hasPendingAnalysis = item.analysis_status === 'pending_vision_api' || item.summary_zh === '未获取';
-            const displaySummary = hasPendingAnalysis
-              ? item.official_caption !== '未获取'
-                ? item.official_caption
-                : '暂无中文拆解（待视觉大模型补全），点击查看官方原页与关联课程。'
-              : item.summary_zh;
+            const hasSummaryZh = Boolean(item.summary_zh && item.summary_zh !== '未获取');
+            const displaySummary = hasSummaryZh
+              ? item.summary_zh
+              : item.official_caption !== '未获取'
+              ? item.official_caption
+              : '暂无中文拆解，点击查看官方原页与关联课程。';
+            const prio = getPriorityBadge(item.source_priority);
+            const showEn = hasDistinctEnglish(item.title_zh, item.title_en, displaySummary, item.summary_en);
 
             return (
               <article
-                class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col hover:border-[var(--border-strong)] transition-colors"
+                class="group"
                 data-award-card
                 data-award-id={item.id}
                 data-award-index={idx}
                 data-contest={item.contest_name}
                 data-category={item.category}
                 data-year={String(item.year)}
+                data-priority={item.source_priority || ''}
               >
-                <!-- 4:3 Dark Photo Mat (Uncropped object-contain) -->
-                <div class="relative aspect-[4/3] w-full bg-[var(--bg-photo-mat)] p-3">
+                <!-- Uncropped Photo Container (0-2px sharp corners, max-h 360px) -->
+                <div class="editorial-thumb relative w-full">
                   <button
                     type="button"
                     data-open-award-lightbox={idx}
-                    class="block h-full w-full cursor-zoom-in border-0 bg-transparent p-0"
-                    aria-label={`灯箱查看大图：${item.title}`}
+                    class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
+                    aria-label={`灯箱查看大图：${item.title_zh}`}
                   >
                     {item.local_image ? (
                       <img
                         src={item.local_image}
-                        alt={item.title}
-                        class="h-full w-full object-contain"
+                        alt={item.title_zh}
+                        width={item.width ?? item.image_width ?? undefined}
+                        height={item.height ?? item.image_height ?? undefined}
+                        loading="lazy"
+                        class="editorial-img w-full h-auto max-h-[360px] object-contain mx-auto block"
                         onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
                       />
                     ) : null}
-                    <div class={`${item.local_image ? 'hidden' : 'flex'} h-full w-full flex-col items-center justify-center gap-2 rounded border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-center p-4`}>
+                    <div class={`${item.local_image ? 'hidden' : 'flex'} aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-[var(--radius-sharp)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-center p-4`}>
                       <span class="text-xs font-medium text-[var(--text-secondary)]">本地缓存图暂未就绪</span>
                       <span class="text-[11px] text-[var(--text-muted)]">点击查看文字说明或前往原页</span>
                     </div>
                   </button>
 
+                  {prio && (
+                    <span class="editorial-corner-badge">{prio.shortLabel}</span>
+                  )}
+
                   <button
                     type="button"
                     data-bookmark-award={item.id}
-                    aria-label="收藏获奖作品"
-                    class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[rgba(11,12,13,0.78)] text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
+                    aria-label={`收藏获奖作品：${item.title_zh}`}
+                    class="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(255,255,255,0.2)] bg-[rgba(8,9,11,0.72)] text-sm text-white hover:border-[#DFA344] hover:text-[#DFA344] cursor-pointer transition-colors"
                   >
                     ☆
                   </button>
                 </div>
 
-                <!-- Card Metadata -->
-                <div class="flex flex-1 flex-col gap-2.5 p-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-primary)]">
-                      {item.contest_name_zh} · {item.year}
-                    </span>
-                    <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-secondary)]">
-                      {item.category}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h2 class="m-0 text-[15px] font-semibold leading-snug text-[var(--text-primary)] line-clamp-1" title={item.title}>
-                      {item.title}
+                <!-- Frameless Editorial Metadata -->
+                <div class="mt-3.5">
+                  <button
+                    type="button"
+                    data-open-award-lightbox={idx}
+                    class="block w-full text-left bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    <h2 class="m-0 editorial-title text-[18px] line-clamp-2 group-hover:text-[var(--accent-primary)]" title={item.title_zh}>
+                      {item.title_zh}
                     </h2>
-                    <div class="mt-0.5 text-xs text-[var(--text-muted)] truncate">
-                      {item.photographer}
-                      {item.country && item.country !== '未获取' ? ` · ${item.country}` : ''}
-                      {' · '}
-                      {item.award_level}
-                    </div>
+                  </button>
+
+                  <div class="mt-1.5 editorial-byline truncate" title={`${item.contest_name_zh} · ${item.year} · ${item.award_level} · ${item.photographer}`}>
+                    {item.contest_name_zh} · {item.year} · {item.award_level} · {item.photographer}
                   </div>
 
-                  <p class="m-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)] line-clamp-2">
-                    {hasPendingAnalysis && item.official_caption !== '未获取' && (
-                      <span class="mr-1.5 inline-block rounded border border-[var(--border-strong)] px-1 py-0 text-[10px] text-[var(--text-muted)]">
-                        官网原文
-                      </span>
-                    )}
+                  <p class="mt-2 mb-0 editorial-summary text-[14px] line-clamp-3">
                     {displaySummary}
                   </p>
 
-                  <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                    <div class="flex flex-wrap gap-1.5">
+                  {showEn && (
+                    <details class="bilingual-toggle">
+                      <summary>英文原文 ▾</summary>
+                      <div class="bilingual-toggle-body">
+                        {item.title_en && item.title_en !== item.title_zh && (
+                          <div class="bilingual-en-title">{item.title_en}</div>
+                        )}
+                        {item.summary_en && item.summary_en !== displaySummary && (
+                          <p class="m-0 bilingual-en-summary">{item.summary_en}</p>
+                        )}
+                      </div>
+                    </details>
+                  )}
+
+                  <div class="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] text-[var(--text-muted)] mr-1">{item.category}</span>
                       {item.related_lesson_ids.map((lid) => (
                         <a
                           href={`/courses/${lid}`}
                           title={lessonTitleMap[lid]}
-                          class="rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]"
+                          class="rounded-[var(--radius-sharp)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tabular text-[11px] text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]"
                         >
                           {lid}
                         </a>
@@ -225,9 +312,9 @@ const lessonTitleMap = Object.fromEntries(
         </div>
 
         <!-- Empty Filter State -->
-        <div id="awards-empty-state" class="hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
+        <div id="awards-empty-state" class="hidden rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center space-y-3">
           <div class="text-base font-semibold text-[var(--text-primary)]">当前筛选条件下无匹配获奖作品</div>
-          <p class="m-0 text-xs text-[var(--text-muted)]">尝试放宽赛事、题材或年份条件。</p>
+          <p class="m-0 text-xs text-[var(--text-muted)]">尝试放宽来源等级、赛事、题材或年份条件。</p>
           <button
             type="button"
             id="awards-empty-reset"
@@ -245,33 +332,6 @@ const lessonTitleMap = Object.fromEntries(
     )}
   </div>
 
-  <style>
-    .filter-pill {
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-elevated);
-      padding: 4px 11px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 150ms ease;
-    }
-    .filter-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-    .filter-pill-active {
-      border-radius: 999px;
-      border: 1px solid rgba(224, 164, 67, 0.45);
-      background-color: var(--accent-soft);
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-primary);
-      cursor: pointer;
-    }
-  </style>
-
   <script define:vars={{ items, lessonTitleMap }}>
     window.__AWARDS_ITEMS__ = items;
     window.__AWARDS_LESSON_TITLES__ = lessonTitleMap;
@@ -287,14 +347,18 @@ const lessonTitleMap = Object.fromEntries(
       category: string;
       award_level: string;
       title: string;
+      title_zh: string;
+      title_en: string;
       photographer: string;
       country: string;
       official_caption: string;
       summary_zh: string;
+      summary_en: string;
       craft_highlights: string[];
       analysis_status: string;
       related_lesson_ids: string[];
       local_image: string;
+      source_priority?: string;
       official_url: string;
       source: string;
       as_of: string;
@@ -306,9 +370,10 @@ const lessonTitleMap = Object.fromEntries(
       (window as unknown as { __AWARDS_LESSON_TITLES__?: Record<string, string> }).__AWARDS_LESSON_TITLES__ || {};
 
     const state = {
+      priority: 'ALL',
       contest: 'ALL',
       category: 'ALL',
-      year: 'ALL',
+      yearRange: 'ALL',
       bookmarksOnly: false,
     };
 
@@ -316,6 +381,28 @@ const lessonTitleMap = Object.fromEntries(
     const hitCountEl = document.getElementById('awards-hit-count');
     const emptyEl = document.getElementById('awards-empty-state');
     const bookmarkCheckbox = document.getElementById('awards-bookmark-only') as HTMLInputElement | null;
+    const extraContestsEl = document.getElementById('awards-extra-contests');
+    const toggleContestsBtn = document.getElementById('awards-toggle-contests-btn');
+
+    let contestsExpanded = false;
+    toggleContestsBtn?.addEventListener('click', () => {
+      contestsExpanded = !contestsExpanded;
+      if (extraContestsEl) {
+        extraContestsEl.classList.toggle('hidden', !contestsExpanded);
+        extraContestsEl.classList.toggle('inline-flex', contestsExpanded);
+      }
+      toggleContestsBtn.setAttribute('aria-expanded', String(contestsExpanded));
+      const count = extraContestsEl?.querySelectorAll('button').length || 0;
+      toggleContestsBtn.textContent = contestsExpanded ? '收起赛事 ▴' : `+ 更多赛事 (${count}) ▾`;
+    });
+
+    function matchYearRange(yearStr: string, range: string): boolean {
+      if (range === 'ALL') return true;
+      const y = Number(yearStr);
+      if (range === '2022-2023') return y === 2022 || y === 2023;
+      if (range === '<=2021') return y <= 2021;
+      return yearStr === range;
+    }
 
     function syncBookmarksUi() {
       const saved = new Set(getBookmarks().awards);
@@ -323,8 +410,8 @@ const lessonTitleMap = Object.fromEntries(
         const id = btn.dataset.bookmarkAward || '';
         const active = saved.has(id);
         btn.textContent = active ? '★' : '☆';
-        btn.style.color = active ? '#E0A443' : '';
-        btn.style.borderColor = active ? 'rgba(224,164,67,0.55)' : '';
+        btn.style.color = active ? '#DFA344' : '';
+        btn.style.borderColor = active ? '#DFA344' : '';
       });
     }
 
@@ -333,11 +420,12 @@ const lessonTitleMap = Object.fromEntries(
       let visibleCount = 0;
 
       cards.forEach((card) => {
+        const matchPriority = state.priority === 'ALL' || card.dataset.priority === state.priority;
         const matchContest = state.contest === 'ALL' || card.dataset.contest === state.contest;
         const matchCategory = state.category === 'ALL' || card.dataset.category === state.category;
-        const matchYear = state.year === 'ALL' || card.dataset.year === state.year;
+        const matchYear = matchYearRange(card.dataset.year || '', state.yearRange);
         const matchBookmark = !state.bookmarksOnly || saved.has(card.dataset.awardId || '');
-        const show = matchContest && matchCategory && matchYear && matchBookmark;
+        const show = matchPriority && matchContest && matchCategory && matchYear && matchBookmark;
         card.classList.toggle('hidden', !show);
         if (show) visibleCount += 1;
       });
@@ -348,19 +436,20 @@ const lessonTitleMap = Object.fromEntries(
 
     function updateFilterButtons() {
       document.querySelectorAll<HTMLButtonElement>('[data-filter-group]').forEach((btn) => {
-        const grp = btn.dataset.filterGroup as 'contest' | 'category' | 'year';
+        const grp = btn.dataset.filterGroup as 'priority' | 'contest' | 'category' | 'yearRange';
         const val = btn.dataset.filterValue || 'ALL';
         const active = state[grp] === val;
         btn.className = active
-          ? `filter-pill-active ${grp === 'year' && val !== 'ALL' ? 'font-mono-tabular' : ''}`
-          : `filter-pill ${grp === 'year' && val !== 'ALL' ? 'font-mono-tabular' : ''}`;
+          ? `filter-pill-active ${grp === 'yearRange' && val !== 'ALL' ? 'font-mono-tabular' : ''}`
+          : `filter-pill ${grp === 'yearRange' && val !== 'ALL' ? 'font-mono-tabular' : ''}`;
       });
     }
 
     function resetAll() {
+      state.priority = 'ALL';
       state.contest = 'ALL';
       state.category = 'ALL';
-      state.year = 'ALL';
+      state.yearRange = 'ALL';
       state.bookmarksOnly = false;
       if (bookmarkCheckbox) bookmarkCheckbox.checked = false;
       updateFilterButtons();
@@ -369,7 +458,7 @@ const lessonTitleMap = Object.fromEntries(
 
     document.querySelectorAll<HTMLButtonElement>('[data-filter-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const grp = btn.dataset.filterGroup as 'contest' | 'category' | 'year';
+        const grp = btn.dataset.filterGroup as 'priority' | 'contest' | 'category' | 'yearRange';
         state[grp] = btn.dataset.filterValue || 'ALL';
         updateFilterButtons();
         applyFilters();
@@ -404,25 +493,33 @@ const lessonTitleMap = Object.fromEntries(
 
         const lbItems = visibleIndices.map((idx) => {
           const it = awards[idx];
-          const pending = it.analysis_status === 'pending_vision_api' || it.summary_zh === '未获取';
-          const desc = pending
-            ? it.official_caption !== '未获取'
-              ? `[官网原文] ${it.official_caption}`
-              : '中文简介与技法拆解暂未获取（等待配置视觉大模型后由 scripts/analyze_series.py 补全）。'
-            : it.summary_zh;
+          const hasSummaryZh = Boolean(it.summary_zh && it.summary_zh !== '未获取');
+          const desc = hasSummaryZh
+            ? it.summary_zh
+            : it.official_caption !== '未获取'
+            ? it.official_caption
+            : '中文简介与技法拆解暂未获取。';
+          const prioLabel =
+            it.source_priority === 'P1'
+              ? 'P1 世界大赛'
+              : it.source_priority === 'P2'
+              ? 'P2 国内大赛'
+              : '';
 
           return {
             src: it.local_image,
-            title: it.title,
+            title: it.title_zh || it.title,
+            titleEn: it.title_en && it.title_en !== (it.title_zh || it.title) ? it.title_en : '',
             subtitle: `${it.contest_name_zh} · ${it.year}`,
             author: `${it.photographer}${it.country && it.country !== '未获取' ? `（${it.country}）` : ''}`,
-            badges: [it.category, it.award_level],
+            badges: [prioLabel, it.category, it.award_level].filter(Boolean),
             description: desc,
+            descriptionEn: it.summary_en || it.official_caption || '',
             highlights: it.craft_highlights || [],
             meta: [
               { label: '赛事年份', value: `${it.year}` },
               { label: '门类', value: it.category },
-              { label: '摄影师国籍', value: it.country || '未获取' },
+              { label: '来源等级', value: prioLabel || '权威赛事' },
               { label: '数据快照', value: it.as_of },
             ],
             lessons: (it.related_lesson_ids || []).map((lid) => ({

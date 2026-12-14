@@ -1,6 +1,11 @@
 ---
 import { getLessonMeta } from '../data/curriculum';
-import { decodeHtmlEntities, type WeeklyIndex, type WeeklySnapshot } from '../lib/data';
+import {
+  decodeHtmlEntities,
+  getPriorityBadge,
+  type WeeklyIndex,
+  type WeeklySnapshot,
+} from '../lib/data';
 
 interface Props {
   snapshot: WeeklySnapshot | null;
@@ -22,11 +27,22 @@ const lessonTitleMap = Object.fromEntries(
 
 const decodedGroups = (snapshot?.groups ?? []).map((g) => ({
   ...g,
+  title_zh: decodeHtmlEntities(g.title_zh || g.series_title),
+  title_en: decodeHtmlEntities(g.title_en || g.series_title),
   series_title: decodeHtmlEntities(g.series_title),
   summary: decodeHtmlEntities(g.summary),
+  summary_zh: decodeHtmlEntities(g.summary_zh || g.summary),
+  summary_en: decodeHtmlEntities(g.summary_en || g.summary),
+  source_priority: g.source_priority || g.photos[0]?.source_priority || '',
   photos: g.photos.map((p) => ({
     ...p,
     title: decodeHtmlEntities(p.title),
+    title_zh: decodeHtmlEntities(p.title_zh || p.title),
+    title_en: decodeHtmlEntities(p.title_en || p.title),
+    caption: decodeHtmlEntities(p.caption),
+    summary_zh: decodeHtmlEntities(p.summary_zh || p.caption),
+    summary_en: decodeHtmlEntities(p.summary_en || ''),
+    photographer: decodeHtmlEntities(p.photographer || g.photographer),
   })),
 }));
 
@@ -37,24 +53,33 @@ const critiqueDimensions = [
   { key: 'exposure_and_prep_logic', num: '04', title: '参数逻辑与前期准备' },
   { key: 'post_and_takeaway', num: '05', title: '后期色彩与小白可偷学的一招' },
 ] as const;
+
+const firstGroup = decodedGroups[0];
+const firstPrio = getPriorityBadge(firstGroup?.source_priority);
 ---
 
-<div class="gallery-container py-8 space-y-6" data-pagefind-body data-pagefind-filter="频道:每周精选">
+<div class="gallery-container py-8 space-y-7" data-pagefind-body data-pagefind-filter="频道:每周精选">
   {snapshot ? (
     <>
       <!-- Header & Week Controls -->
-      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
-        <div class="space-y-1">
+      <header class="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="m-0 text-2xl font-semibold text-[var(--text-primary)]">每周精选评析</h1>
+            <h1 class="m-0 text-2xl font-bold tracking-tight text-[var(--text-primary)]">每周精选评析</h1>
             <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">
               {snapshot.week_id}
             </span>
             <span id="weekly-track-badge" class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
-              {decodedGroups[0]?.track === 'inbox_manual' ? '人工投喂精选' : '公开源自动采集'}
+              {firstGroup?.track === 'inbox_manual' ? '人工投喂精选' : 'P1-P4 严格门禁精选'}
+            </span>
+            <span
+              id="weekly-header-prio-badge"
+              class={`rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)] ${firstPrio ? '' : 'hidden'}`}
+            >
+              {firstPrio?.fullLabel || ''}
             </span>
           </div>
-          <p class="m-0 text-[13.5px] text-[var(--text-secondary)]">{snapshot.copyright_notice}</p>
+          <p class="m-0 editorial-summary text-[13.5px]">{snapshot.copyright_notice}</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -116,9 +141,9 @@ const critiqueDimensions = [
                 data-rotating={rotating ? 'true' : 'false'}
                 class={`rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                   rotating
-                    ? 'border border-dashed border-[rgba(224,164,67,0.65)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]'
+                    ? 'border border-dashed border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]'
                     : isActive
-                    ? 'border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                    ? 'border border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -141,7 +166,7 @@ const critiqueDimensions = [
         <!-- Rotation Schedule Popover -->
         <div
           id="rotation-popover"
-          class="hidden absolute right-0 top-11 z-30 w-full max-w-[520px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl space-y-2.5"
+          class="hidden absolute right-0 top-11 z-30 w-full max-w-[520px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 shadow-2xl space-y-2.5"
         >
           <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
             <span class="text-xs font-semibold text-[var(--text-primary)]">
@@ -158,8 +183,8 @@ const critiqueDimensions = [
                 <div
                   class={`flex items-start justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-xs ${
                     isCurrent
-                      ? 'border border-[rgba(224,164,67,0.45)] bg-[var(--accent-soft)]'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                      ? 'border border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                   }`}
                 >
                   <div class="flex items-center gap-2 shrink-0">
@@ -174,109 +199,123 @@ const critiqueDimensions = [
         </div>
       </section>
 
-      <!-- Main Split Layout: 58% Left Sticky Photo Stage + 42% Right 5-Dimension Critique (kept side-by-side at 1280px & 1440px) -->
-      <section class="grid grid-cols-1 lg:grid-cols-[1.38fr_1fr] gap-6 items-start">
-        <!-- Left Sticky Photo Stage -->
-        <div class="lg:sticky lg:top-20 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
-          <div class="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--bg-photo-mat)] p-3 flex items-center justify-center">
-            <img
-              id="weekly-stage-img"
-              src={decodedGroups[0]?.photos[0]?.local_image || ''}
-              alt={decodedGroups[0]?.photos[0]?.title || ''}
-              class="h-full w-full object-contain"
-            />
-            <div
-              id="weekly-stage-fallback"
-              class="hidden h-full w-full flex-col items-center justify-center gap-2 rounded border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-center p-6"
-            >
-              <span class="text-sm font-medium text-[var(--text-primary)]">本地缓存图暂未就绪</span>
-              <span class="text-xs text-[var(--text-muted)]">完整五维评析保留在右侧，可点击下方原帖外链查看</span>
+      <!-- Middle Full-Width Justified Row Gallery Wall (Zero Cropping, Zero Gray Mat) -->
+      <section aria-label="组图等高自适应拼接展墙" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--text-muted)]">
+          <span class="editorial-byline">JUSTIFIED EXHIBITION WALL · 原比例等高拼接 · 点击单图进入灯箱</span>
+          <span id="weekly-wall-meta" class="font-mono-tabular">共 {firstGroup?.photos.length || 0} 幅作品</span>
+        </div>
+
+        <div id="weekly-justified-grid" class="w-full space-y-3">
+          {firstGroup && (
+            <div class="flex flex-wrap gap-3">
+              {firstGroup.photos.map((p, idx) => (
+                <button
+                  type="button"
+                  data-justified-idx={idx}
+                  class="group relative overflow-hidden rounded-[var(--radius-sharp)] bg-[var(--bg-photo-mat)] border-0 p-0 cursor-zoom-in text-left"
+                  style={`height:260px;width:${p.width && p.height ? Math.round((260 * p.width) / p.height) : 390}px`}
+                >
+                  <img
+                    src={p.local_image}
+                    alt={p.title_zh}
+                    class="editorial-img h-full w-full block"
+                    loading="eager"
+                  />
+                  <span class="editorial-corner-badge">{String(idx + 1).padStart(2, '0')} · {firstPrio?.shortLabel || '精选'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- Lower Curated Editorial Split: Sticky Metadata/Captions (Left) + 5-Dimension Critique (Right) -->
+      <section class="grid grid-cols-1 lg:grid-cols-[1fr_1.45fr] gap-10 items-start border-t border-[var(--border-hairline)] pt-8">
+        <!-- Left Sticky Curatorial Statement & Captions -->
+        <div class="lg:sticky lg:top-20 space-y-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <span
+                id="weekly-priority-badge"
+                class={`rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)] ${firstPrio ? '' : 'hidden'}`}
+              >
+                {firstPrio?.fullLabel || ''}
+              </span>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  id="weekly-bookmark-btn"
+                  aria-label="收藏本组精选"
+                  class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer transition-colors"
+                >
+                  ☆ 收藏本组
+                </button>
+                <a
+                  id="weekly-source-link"
+                  href={firstGroup?.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
+                >
+                  原帖来源 ↗
+                </a>
+              </div>
             </div>
 
-            <span
-              id="weekly-photo-counter"
-              class="absolute bottom-3 left-3 rounded bg-[rgba(11,12,13,0.82)] border border-[var(--border-subtle)] px-2.5 py-1 font-mono-tabular text-xs text-[var(--text-primary)]"
-            >
-              1 / {decodedGroups[0]?.photos.length || 0}
-            </span>
+            <h2 id="weekly-series-title" class="m-0 editorial-title text-[22px]">
+              {firstGroup?.title_zh}
+            </h2>
+            <div id="weekly-series-meta" class="editorial-byline">
+              {firstGroup?.platform} · {firstGroup?.photographer}
+            </div>
+            <p id="weekly-series-summary" class="m-0 editorial-summary">
+              {firstGroup?.summary_zh}
+            </p>
 
-            <button
-              type="button"
-              id="weekly-lightbox-btn"
-              class="absolute bottom-3 right-3 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.45)] bg-[rgba(11,12,13,0.85)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-soft)] cursor-pointer"
-            >
-              灯箱看全图 ↗
-            </button>
-
-            <button
-              type="button"
-              id="weekly-bookmark-btn"
-              aria-label="收藏本组精选"
-              class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[rgba(11,12,13,0.82)] text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] cursor-pointer"
-            >
-              ☆
-            </button>
+            <details id="weekly-bilingual-wrap" class="bilingual-toggle hidden">
+              <summary>英文原文 ▾</summary>
+              <div class="bilingual-toggle-body">
+                <div id="weekly-en-title" class="bilingual-en-title"></div>
+                <p id="weekly-en-summary" class="m-0 bilingual-en-summary"></p>
+              </div>
+            </details>
           </div>
 
-          <!-- Filmstrip Thumbnails -->
-          <div id="weekly-filmstrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+          <!-- Per-Photo Bilingual Index -->
+          <div class="border-t border-[var(--border-hairline)] pt-5 space-y-3">
+            <div class="editorial-byline">单图图注与中英对照索引</div>
+            <div id="weekly-photo-list" class="divide-y divide-[var(--border-hairline)]"></div>
+          </div>
 
-          <!-- Series Info & External Source -->
-          <div class="border-t border-[var(--border-subtle)] pt-3.5 space-y-2">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="weekly-series-title" class="m-0 text-[16px] font-semibold text-[var(--text-primary)] leading-snug">
-                  {decodedGroups[0]?.series_title}
-                </h2>
-                <div id="weekly-series-meta" class="mt-1 text-xs text-[var(--text-muted)]">
-                  {decodedGroups[0]?.platform} · {decodedGroups[0]?.photographer}
-                </div>
-              </div>
-              <a
-                id="weekly-source-link"
-                href={decodedGroups[0]?.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] no-underline hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-              >
-                原帖来源 ↗
-              </a>
-            </div>
-            <p id="weekly-series-summary" class="m-0 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-              {decodedGroups[0]?.summary}
-            </p>
-            <div id="weekly-photo-exif" class="text-[11.5px] font-mono-tabular text-[var(--text-muted)]">
-              当前单图 EXIF：{decodedGroups[0]?.photos[0]?.exif || '未获取'}
-            </div>
+          <!-- Related Lessons -->
+          <div class="border-t border-[var(--border-hairline)] pt-5 space-y-2.5">
+            <div class="editorial-byline">关联系统课程直达</div>
+            <div id="weekly-related-lessons" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
         <!-- Right 5-Dimension Structured Critique Panel -->
-        <div class="space-y-4">
+        <div class="space-y-6">
           <div id="weekly-pending-banner" class="hidden rounded-[var(--radius-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"></div>
 
-          <div id="weekly-critique-cards" class="space-y-3">
+          <div id="weekly-critique-cards" class="space-y-6">
             {critiqueDimensions.map((dim) => (
-              <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2" data-critique-dim={dim.key}>
-                <div class="flex items-center gap-2">
+              <div class="border-l-2 border-[var(--border-hairline)] pl-5 py-0.5 space-y-1.5" data-critique-dim={dim.key}>
+                <div class="flex items-center gap-2.5">
                   <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">{dim.num}</span>
-                  <h3 class="m-0 text-[14.5px] font-semibold text-[var(--text-primary)]">{dim.title}</h3>
+                  <h3 class="m-0 text-[15.5px] font-bold text-[var(--text-primary)]">{dim.title}</h3>
                 </div>
-                <p class="m-0 text-[13.5px] leading-relaxed text-[var(--text-secondary)]" data-critique-text={dim.key}></p>
+                <p class="m-0 editorial-summary text-[14px]" data-critique-text={dim.key}></p>
               </div>
             ))}
           </div>
 
           <!-- Highlighted Actionable Beginner Tip -->
-          <div id="weekly-tip-card" class="rounded-[var(--radius-md)] border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] p-4 space-y-1.5">
+          <div id="weekly-tip-card" class="border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--accent-soft)] rounded-r-[var(--radius-sm)] px-5 py-4 space-y-1.5">
             <div class="text-xs font-semibold text-[var(--accent-primary)]">★ 小白可偷学的一招</div>
-            <p id="weekly-tip-text" class="m-0 text-[13.5px] leading-relaxed text-[var(--text-primary)]"></p>
-          </div>
-
-          <!-- Related Lessons -->
-          <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">关联系统课程直达</div>
-            <div id="weekly-related-lessons" class="flex flex-wrap gap-2"></div>
+            <p id="weekly-tip-text" class="m-0 editorial-summary text-[14px] text-[var(--text-primary)]"></p>
           </div>
         </div>
       </section>
@@ -299,13 +338,27 @@ const critiqueDimensions = [
 <script>
   import { getBookmarks, STATE_EVENT, toggleBookmark } from '../lib/storage';
 
+  interface QualityMeta {
+    evidence_label?: string;
+    evidence_url?: string;
+  }
+
   interface WeeklyPhoto {
     index: number;
     title: string;
+    title_zh: string;
+    title_en: string;
     caption: string;
+    summary_zh: string;
+    summary_en: string;
     original_url: string;
     local_image: string;
+    width: number | null;
+    height: number | null;
     exif: string;
+    photographer: string;
+    source_priority?: string;
+    quality?: QualityMeta;
   }
 
   interface WeeklyGroup {
@@ -316,9 +369,14 @@ const critiqueDimensions = [
     track: string;
     series_id: string;
     series_title: string;
+    title_zh: string;
+    title_en: string;
     photographer: string;
     platform: string;
     summary: string;
+    summary_zh: string;
+    summary_en: string;
+    source_priority?: string;
     photos: WeeklyPhoto[];
     critique_status: string;
     critique_note: string;
@@ -334,6 +392,29 @@ const critiqueDimensions = [
   const lessonTitles: Record<string, string> =
     (window as unknown as { __WEEKLY_LESSON_TITLES__?: Record<string, string> }).__WEEKLY_LESSON_TITLES__ || {};
 
+  function priorityInfo(code?: string): { shortLabel: string; fullLabel: string } | null {
+    switch (code) {
+      case 'P1':
+        return { shortLabel: '世界大赛', fullLabel: 'P1 世界大赛' };
+      case 'P2':
+        return { shortLabel: '国内大赛', fullLabel: 'P2 国内大赛' };
+      case 'P3':
+        return { shortLabel: '社区赛', fullLabel: 'P3 社区赛' };
+      case 'P4':
+        return { shortLabel: '高赞精选', fullLabel: 'P4 高赞精选' };
+      default:
+        return null;
+    }
+  }
+
+  function escapeHtml(s: string): string {
+    return (s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   if (groups.length > 0) {
     const params = new URLSearchParams(window.location.search);
     const reqSlug = params.get('group');
@@ -341,27 +422,31 @@ const critiqueDimensions = [
       0,
       groups.findIndex((g) => g.group_slug === reqSlug)
     );
-    let photoIdx = 0;
 
     const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-weekly-tab]'));
-    const stageImg = document.getElementById('weekly-stage-img') as HTMLImageElement | null;
-    const stageFallback = document.getElementById('weekly-stage-fallback');
-    const counterEl = document.getElementById('weekly-photo-counter');
-    const filmstripEl = document.getElementById('weekly-filmstrip');
+    const wallEl = document.getElementById('weekly-justified-grid');
+    const wallMetaEl = document.getElementById('weekly-wall-meta');
+    const headerPrioBadge = document.getElementById('weekly-header-prio-badge');
+    const prioBadge = document.getElementById('weekly-priority-badge');
     const titleEl = document.getElementById('weekly-series-title');
     const metaEl = document.getElementById('weekly-series-meta');
     const summaryEl = document.getElementById('weekly-series-summary');
-    const exifEl = document.getElementById('weekly-photo-exif');
+    const bilingualWrap = document.getElementById('weekly-bilingual-wrap') as HTMLDetailsElement | null;
+    const enTitleEl = document.getElementById('weekly-en-title');
+    const enSummaryEl = document.getElementById('weekly-en-summary');
+    const photoListEl = document.getElementById('weekly-photo-list');
     const sourceLink = document.getElementById('weekly-source-link') as HTMLAnchorElement | null;
     const trackBadge = document.getElementById('weekly-track-badge');
     const pendingBanner = document.getElementById('weekly-pending-banner');
     const tipText = document.getElementById('weekly-tip-text');
     const lessonsBox = document.getElementById('weekly-related-lessons');
     const bookmarkBtn = document.getElementById('weekly-bookmark-btn');
-    const lightboxBtn = document.getElementById('weekly-lightbox-btn');
     const weekSelect = document.getElementById('weekly-week-select') as HTMLSelectElement | null;
     const rotBtn = document.getElementById('rotation-schedule-btn');
     const rotPop = document.getElementById('rotation-popover');
+
+    // Cache natural aspect ratios when metadata is absent
+    const naturalAspectMap = new Map<string, number>();
 
     weekSelect?.addEventListener('change', () => {
       if (weekSelect.value) {
@@ -382,101 +467,373 @@ const critiqueDimensions = [
       }
     });
 
-    stageImg?.addEventListener('error', () => {
-      stageImg.classList.add('hidden');
-      stageFallback?.classList.remove('hidden');
-      stageFallback?.classList.add('flex');
-    });
-
     function syncWeeklyBookmark() {
       const g = groups[groupIdx];
       if (!g || !bookmarkBtn) return;
       const saved = new Set(getBookmarks().weekly);
       const active = saved.has(g.series_id);
-      bookmarkBtn.textContent = active ? '★' : '☆';
-      bookmarkBtn.style.color = active ? '#E0A443' : '';
-      bookmarkBtn.style.borderColor = active ? 'rgba(224,164,67,0.55)' : '';
+      bookmarkBtn.textContent = active ? '★ 已收藏本组' : '☆ 收藏本组';
+      bookmarkBtn.style.color = active ? 'var(--accent-primary)' : '';
+      bookmarkBtn.style.borderColor = active ? 'var(--accent-primary)' : '';
     }
 
-    function renderStagePhoto() {
+    function openLightboxAt(startIdx: number, triggerEl?: Element | null) {
       const g = groups[groupIdx];
-      const p = g?.photos[photoIdx];
-      if (!g || !p) return;
+      if (!g) return;
+      const opener = (window as unknown as { openPhotoLightbox?: (o: unknown) => void }).openPhotoLightbox;
+      if (typeof opener !== 'function') return;
 
-      if (stageImg) {
-        if (p.local_image) {
-          stageFallback?.classList.add('hidden');
-          stageFallback?.classList.remove('flex');
-          stageImg.src = p.local_image;
-          stageImg.alt = p.title;
-          stageImg.classList.remove('hidden');
-        } else {
-          stageImg.classList.add('hidden');
-          stageFallback?.classList.remove('hidden');
-          stageFallback?.classList.add('flex');
+      const prio = priorityInfo(g.source_priority);
+      opener({
+        mode: 'series',
+        startIndex: startIdx,
+        triggerEl: triggerEl ?? undefined,
+        items: g.photos.map((p) => {
+          const pPrio = priorityInfo(p.source_priority || g.source_priority);
+          const badges = [
+            g.group_label_zh,
+            pPrio?.fullLabel || prio?.fullLabel || '',
+            p.quality?.evidence_label || '',
+          ].filter(Boolean);
+          return {
+            src: p.local_image,
+            title: p.title_zh || p.title,
+            titleEn: p.title_en && p.title_en !== (p.title_zh || p.title) ? p.title_en : '',
+            subtitle: `${g.group_label_zh} · ${g.title_zh}`,
+            author: `${p.photographer || g.photographer} · ${g.platform}`,
+            badges,
+            description: p.summary_zh || p.caption || g.summary_zh,
+            descriptionEn: p.summary_en || g.summary_en || '',
+            meta: [
+              { label: 'EXIF 参数', value: p.exif || '未获取' },
+              {
+                label: '图源尺寸',
+                value: p.width && p.height ? `${p.width} × ${p.height}` : '自适应',
+              },
+              { label: '数据快照', value: g.as_of },
+            ],
+            lessons: g.related_lesson_ids.map((lid) => ({
+              id: lid,
+              label: `${lid} ${lessonTitles[lid] || ''}`.trim(),
+            })),
+            externalUrl: p.original_url || g.source_url,
+            sourceLabel: `来源：${g.source}`,
+          };
+        }),
+      });
+    }
+
+    function getPhotoAspectRatio(p: WeeklyPhoto): number {
+      if (p.width && p.height && p.width > 0 && p.height > 0) {
+        return p.width / p.height;
+      }
+      const cached = naturalAspectMap.get(p.local_image);
+      if (cached && cached > 0) return cached;
+      return 1.5;
+    }
+
+    interface PackedItem {
+      photo: WeeklyPhoto;
+      idx: number;
+      ar: number;
+    }
+
+    interface JustifiedRow {
+      items: PackedItem[];
+      height: number;
+      flush: boolean;
+    }
+
+    function packJustifiedRows(photos: WeeklyPhoto[], containerWidth: number): JustifiedRow[] {
+      const gap = 12;
+      const targetH = containerWidth < 900 ? 220 : 300;
+      const minH = 190;
+      const maxH = 380;
+
+      const allItems: PackedItem[] = photos.map((photo, idx) => ({
+        photo,
+        idx,
+        ar: getPhotoAspectRatio(photo),
+      }));
+
+      const rows: JustifiedRow[] = [];
+      let curRow: PackedItem[] = [];
+      let sumAR = 0;
+
+      for (let i = 0; i < allItems.length; i++) {
+        const item = allItems[i];
+        curRow.push(item);
+        sumAR += item.ar;
+
+        const h = (containerWidth - gap * (curRow.length - 1)) / sumAR;
+        if (h <= targetH) {
+          // Lookahead anti-orphan: if only 1 photo remains and including it stays >= minH, keep them together
+          const remaining = allItems.length - 1 - i;
+          if (remaining === 1) {
+            const lastItem = allItems[i + 1];
+            const hWithLast =
+              (containerWidth - gap * curRow.length) / (sumAR + lastItem.ar);
+            if (hWithLast >= minH) {
+              curRow.push(lastItem);
+              rows.push({
+                items: curRow,
+                height: Math.round(Math.max(minH, Math.min(maxH, hWithLast))),
+                flush: true,
+              });
+              curRow = [];
+              sumAR = 0;
+              break;
+            }
+          }
+
+          rows.push({
+            items: curRow,
+            height: Math.round(Math.max(minH, Math.min(maxH, h))),
+            flush: true,
+          });
+          curRow = [];
+          sumAR = 0;
         }
       }
 
-      if (counterEl) counterEl.textContent = `${photoIdx + 1} / ${g.photos.length}`;
-      if (exifEl) exifEl.textContent = `当前单图 EXIF：${p.exif || '未获取'}`;
-
-      if (filmstripEl) {
-        filmstripEl.querySelectorAll<HTMLButtonElement>('[data-film-idx]').forEach((btn) => {
-          const active = Number(btn.dataset.filmIdx) === photoIdx;
-          btn.style.borderColor = active ? '#E0A443' : '';
-          btn.style.opacity = active ? '1' : '0.6';
-        });
+      if (curRow.length > 0) {
+        const h = (containerWidth - gap * (curRow.length - 1)) / sumAR;
+        if (curRow.length >= 2 && h <= maxH) {
+          rows.push({
+            items: curRow,
+            height: Math.round(Math.max(minH, h)),
+            flush: true,
+          });
+        } else {
+          // Orphan / tall tail row: never stretch horizontally to distort aspect ratio
+          rows.push({
+            items: curRow,
+            height: Math.min(targetH, maxH),
+            flush: false,
+          });
+        }
       }
+
+      return rows;
+    }
+
+    function renderJustifiedGrid() {
+      const g = groups[groupIdx];
+      if (!g || !wallEl) return;
+
+      const containerWidth = Math.max(320, Math.floor(wallEl.getBoundingClientRect().width));
+      const gap = 12;
+      const rows = packJustifiedRows(g.photos, containerWidth);
+      const groupPrio = priorityInfo(g.source_priority);
+
+      wallEl.innerHTML = '';
+
+      rows.forEach((row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'flex items-stretch';
+        rowEl.style.gap = `${gap}px`;
+        rowEl.style.justifyContent = 'flex-start';
+
+        const totalGap = gap * (row.items.length - 1);
+        const rawWidths = row.items.map((it) => Math.floor(row.height * it.ar));
+        if (row.flush && row.items.length > 0) {
+          const sumW = rawWidths.reduce((acc, w) => acc + w, 0);
+          const diff = containerWidth - totalGap - sumW;
+          if (Math.abs(diff) <= 8) {
+            rawWidths[rawWidths.length - 1] += diff;
+          }
+        }
+
+        row.items.forEach((it, itemPos) => {
+          const p = it.photo;
+          const w = Math.max(120, rawWidths[itemPos]);
+          const h = row.height;
+          const prio = priorityInfo(p.source_priority || g.source_priority) || groupPrio;
+          const titleZh = p.title_zh || p.title;
+          const badgeLabel = `${String(it.idx + 1).padStart(2, '0')} · ${prio?.shortLabel || g.group_label_zh}`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.justifiedIdx = String(it.idx);
+          btn.className =
+            'group relative shrink-0 overflow-hidden rounded-[var(--radius-sharp)] bg-[var(--bg-photo-mat)] border-0 p-0 cursor-zoom-in text-left';
+          btn.style.width = `${w}px`;
+          btn.style.height = `${h}px`;
+          btn.setAttribute('aria-label', `在灯箱中查看：${titleZh}`);
+
+          if (p.local_image) {
+            const img = document.createElement('img');
+            img.src = p.local_image;
+            img.alt = titleZh;
+            img.loading = 'lazy';
+            img.className = 'editorial-img w-full h-full block';
+
+            img.addEventListener('load', () => {
+              if ((!p.width || !p.height) && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                const realAr = img.naturalWidth / img.naturalHeight;
+                const prev = naturalAspectMap.get(p.local_image);
+                if (!prev || Math.abs(prev - realAr) > 0.02) {
+                  naturalAspectMap.set(p.local_image, realAr);
+                  renderJustifiedGrid();
+                }
+              }
+            });
+
+            img.addEventListener('error', () => {
+              btn.style.width = '240px';
+              btn.style.height = '180px';
+              btn.innerHTML = `
+                <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[var(--radius-sharp)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-center">
+                  <span class="text-xs font-medium text-[var(--text-secondary)]">本地缓存图暂未就绪</span>
+                  <span class="text-[11px] text-[var(--text-muted)]">点击查看详情或原帖</span>
+                </div>`;
+            });
+
+            btn.appendChild(img);
+          } else {
+            btn.style.width = '240px';
+            btn.style.height = '180px';
+            btn.innerHTML = `
+              <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-[var(--radius-sharp)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-center">
+                <span class="text-xs font-medium text-[var(--text-secondary)]">本地缓存图暂未就绪</span>
+                <span class="text-[11px] text-[var(--text-muted)]">查看原帖</span>
+              </div>`;
+          }
+
+          const badge = document.createElement('span');
+          badge.className = 'editorial-corner-badge';
+          badge.textContent = badgeLabel;
+          btn.appendChild(badge);
+
+          const hoverBar = document.createElement('div');
+          hoverBar.className =
+            'pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3.5 pb-2.5 pt-8 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200';
+          hoverBar.innerHTML = `
+            <div class="min-w-0">
+              <div class="truncate text-xs font-semibold text-white">${escapeHtml(titleZh)}</div>
+              <div class="truncate text-[10.5px] font-mono-tabular text-white/75">${escapeHtml(p.photographer || g.photographer)}${p.exif && p.exif !== '未获取' ? ` · ${escapeHtml(p.exif)}` : ''}</div>
+            </div>
+            <span class="shrink-0 text-[11px] font-medium text-[#DFA344]">灯箱看全图 ↗</span>
+          `;
+          btn.appendChild(hoverBar);
+
+          btn.addEventListener('click', () => {
+            openLightboxAt(it.idx, btn);
+          });
+
+          rowEl.appendChild(btn);
+        });
+
+        wallEl.appendChild(rowEl);
+      });
     }
 
     function renderGroup() {
       const g = groups[groupIdx];
       if (!g) return;
-      photoIdx = 0;
 
-      // Tabs
       tabBtns.forEach((btn, idx) => {
         const active = idx === groupIdx;
         const rotating = btn.dataset.rotating === 'true';
         btn.setAttribute('aria-selected', String(active));
         if (rotating) {
           btn.className = active
-            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-dashed border-[#E0A443] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-            : 'rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer border border-dashed border-[rgba(224,164,67,0.55)] bg-[var(--bg-surface)] text-[var(--accent-primary)]';
+            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-dashed border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+            : 'rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer border border-dashed border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]';
         } else {
           btn.className = active
-            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-[rgba(224,164,67,0.5)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+            ? 'rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
             : 'rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
         }
       });
 
-      if (trackBadge) {
-        trackBadge.textContent = g.track === 'inbox_manual' ? '人工投喂精选' : '公开源自动采集';
+      const prio = priorityInfo(g.source_priority || g.photos[0]?.source_priority);
+      if (headerPrioBadge) {
+        headerPrioBadge.textContent = prio?.fullLabel || '';
+        headerPrioBadge.classList.toggle('hidden', !prio);
       }
-      if (titleEl) titleEl.textContent = g.series_title;
+      if (prioBadge) {
+        prioBadge.textContent = prio?.fullLabel || '';
+        prioBadge.classList.toggle('hidden', !prio);
+      }
+      if (trackBadge) {
+        trackBadge.textContent = g.track === 'inbox_manual' ? '人工投喂精选' : 'P1-P4 严格门禁精选';
+      }
+      if (wallMetaEl) {
+        wallMetaEl.textContent = `共 ${g.photos.length} 幅作品 · 等高自适应行拼接`;
+      }
+
+      const titleZh = g.title_zh || g.series_title;
+      const titleEn = g.title_en || g.series_title;
+      const summaryZh = g.summary_zh || g.summary;
+      const summaryEn = g.summary_en || g.summary;
+
+      if (titleEl) titleEl.textContent = titleZh;
       if (metaEl) metaEl.textContent = `${g.platform} · ${g.photographer}`;
-      if (summaryEl) summaryEl.textContent = g.summary;
+      if (summaryEl) summaryEl.textContent = summaryZh;
       if (sourceLink) sourceLink.href = g.source_url;
 
-      // Filmstrip
-      if (filmstripEl) {
-        filmstripEl.innerHTML = g.photos
-          .map(
-            (p, idx) => `
-          <button
-            type="button"
-            data-film-idx="${idx}"
-            aria-label="第 ${idx + 1} 张"
-            class="h-14 w-20 shrink-0 overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-photo-mat)] cursor-pointer transition-all"
-          >
-            <img src="${p.local_image}" alt="${p.title.replace(/"/g, '&quot;')}" class="h-full w-full object-cover" loading="lazy" />
-          </button>`
-          )
+      if (bilingualWrap && enTitleEl && enSummaryEl) {
+        const showTitleEn = Boolean(titleEn && titleEn !== '未获取' && titleEn !== titleZh);
+        const showSummaryEn = Boolean(summaryEn && summaryEn !== '未获取' && summaryEn !== summaryZh);
+        bilingualWrap.classList.toggle('hidden', !showTitleEn && !showSummaryEn);
+        bilingualWrap.open = false;
+        enTitleEl.textContent = showTitleEn ? titleEn : '';
+        enTitleEl.classList.toggle('hidden', !showTitleEn);
+        enSummaryEl.textContent = showSummaryEn ? summaryEn : '';
+        enSummaryEl.classList.toggle('hidden', !showSummaryEn);
+      }
+
+      if (photoListEl) {
+        photoListEl.innerHTML = g.photos
+          .map((p, idx) => {
+            const pTitleZh = p.title_zh || p.title;
+            const pTitleEn = p.title_en || '';
+            const pSumZh = p.summary_zh || p.caption || '';
+            const pSumEn = p.summary_en || '';
+            const hasEn =
+              (pTitleEn && pTitleEn !== '未获取' && pTitleEn !== pTitleZh) ||
+              (pSumEn && pSumEn !== '未获取' && pSumEn !== pSumZh);
+
+            return `
+              <div class="py-3 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                      <span class="font-mono-tabular text-[var(--accent-primary)] mr-1.5">${String(idx + 1).padStart(2, '0')}</span>
+                      ${escapeHtml(pTitleZh)}
+                    </div>
+                    <div class="text-[11px] font-mono-tabular text-[var(--text-muted)]">
+                      ${escapeHtml(p.photographer || g.photographer)}${p.quality?.evidence_label ? ` · ${escapeHtml(p.quality.evidence_label)}` : ''}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-caption-open="${idx}"
+                    class="shrink-0 text-[11px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer bg-transparent border-0 p-0"
+                  >
+                    灯箱 ↗
+                  </button>
+                </div>
+                ${pSumZh ? `<p class="m-0 editorial-summary text-[13px] leading-[1.6]">${escapeHtml(pSumZh)}</p>` : ''}
+                ${
+                  hasEn
+                    ? `<details class="bilingual-toggle">
+                        <summary>英文原文 ▾</summary>
+                        <div class="bilingual-toggle-body">
+                          ${pTitleEn && pTitleEn !== pTitleZh ? `<div class="bilingual-en-title">${escapeHtml(pTitleEn)}</div>` : ''}
+                          ${pSumEn && pSumEn !== pSumZh ? `<p class="m-0 bilingual-en-summary">${escapeHtml(pSumEn)}</p>` : ''}
+                        </div>
+                      </details>`
+                    : ''
+                }
+              </div>`;
+          })
           .join('');
-        filmstripEl.querySelectorAll<HTMLButtonElement>('[data-film-idx]').forEach((btn) => {
+
+        photoListEl.querySelectorAll<HTMLButtonElement>('[data-caption-open]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            photoIdx = Number(btn.dataset.filmIdx);
-            renderStagePhoto();
+            openLightboxAt(Number(btn.dataset.captionOpen), btn);
           });
         });
       }
@@ -506,16 +863,16 @@ const critiqueDimensions = [
         lessonsBox.innerHTML = g.related_lesson_ids
           .map(
             (lid) =>
-              `<a href="/courses/${lid}" class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[rgba(224,164,67,0.4)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:bg-[rgba(224,164,67,0.22)]">
+              `<a href="/courses/${lid}" class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]">
                 <span class="font-mono-tabular">${lid}</span>
-                <span>${lessonTitles[lid] || ''}</span>
+                <span>${escapeHtml(lessonTitles[lid] || '')}</span>
                 <span>→</span>
               </a>`
           )
           .join('');
       }
 
-      renderStagePhoto();
+      renderJustifiedGrid();
       syncWeeklyBookmark();
     }
 
@@ -533,36 +890,22 @@ const critiqueDimensions = [
       syncWeeklyBookmark();
     });
 
-    lightboxBtn?.addEventListener('click', () => {
-      const g = groups[groupIdx];
-      if (!g) return;
-      const opener = (window as unknown as { openPhotoLightbox?: (o: unknown) => void }).openPhotoLightbox;
-      if (typeof opener === 'function') {
-        opener({
-          mode: 'series',
-          startIndex: photoIdx,
-          triggerEl: lightboxBtn,
-          items: g.photos.map((p) => ({
-            src: p.local_image,
-            title: p.title,
-            subtitle: `${g.group_label_zh} · ${g.series_title}`,
-            author: `${g.platform} · ${g.photographer}`,
-            badges: [g.group_label_zh, g.track === 'inbox_manual' ? '人工投喂' : '公开源'],
-            description: g.summary,
-            meta: [
-              { label: 'EXIF 参数', value: p.exif || '未获取' },
-              { label: '数据快照', value: g.as_of },
-            ],
-            lessons: g.related_lesson_ids.map((lid) => ({
-              id: lid,
-              label: `${lid} ${lessonTitles[lid] || ''}`.trim(),
-            })),
-            externalUrl: g.source_url,
-            sourceLabel: `来源：${g.source}`,
-          })),
-        });
-      }
-    });
+    // Responsive ResizeObserver with 100ms debounce
+    if (wallEl && typeof ResizeObserver !== 'undefined') {
+      let resizeTimer: number | undefined;
+      let lastWidth = Math.floor(wallEl.getBoundingClientRect().width);
+      const ro = new ResizeObserver((entries) => {
+        const nextW = Math.floor(entries[0]?.contentRect.width || 0);
+        if (nextW > 0 && Math.abs(nextW - lastWidth) >= 4) {
+          lastWidth = nextW;
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            renderJustifiedGrid();
+          }, 100);
+        }
+      });
+      ro.observe(wallEl);
+    }
 
     renderGroup();
     window.addEventListener(STATE_EVENT, syncWeeklyBookmark);

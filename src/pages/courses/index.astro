@@ -92,7 +92,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
               return (
                 <div
                   title="12 课 MVP 验收后按每批 3 课滚动更新"
-                  class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-subtle)] bg-[rgba(26,28,31,0.45)] p-4 flex flex-col justify-between gap-3 cursor-not-allowed opacity-70"
+                  class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between gap-3 cursor-not-allowed opacity-70"
                 >
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
@@ -137,14 +137,14 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
         const id = el.dataset.courseBadge || '';
         if (doneSet.has(id)) {
           el.textContent = '已完成';
-          el.style.color = '#45B37C';
-          el.style.borderColor = 'rgba(69,179,124,0.45)';
+          el.style.color = 'var(--status-success)';
+          el.style.borderColor = 'var(--status-success)';
           el.style.backgroundColor = 'rgba(69,179,124,0.12)';
         } else if (lastVisitedLesson === id) {
           el.textContent = '学习中';
-          el.style.color = '#E0A443';
-          el.style.borderColor = 'rgba(224,164,67,0.45)';
-          el.style.backgroundColor = 'rgba(224,164,67,0.14)';
+          el.style.color = 'var(--accent-primary)';
+          el.style.borderColor = 'var(--accent-primary)';
+          el.style.backgroundColor = 'var(--accent-soft)';
         } else {
           el.textContent = '待学';
           el.style.color = '';

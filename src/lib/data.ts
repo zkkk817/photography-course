@@ -10,6 +10,16 @@ export interface SourceStatus {
   note: string;
 }
 
+export interface QualityMeta {
+  image_sha256?: string;
+  cache_sha256?: string;
+  evidence_url?: string;
+  evidence_kind?: string;
+  evidence_label?: string;
+  likes?: number | null;
+  reviewed_as_of?: string;
+}
+
 export interface AwardItem {
   id: string;
   contest_key: string;
@@ -21,10 +31,13 @@ export interface AwardItem {
   tags: string[];
   award_level: string;
   title: string;
+  title_zh?: string;
+  title_en?: string;
   photographer: string;
   country: string;
   official_caption: string;
   summary_zh: string;
+  summary_en?: string;
   craft_highlights: string[];
   analysis_status: 'completed' | 'pending_vision_api' | string;
   related_lesson_ids: string[];
@@ -32,6 +45,10 @@ export interface AwardItem {
   local_image: string;
   image_width: number | null;
   image_height: number | null;
+  width?: number | null;
+  height?: number | null;
+  source_priority?: string;
+  quality?: QualityMeta;
   official_url: string;
   source: string;
   source_url: string;
@@ -56,6 +73,10 @@ export interface AwardsSnapshot {
 export interface ContestItem {
   id: string;
   name: string;
+  title_zh?: string;
+  title_en?: string;
+  summary_zh?: string;
+  summary_en?: string;
   organizer: string;
   region: string;
   categories: string[];
@@ -69,6 +90,8 @@ export interface ContestItem {
   official_url: string;
   banner_url: string;
   local_banner: string;
+  width?: number | null;
+  height?: number | null;
   source: string;
   source_url: string;
   as_of: string;
@@ -88,12 +111,20 @@ export interface ContestsSnapshot {
 export interface WeeklyPhoto {
   index: number;
   title: string;
+  title_zh?: string;
+  title_en?: string;
   caption: string;
+  summary_zh?: string;
+  summary_en?: string;
   original_url: string;
   local_image: string;
   width: number | null;
   height: number | null;
   exif: string;
+  photographer?: string;
+  award_id?: string;
+  source_priority?: string;
+  quality?: QualityMeta;
 }
 
 export interface WeeklyCritique {
@@ -114,9 +145,14 @@ export interface WeeklyGroup {
   track: 'inbox_manual' | 'public_auto' | string;
   series_id: string;
   series_title: string;
+  title_zh?: string;
+  title_en?: string;
   photographer: string;
   platform: string;
   summary: string;
+  summary_zh?: string;
+  summary_en?: string;
+  source_priority?: string;
   photos: WeeklyPhoto[];
   critique_status: 'completed' | 'pending_vision_api' | string;
   critique_model: string;
@@ -127,6 +163,35 @@ export interface WeeklyGroup {
   source: string;
   source_url: string;
   as_of: string;
+}
+
+export interface ColumnItem {
+  id: string;
+  title_zh: string;
+  title_en?: string;
+  summary_zh: string;
+  summary_en?: string;
+  author_or_source: string;
+  category: string;
+  cover?: string;
+  cover_url?: string;
+  width?: number | null;
+  height?: number | null;
+  related_lesson_ids: string[];
+  original_url: string;
+  source: string;
+  source_url: string;
+  as_of: string;
+}
+
+export interface ColumnsSnapshot {
+  schema_version: string;
+  module: string;
+  as_of: string;
+  generated_at: string;
+  copyright_notice: string;
+  source_status: SourceStatus[];
+  items: ColumnItem[];
 }
 
 export interface RotationPoolItem {
@@ -258,11 +323,57 @@ export function loadWeeklySnapshot(weekId: string): WeeklySnapshot | null {
   return readJsonSafe<WeeklySnapshot | null>(p, null);
 }
 
+export function loadColumns(): ColumnsSnapshot {
+  return readJsonSafe<ColumnsSnapshot>(path.join(DATA_ROOT, 'columns.json'), {
+    schema_version: '1.1.0',
+    module: 'columns',
+    as_of: '未获取',
+    generated_at: '',
+    copyright_notice: '本站提供策展摘要和原文链接，封面预览仅供个人私有学习。',
+    source_status: [],
+    items: [],
+  });
+}
+
+export function getPriorityBadge(
+  priority?: string
+): { code: string; shortLabel: string; fullLabel: string } | null {
+  switch (priority) {
+    case 'P1':
+      return { code: 'P1', shortLabel: '世界大赛', fullLabel: 'P1 世界大赛' };
+    case 'P2':
+      return { code: 'P2', shortLabel: '国内大赛', fullLabel: 'P2 国内大赛' };
+    case 'P3':
+      return { code: 'P3', shortLabel: '社区赛', fullLabel: 'P3 社区赛' };
+    case 'P4':
+      return { code: 'P4', shortLabel: '高赞精选', fullLabel: 'P4 高赞精选' };
+    default:
+      return null;
+  }
+}
+
+export function hasDistinctEnglish(
+  zhTitle?: string,
+  enTitle?: string,
+  zhSummary?: string,
+  enSummary?: string
+): boolean {
+  const clean = (v?: string) => (v && v !== '未获取' ? v.trim() : '');
+  const zt = clean(zhTitle);
+  const et = clean(enTitle);
+  const zs = clean(zhSummary);
+  const es = clean(enSummary);
+  const titleDiff = Boolean(et && et !== zt);
+  const summaryDiff = Boolean(es && es !== zs);
+  return titleDiff || summaryDiff;
+}
+
 export function getGlobalAsOf(): string {
   const dates = [
     loadAwards().as_of,
     loadContests().as_of,
     loadWeeklyIndex().as_of,
+    loadColumns().as_of,
   ].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
   if (dates.length === 0) return '2026-12-12';
   return dates.sort().reverse()[0];

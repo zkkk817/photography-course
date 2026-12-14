@@ -8,7 +8,6 @@
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.7;
-    color-scheme: dark;
     scroll-behavior: smooth;
   }
 
@@ -19,6 +18,7 @@
     color: var(--text-primary);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, h4 {
@@ -29,7 +29,7 @@
 
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #121315, 0 0 0 4px #E0A443;
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-primary);
   }
 }
 
@@ -39,6 +39,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .editorial-img,
+  .group:hover .editorial-img {
+    transform: none !important;
   }
 }
 
@@ -170,17 +174,24 @@
   color: var(--accent-primary);
 }
 
-/* LightingDiagram & SVG Container inside Course MDX */
+/* LightingDiagram & SVG Container inside Course MDX — always keeps darkroom blueprint backdrop */
 .lighting-diagram-figure {
   margin: 18px 0 24px 0;
-  background-color: var(--bg-photo-mat);
-  border: 1px solid var(--border-subtle);
+  background-color: #0B0C0D;
+  border: 1px solid #262930;
   border-radius: var(--radius-md);
   padding: 16px;
   position: relative;
+  color: #F0F1F3;
+  --text-primary: #F0F1F3;
+  --text-secondary: #B2B7C0;
+  --text-muted: #9AA1AC;
+  --border-subtle: #262930;
+  --accent-primary: #DFA344;
+  --accent-soft: rgba(223, 163, 68, 0.14);
   background-image:
-    linear-gradient(to right, rgba(30, 33, 38, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 33, 38, 0.55) 1px, transparent 1px);
+    linear-gradient(to right, rgba(38, 42, 48, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 42, 48, 0.55) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -196,7 +207,7 @@
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.55;
-  color: var(--text-secondary);
+  color: #B2B7C0;
 }
 
 .lighting-diagram-toolbar {
@@ -206,8 +217,143 @@
   gap: 12px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid #262930;
   flex-wrap: wrap;
+}
+
+/* =========================================================
+   v1.1 Magazine Curatorial Typography & Frameless Galleries
+   ========================================================= */
+.editorial-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sharp);
+  background-color: var(--bg-photo-mat);
+}
+
+.editorial-img {
+  display: block;
+  transition: transform var(--dur-zoom) var(--ease-editorial);
+}
+
+.group:hover .editorial-img,
+.editorial-hover-parent:hover .editorial-img {
+  transform: scale(1.02);
+}
+
+.editorial-corner-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  padding: 12px 28px 22px 14px;
+  background: var(--badge-scrim);
+  color: var(--badge-text);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.editorial-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  transition: color 180ms ease;
+}
+
+.editorial-byline {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.editorial-summary {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+.bilingual-toggle {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.bilingual-toggle summary {
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 150ms ease;
+}
+
+.bilingual-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.bilingual-toggle summary:hover {
+  color: var(--text-primary);
+}
+
+.bilingual-toggle-body {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+.bilingual-en-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.bilingual-en-summary {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.filter-pill {
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  padding: 4px 11px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.filter-pill-active {
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary);
+  background-color: var(--accent-soft);
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
 }
 
 /* Course page 3-col (>1360px, e.g. 1440px) vs 2-col (1024px-1360px, e.g. 1280px) */
