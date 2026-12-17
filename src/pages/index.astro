@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CURRICULUM_STAGES, MVP_LESSONS, MVP_LESSON_IDS } from '../data/curriculum';
+import { CURRICULUM_STAGES, PUBLISHED_LESSONS, PUBLISHED_LESSON_IDS } from '../data/curriculum';
 import {
   decodeHtmlEntities,
   getGlobalAsOf,
@@ -51,8 +51,8 @@ const previewColumns = columnsData.items.slice(0, 3);
 const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 const electiveStage = CURRICULUM_STAGES.find((s) => s.isElective);
 
-const mvpMetaMap = Object.fromEntries(
-  MVP_LESSONS.map((l) => [l.id, { id: l.id, title: l.title }])
+const publishedMetaMap = Object.fromEntries(
+  PUBLISHED_LESSONS.map((l) => [l.id, { id: l.id, title: l.title }])
 );
 ---
 
@@ -64,10 +64,10 @@ const mvpMetaMap = Object.fromEntries(
         <div class="space-y-2 max-w-[740px]">
           <div class="flex items-center gap-3 flex-wrap">
             <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
-              30 课必修 + 10 课进阶 · 首版 12 课 MVP 已上线
+              30 课必修 + 10 课进阶 · 已上线 {PUBLISHED_LESSON_IDS.length} 课
             </span>
             <span class="text-xs font-mono-tabular text-[var(--text-muted)]">
-              已学 <strong id="home-progress-count" class="text-[var(--text-primary)]">0</strong> / {MVP_LESSON_IDS.length} 课
+              已学 <strong id="home-progress-count" class="text-[var(--text-primary)]">0</strong> / {PUBLISHED_LESSON_IDS.length} 课
               <span class="mx-1.5 text-[var(--border-strong)]">·</span>
               错题本待复习 <strong id="home-mistake-count" class="text-[var(--status-warning)]">0</strong> 题
             </span>
@@ -105,7 +105,7 @@ const mvpMetaMap = Object.fromEntries(
         <div>
           <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">系统学习地图（M0–M5 · 30 课必修全览）</h2>
           <p class="mt-1 mb-0 text-[13px] text-[var(--text-secondary)]">
-            实心卡片为已上线 <strong class="text-[var(--accent-primary)]">12 课 MVP</strong>（可点击进入学习与自测）；虚线条目为 v1.5 滚动补齐队列。
+            实心卡片为已上线 <strong class="text-[var(--accent-primary)]">{PUBLISHED_LESSON_IDS.length} 课</strong>（可点击进入学习与自测）；虚线条目为 v1.5 滚动补齐队列。
           </p>
         </div>
         <a href={withBase('/courses')} class="text-xs font-medium text-[var(--accent-primary)] hover:underline no-underline">
@@ -115,7 +115,7 @@ const mvpMetaMap = Object.fromEntries(
 
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {coreStages.map((stage) => {
-          const mvpInStage = stage.lessons.filter((l) => l.mvp).length;
+          const publishedInStage = stage.lessons.filter((l) => l.published).length;
           return (
             <div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-col gap-3.5">
               <div class="flex items-start justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
@@ -124,13 +124,13 @@ const mvpMetaMap = Object.fromEntries(
                   <p class="mt-1 mb-0 text-xs leading-relaxed text-[var(--text-muted)]">{stage.goal}</p>
                 </div>
                 <span class="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-mono-tabular text-[var(--text-secondary)]">
-                  MVP {mvpInStage}/{stage.lessons.length}
+                  已上线 {publishedInStage}/{stage.lessons.length}
                 </span>
               </div>
 
               <div class="space-y-2">
                 {stage.lessons.map((lesson) =>
-                  lesson.mvp ? (
+                  lesson.published ? (
                     <a
                       href={withBase(`/courses/${lesson.id}`)}
                       data-lesson-card={lesson.id}
@@ -153,7 +153,7 @@ const mvpMetaMap = Object.fromEntries(
                     </a>
                   ) : (
                     <div
-                      title="12 课 MVP 验收后按每批 3 课滚动更新"
+                      title="v1.5 课程分批滚动上线中"
                       class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-70"
                     >
                       <div class="min-w-0 flex items-center gap-2">
@@ -185,23 +185,47 @@ const mvpMetaMap = Object.fromEntries(
             <span class="text-xs font-normal text-[var(--text-secondary)]">展开查看 10 课明细 ▾</span>
           </summary>
           <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
-            {electiveStage.lessons.map((lesson) => (
-              <div
-                title="12 课 MVP 验收后滚动更新"
-                class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-80"
-              >
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="font-mono-tabular text-xs text-[var(--text-muted)]">{lesson.id}</span>
-                    <span class="truncate text-[13px] text-[var(--text-secondary)]">{lesson.title}</span>
+            {electiveStage.lessons.map((lesson) =>
+              lesson.published ? (
+                <a
+                  href={withBase(`/courses/${lesson.id}`)}
+                  data-lesson-card={lesson.id}
+                  class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 no-underline hover:border-[var(--accent-primary)] transition-colors group"
+                >
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">{lesson.id}</span>
+                      <span class="truncate text-[13px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                        {lesson.title}
+                      </span>
+                    </div>
+                    <p class="m-0 mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">{lesson.summary}</p>
                   </div>
-                  <p class="m-0 mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">{lesson.summary}</p>
+                  <span
+                    data-lesson-status={lesson.id}
+                    class="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)]"
+                  >
+                    待学
+                  </span>
+                </a>
+              ) : (
+                <div
+                  title="v1.5 课程分批滚动上线中"
+                  class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-80"
+                >
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono-tabular text-xs text-[var(--text-muted)]">{lesson.id}</span>
+                      <span class="truncate text-[13px] text-[var(--text-secondary)]">{lesson.title}</span>
+                    </div>
+                    <p class="m-0 mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">{lesson.summary}</p>
+                  </div>
+                  <span class="shrink-0 rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    v1.5 规划中
+                  </span>
                 </div>
-                <span class="shrink-0 rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
-                  v1.5 规划中
-                </span>
-              </div>
-            ))}
+              )
+            )}
           </div>
         </details>
       )}
@@ -514,7 +538,7 @@ const mvpMetaMap = Object.fromEntries(
     </section>
   </div>
 
-  <script define:vars={{ mvpMetaMap, mvpOrder: MVP_LESSON_IDS, allActiveContestsPayload }}>
+  <script define:vars={{ mvpMetaMap: publishedMetaMap, mvpOrder: PUBLISHED_LESSON_IDS, allActiveContestsPayload }}>
     window.__HOME_MVP_META__ = mvpMetaMap;
     window.__HOME_MVP_ORDER__ = mvpOrder;
     window.__HOME_CONTESTS__ = allActiveContestsPayload;

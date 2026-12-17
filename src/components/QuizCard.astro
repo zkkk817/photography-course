@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/url';
+import { PUBLISHED_LESSON_IDS } from '../data/curriculum';
 
 interface QuizQuestion {
   question: string;
@@ -27,7 +28,7 @@ const optionLetters = ['A', 'B', 'C', 'D'];
     <div>
       <h3 class="m-0 text-[15px] font-semibold text-[var(--text-primary)]">课末 3 题自测（错题自动入本）</h3>
       <p class="mt-0.5 mb-0 text-xs text-[var(--text-muted)]">
-        提交后自动记录本课完成度至 <code class="font-mono-tabular text-[var(--text-secondary)]">X/12</code>，答错题目自动加入错题本复习
+        提交后自动记录本课完成度至 <code class="font-mono-tabular text-[var(--text-secondary)]">X/{PUBLISHED_LESSON_IDS.length}</code>，答错题目自动加入错题本复习
       </p>
     </div>
     <span class="hidden rounded-full px-3 py-1 text-xs font-semibold font-mono-tabular" data-quiz-score-badge></span>

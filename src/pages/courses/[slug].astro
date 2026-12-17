@@ -6,7 +6,7 @@ import ExifCard from '../../components/ExifCard.astro';
 import LightingDiagram from '../../components/LightingDiagram.astro';
 import Checklist from '../../components/Checklist.astro';
 import QuizCard from '../../components/QuizCard.astro';
-import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+import { CURRICULUM_STAGES, PUBLISHED_LESSON_IDS } from '../../data/curriculum';
 import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -57,7 +57,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
           <a href={withBase('/courses')} class="text-xs font-semibold text-[var(--text-primary)] no-underline hover:text-[var(--accent-primary)]">
             ← 全部课程地图
           </a>
-          <span class="font-mono-tabular text-[11px] text-[var(--accent-primary)]" id="sidebar-mvp-ratio">0/12</span>
+          <span class="font-mono-tabular text-[11px] text-[var(--accent-primary)]" id="sidebar-mvp-ratio">0/{PUBLISHED_LESSON_IDS.length}</span>
         </div>
 
         <div class="space-y-3.5">
@@ -69,7 +69,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
               <ul class="m-0 list-none p-0 space-y-1">
                 {stage.lessons.map((l) => {
                   const isCurrent = l.id === d.id;
-                  if (l.mvp) {
+                  if (l.published) {
                     return (
                       <li>
                         <a
@@ -415,7 +415,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
   <!-- Mount LightingDiagram enhancer script for MDX SVG figures -->
   <LightingDiagram />
 
-  <script define:vars={{ lessonId: d.id, cover: resolvedCover, lessonTitle: d.title, mvpIds: MVP_LESSON_IDS }}>
+  <script define:vars={{ lessonId: d.id, cover: resolvedCover, lessonTitle: d.title, mvpIds: PUBLISHED_LESSON_IDS }}>
     window.__COURSE_CONTEXT__ = { lessonId, cover, lessonTitle, mvpIds };
   </script>
 

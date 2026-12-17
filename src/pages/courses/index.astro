@@ -1,11 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { CURRICULUM_STAGES, MVP_LESSON_IDS } from '../../data/curriculum';
+import { CURRICULUM_STAGES, PUBLISHED_LESSON_IDS } from '../../data/curriculum';
 import { withBase } from '../../lib/url';
 
 const allCourses = await getCollection('courses');
+const allGlossary = await getCollection('glossary');
 const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
+const publishedCount = PUBLISHED_LESSON_IDS.length;
+const totalQuizQuestions = allCourses.reduce((sum, c) => sum + c.data.quiz.length, 0);
 ---
 
 <BaseLayout title="系统课程中心" activeNav="courses">
@@ -16,7 +19,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
         <div class="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
           <span>系统课程中心</span>
           <span>/</span>
-          <span class="font-mono-tabular text-[var(--accent-primary)]">12 课 MVP · 36 道自测题</span>
+          <span class="font-mono-tabular text-[var(--accent-primary)]">{publishedCount} 课已上线 · {totalQuizQuestions} 道自测题</span>
         </div>
         <h1 class="mt-2 mb-1 text-2xl font-semibold text-[var(--text-primary)]">
           从启蒙到后期调色的 6 阶段系统路径
@@ -30,7 +33,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
           href={withBase('/glossary')}
           class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
         >
-          术语表 (15)
+          术语表 ({allGlossary.length})
         </a>
         <a
           href={withBase('/courses/mistakes')}
@@ -51,14 +54,14 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
               <p class="mt-0.5 mb-0 text-xs text-[var(--text-muted)]">{stage.goal}</p>
             </div>
             <span class="text-xs font-mono-tabular text-[var(--text-muted)]">
-              {stage.lessons.filter((l) => l.mvp).length} / {stage.lessons.length} 课可用
+              {stage.lessons.filter((l) => l.published).length} / {stage.lessons.length} 课可用
             </span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {stage.lessons.map((lesson) => {
               const entry = courseMap.get(lesson.id);
-              if (lesson.mvp && entry) {
+              if (lesson.published && entry) {
                 return (
                   <a
                     href={withBase(`/courses/${lesson.id}`)}
@@ -92,7 +95,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
               }
               return (
                 <div
-                  title="12 课 MVP 验收后按每批 3 课滚动更新"
+                  title="v1.5 课程分批滚动上线中"
                   class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between gap-3 cursor-not-allowed opacity-70"
                 >
                   <div class="space-y-1.5">
@@ -108,7 +111,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
                     <p class="m-0 text-xs text-[var(--text-muted)] line-clamp-2">{lesson.summary}</p>
                   </div>
                   <div class="border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)]">
-                    MVP 验收后滚动更新
+                    v1.5 滚动上线中
                   </div>
                 </div>
               );
@@ -119,7 +122,7 @@ const courseMap = new Map(allCourses.map((c) => [c.data.id, c]));
     </div>
   </div>
 
-  <script define:vars={{ mvpIds: MVP_LESSON_IDS }}>
+  <script define:vars={{ mvpIds: PUBLISHED_LESSON_IDS }}>
     window.__COURSES_MVP_IDS__ = mvpIds;
   </script>
 

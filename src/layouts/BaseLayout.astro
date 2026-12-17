@@ -1,10 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import '../styles/global.css';
 import SearchModal from '../components/SearchModal.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { getGlobalAsOf } from '../lib/data';
 import { withBase } from '../lib/url';
-import { MVP_LESSON_IDS } from '../data/curriculum';
+import { PUBLISHED_LESSON_IDS } from '../data/curriculum';
 
 interface Props {
   title: string;
@@ -29,7 +30,8 @@ const navItems = [
   { key: 'weekly', label: '每周精选', href: withBase('/weekly') },
 ] as const;
 
-const totalMvp = MVP_LESSON_IDS.length;
+const totalPublished = PUBLISHED_LESSON_IDS.length;
+const glossaryCount = (await getCollection('glossary')).length;
 ---
 
 <!doctype html>
@@ -127,7 +129,7 @@ const totalMvp = MVP_LESSON_IDS.length;
 
           <a
             href={withBase('/courses')}
-            title="查看 12 课 MVP 学习进度"
+            title={`查看 ${totalPublished} 课已上线学习进度`}
             class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs no-underline hover:border-[var(--accent-primary)] transition-colors"
           >
             <span class="h-1.5 w-14 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
@@ -138,7 +140,7 @@ const totalMvp = MVP_LESSON_IDS.length;
               ></span>
             </span>
             <span id="nav-progress-text" class="font-mono-tabular font-semibold text-[var(--text-primary)]">
-              0/{totalMvp}
+              0/{totalPublished}
             </span>
           </a>
         </div>
@@ -156,7 +158,7 @@ const totalMvp = MVP_LESSON_IDS.length;
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>仅限个人私有学习使用 · 作品版权归原作者及赛事方所有</span>
           <span class="text-[var(--border-strong)]">|</span>
-          <a href={withBase('/glossary')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">摄影术语表 (15)</a>
+          <a href={withBase('/glossary')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">摄影术语表 ({glossaryCount})</a>
           <a href={withBase('/courses/mistakes')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">我的错题本</a>
           <a href={withBase('/columns')} class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] no-underline">精选专栏</a>
         </div>
@@ -171,17 +173,17 @@ const totalMvp = MVP_LESSON_IDS.length;
 
     <script>
       import { getProgress, STATE_EVENT, THEME_KEY } from '../lib/storage';
-      import { MVP_LESSON_IDS } from '../data/curriculum';
+      import { PUBLISHED_LESSON_IDS } from '../data/curriculum';
 
-      const mvpSet = new Set(MVP_LESSON_IDS);
+      const publishedSet = new Set(PUBLISHED_LESSON_IDS);
 
       function syncNavProgress() {
         const { completedLessons } = getProgress();
-        const doneCount = completedLessons.filter((id) => mvpSet.has(id)).length;
-        const pct = Math.round((doneCount / MVP_LESSON_IDS.length) * 100);
+        const doneCount = completedLessons.filter((id) => publishedSet.has(id)).length;
+        const pct = Math.round((doneCount / PUBLISHED_LESSON_IDS.length) * 100);
         const textEl = document.getElementById('nav-progress-text');
         const barEl = document.getElementById('nav-progress-bar');
-        if (textEl) textEl.textContent = `${doneCount}/${MVP_LESSON_IDS.length}`;
+        if (textEl) textEl.textContent = `${doneCount}/${PUBLISHED_LESSON_IDS.length}`;
         if (barEl) barEl.style.width = `${pct}%`;
       }
 
