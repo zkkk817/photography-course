@@ -11,7 +11,12 @@ import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
-  const sorted = [...courses].sort((a, b) => a.data.order - b.data.order);
+  const orderMap = new Map(PUBLISHED_LESSON_IDS.map((id, idx) => [id, idx]));
+  const sorted = [...courses].sort((a, b) => {
+    const ai = orderMap.get(a.data.id) ?? Number.MAX_SAFE_INTEGER;
+    const bi = orderMap.get(b.data.id) ?? Number.MAX_SAFE_INTEGER;
+    return ai !== bi ? ai - bi : a.data.order - b.data.order;
+  });
   return sorted.map((course, idx) => ({
     params: { slug: course.data.id },
     props: {

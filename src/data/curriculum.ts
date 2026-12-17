@@ -204,7 +204,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '人像摄影（下）：夜景与棚拍实战',
         summary: '城市夜景人景平衡补光与室内单双灯棚拍流程',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
       {
@@ -220,7 +220,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '风光摄影（下）：滤镜与大光比',
         summary: 'CPL 消反光、ND 慢门流水与 AEB 包围曝光应对大光比',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
       {
@@ -228,7 +228,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '静物与美食摄影实战',
         summary: '桌面布景纹理、45°/90°机位与侧逆光激发食物食欲感',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
       {
@@ -236,7 +236,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '街头摄影（上）：隐蔽性与抓拍',
         summary: '28/35/50mm 焦段、估焦盲拍与街头肖像伦理边界',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
       {
@@ -244,7 +244,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '街头摄影（下）：光影与决定性瞬间',
         summary: '明暗切割、倒影剪影与黑白街头高反差影调控制',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
       {
@@ -252,7 +252,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '新闻与纪实摄影入门',
         summary: '现场五要素抓拍、3–9 张组图叙事弧线与纪实真实性红线',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M4',
       },
     ],
@@ -276,7 +276,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '影调重塑与局部光影塑造',
         summary: 'RGB 曲线对比控制与渐变/AI 蒙版分区重新打光',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M5',
       },
       {
@@ -292,7 +292,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: 'Photoshop 进阶修图与 P 图实战',
         summary: '图层蒙版去杂物与高低频/中性灰人像质感保留',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M5',
       },
       {
@@ -300,7 +300,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
         title: '导出规范与作品集编排',
         summary: 'sRGB 防偏色、锐化分辨率设置与组图叙事编排',
         mvp: false,
-        published: false,
+        published: true,
         stage: 'M5',
       },
     ],

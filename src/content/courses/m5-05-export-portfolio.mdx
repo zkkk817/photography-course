@@ -1,0 +1,241 @@
+---
+id: "5-5"
+order: 30
+stage: "M5"
+stageTitle: "M5 · 后期调色与 P 图思路"
+title: "导出规范与作品集编排"
+subtitle: "sRGB 防偏色、锐化分辨率设置与组图叙事编排"
+summary: "打通摄影全流程最后一公里：彻底解决「电脑修完发微信发灰偏色」的导出玄学，掌握网页/社交平台/实体打印的分辨率与锐化参数，以及把散落好片编排成专业个人作品集的策展方法。"
+readingTime: "18 分钟"
+difficulty: "中级"
+mvp: false
+updatedAt: "2026-12-17"
+prerequisites:
+  - "5-1"
+  - "5-3"
+cover:
+  src: "https://picsum.photos/id/149/1200/800"
+  alt: "经过统一色彩空间导出与视觉节奏编排的个人摄影作品集展示样片"
+  photographer: "Guillaume"
+  source: "Unsplash"
+  sourceUrl: "https://unsplash.com/photos/revxuIor0nY"
+  license: "Unsplash License (CC0)"
+keyTakeaways:
+  - "防偏色导出唯一铁律：只要照片用于屏幕浏览（微信、小红书、微博、网页、竞赛初赛），导出色彩空间必须锁定为 **sRGB**，绝不选 Adobe RGB 或 ProPhoto RGB（否则非广色域环境直接发灰偏绿）。"
+  - "分场景匹配输出尺寸与压缩：社交平台/朋友圈别硬塞 40MB 原图被 App 暴力二次压缩，直接导出长边 `2048px–3000px`、JPG 品质 `85%–92%`、开启「针对屏幕锐化：标准」，画质反而最锐利。"
+  - "作品集编排（Editing & Sequencing）比单张修图更显段位：一个专题 6–12 张，剔除重复角度的「鸡肋备胎片」，用「强冲击开篇 → 景别与色彩呼应过渡 → 留白余韵收尾」形成视觉乐章。"
+exif:
+  focalLength: "35mm"
+  aperture: "f/5.6"
+  shutterSpeed: "1/250s"
+  iso: "ISO 100"
+  wbOrEv: "sRGB IEC61966-2.1 · 长边 2048px"
+  cameraOrMetering: "Lightroom 导出与作品集策展规范"
+  rationale:
+    - "sRGB 是全球所有手机屏幕、网页浏览器与社交平台默认解码的基准色彩空间，锁定 sRGB 能确保你的作品在 99% 设备上色彩一致。"
+    - "微信/小红书等平台会对超过 3000px 或体积过大的图片强行暴力降质压缩；主动按长边 2048px–2560px + 屏幕输出锐化导出，能绕过平台二次破坏。"
+    - "物理相册/展览打印则需 300 PPI 无损大尺寸（Adobe RGB 或与印厂校色配置文件匹配）。"
+beforeAfter:
+  beforeSrc: "https://picsum.photos/id/149/1200/800?grayscale"
+  afterSrc: "https://picsum.photos/id/149/1200/800"
+  beforeLabel: "BEFORE · 误导出 ProPhoto RGB 发网页（发灰发暗偏色）"
+  afterLabel: "AFTER · sRGB + 屏幕标准锐化（色彩鲜活、边缘锐利）"
+  steps:
+    - "第一步：在 Lightroom 导出面板「文件设置」中将图像格式设为 JPEG，色彩空间严格锁定为 sRGB，品质设为 90。"
+    - "第二步：「调整图像大小」勾选调整大小以适合「长边」，设为 2560 像素（高清大屏/赛事投稿通用尺寸）。"
+    - "第三步：「输出锐化」勾选针对「屏幕」锐化，数量选「标准」，让缩小后的成片依然保持通透解析力。"
+exercise:
+  title: "45 分钟「个人首批 8 张精选作品集」导出与策展实战"
+  task: "从你学习 M0–M5 以来拍的所有照片中，精挑细选 8 张同一主题或色调协调的作品（可混搭风光/街头/人像但色调情绪需统一）。① 按本课规范导出两套版本：套 A（社交分享版：sRGB、长边 2048px、JPG 品质 90、屏幕标准锐化）；套 B（存档打印版：300 PPI 原尺寸 TIFF/最高品质 JPG）。② 在电脑文件夹或相册中排好 1–8 号展示顺序，写出每组的首尾呼应理由。"
+  acceptanceCriteria:
+    - "套 A 发送到自己手机微信查看时，色彩饱和度与电脑修图软件里高度一致，无发灰偏绿现象。"
+    - "8 张作品集中没有两张构图机位高度雷同的重复废片。"
+    - "开篇第 1 张（Hook）与结尾第 8 张（Closure）节奏合理、主题统一。"
+selfCheck:
+  - symptom: "电脑 Lightroom 里色彩饱满通透，导出 JPG 发到微信或网页瞬间变灰变暗、像褪了色"
+    step: "步骤 1 · 检查导出色彩空间是否为 sRGB"
+    fix: "100% 是误选了 Adobe RGB 或 ProPhoto RGB！打开导出对话框，把「色彩空间」改回 sRGB 重新导出，偏色立刻痊愈。"
+  - symptom: "发朋友圈原图明明 25MB 超级清晰，发出去却糊成马赛克"
+    step: "步骤 2 · 主动控尺寸防平台暴力重压"
+    fix: "社交平台服务器会粗暴压缩超大文件！自己提前在 Lightroom 里把长边缩到 `2048px`（或限制文件大小 `≤3MB`）并开启「屏幕锐化：标准」，比上传 25MB 原图清晰得多。"
+  - symptom: "选了 15 张照片放进作品集，自己看着都觉得有点啰嗦拖沓"
+    step: "步骤 3 · 狠心「杀掉你的最爱」做减法"
+    fix: "策展铁律「宁缺毋滥」：同一机位拍了 3 张微调表情的，只留最顶尖的 1 张；把拖累整体节奏的平庸第 11–15 张果断删掉，8 张全精品的震撼力远胜 15 张良莠不齐。"
+quiz:
+  - question: "为了防止照片在电脑修完后，发到微信朋友圈、小红书或网页浏览器时出现明显的「发灰、偏色、褪色」现象，导出 JPG 时色彩空间必须选择？"
+    options:
+      - "ProPhoto RGB"
+      - "sRGB"
+      - "CMYK"
+      - "LAB 色彩"
+    answerIndex: 1
+    explanation: "sRGB 是所有网页浏览器、手机端和社交 App 通用的标准色彩空间；ProPhoto RGB 与 Adobe RGB 色域过宽，在不支持色彩管理的网页端会被错误压缩导致严重发灰。"
+  - question: "为什么发微信或社交平台时，不建议直接上传 40MB 的超高像素原尺寸 JPG，而推荐主动导出「长边 2048px–2560px + 屏幕标准锐化」？"
+    options:
+      - "因为 2048px 的照片会自动变成 3D 立体图"
+      - "因为社交平台会对超大原图进行粗暴的服务器二次压缩导致画质变糊，提前按平台友好尺寸导出并做屏幕输出锐化反而能保留最佳清晰度"
+      - "因为电脑无法打开超过 10MB 的 JPG"
+      - "因为缩小尺寸可以自动修正拍摄时的跑焦"
+    answerIndex: 1
+    explanation: "主动在 Lightroom 内使用高质量插值算法缩图并配合屏幕输出锐化，远比交给社交平台服务端一刀切暴力压缩更清晰。"
+  - question: "在编排一组 6–12 张个人摄影作品集（Sequencing）时，以下哪项策展原则最能提升整组作品的专业观感？"
+    options:
+      - "把拍得最好的和最差的随机混在一起，凑满 50 张越大越好"
+      - "严格做减法剔除同角度重复平庸片，注重单张之间的色彩/线条/景别呼应，并用强有力作品开篇、留白余韵收尾"
+      - "每张照片用完全不同的重口味滤镜，展示自己会用很多预设"
+      - "把所有横图和竖图全部强制裁剪成 1:1 正方形"
+    answerIndex: 1
+    explanation: "作品集的威力取决于「木桶最弱的那一张」。删掉平庸片、保持统一视觉语言并设计开篇与收尾节奏，是专业摄影师的策展核心。"
+glossaryTerms:
+  - "raw-format"
+  - "white-balance"
+  - "color-temperature"
+---
+
+## 1. 本课目标样片
+
+![经过统一色彩空间导出与视觉节奏编排的个人摄影作品集展示样片](https://picsum.photos/id/149/1200/800)
+
+*样片来源：Photo by **Guillaume** on [Unsplash](https://unsplash.com/photos/revxuIor0nY)（Unsplash License / CC0 开源教学样片）。正确的色彩空间管理确保每一分色彩心血精准触达观众屏幕，而克制有序的组图编排则让零散照片升华为个人视觉名片。*
+
+恭喜你走到 **M5 后期模块的最后一课**，也是整个 30 课必修体系的收官之站！很多摄影人前面拍得辛苦、修得用心，却在最后点击「导出」和「发图」那一步功亏一篑。本课为你打通摄影闭环的最后一公里。
+
+---
+
+## 2. 只记 3 条核心结论
+
+1. **屏幕分享唯一标准：`sRGB`**——只要发微信、网页、小红书或投线上赛事，导出色彩空间必须选 `sRGB`，这是解决「电脑好看手机发灰」的终极答案。
+2. **主动缩图比硬传原图更清晰**：社交平台都会暴力重压超大原图！主动导出**长边 `2048px–2560px` + JPG 品质 `90` + 屏幕输出锐化（标准）**，画质反而最锐利。
+3. **作品集宁缺毋滥（Sequencing）**：6–12 张成组，删掉重复机位的「备胎片」，用「强冲击首图 → 色彩/景别流动呼应 → 余韵尾图」完成策展。
+
+---
+
+## 3. 原理与分场景导出参数表
+
+### 为什么不同用途需要完全不同的导出预设？
+
+一张 `6000×4000` 的全画幅原图适合冲印半米宽的装裱挂画，但扔进微信朋友圈只会被服务器瞬间压成带噪点的低清图；反之，拿 `2048px` 的网页图去印画册又会满屏马赛克。在 Lightroom 里建好这 3 个导出预设，一劳永逸：
+
+| 导出预设用途 | 格式 | 色彩空间 | 尺寸 / 分辨率 | 品质与输出锐化 |
+| --- | --- | --- | --- | --- |
+| **1. 微信 / 社交 / 网页展示** | `JPEG` | **`sRGB`** | 长边 `2048px–2560px` / `72 PPI` | 品质 `88–92` · 屏幕锐化（标准） |
+| **2. 国际摄影赛事投稿** | `JPEG` | **`sRGB`** | 长边 `3000px–4000px`（按赛事要求） | 品质 `95–100` · 屏幕锐化（低/标准） |
+| **3. 实体相册 / 画展微喷打印** | `TIFF / JPEG` | `Adobe RGB`（或印厂 ICC） | 不调整尺寸（原始像素） / `300 PPI` | 无损 / 品质 `100` · 光面/粗面纸锐化 |
+
+> **小贴士**：发微信公众号或参赛投稿时，如果平台有明确「单张不超过 5MB」限制，直接在 Lightroom 导出面板勾选**「限制文件大小至 4500 KB」**，软件会自动算出最高保留画质。
+
+---
+
+## 4. 色彩空间覆盖与防偏色示意图
+
+<figure>
+  <svg viewBox="0 0 640 250" role="img" aria-label="ProPhoto RGB与Adobe RGB和sRGB色彩空间包含关系及网页偏色原因示意图">
+    <rect width="640" height="250" fill="#0B0C0D" rx="10" />
+    <text x="24" y="30" fill="#ECEEF2" fontSize="12" fontWeight="600">为什么不能用 ProPhoto RGB 直接导出发朋友圈？</text>
+    <ellipse cx="195" cy="142" rx="145" ry="86" fill="#5B9BD5" fillOpacity="0.12" stroke="#5B9BD5" strokeDasharray="4 3" />
+    <text x="195" y="76" fill="#5B9BD5" fontSize="10" textAnchor="middle">ProPhoto RGB（软件内部调色用）</text>
+    <ellipse cx="195" cy="148" rx="110" ry="62" fill="#E0A443" fillOpacity="0.15" stroke="#E0A443" />
+    <text x="195" y="102" fill="#E0A443" fontSize="10" textAnchor="middle">Adobe RGB（专业打印用）</text>
+    <ellipse cx="195" cy="154" rx="76" ry="40" fill="#45B37C" fillOpacity="0.28" stroke="#45B37C" strokeWidth="2" />
+    <text x="195" y="158" fill="#45B37C" fontSize="11" fontWeight="700" textAnchor="middle">sRGB（屏幕通用唯一标准）</text>
+
+    <rect x="368" y="64" width="244" height="148" rx="8" fill="#141619" stroke="#2A2E35" />
+    <text x="490" y="90" fill="#ECEEF2" fontSize="11" fontWeight="700" textAnchor="middle">偏色原理一秒看懂</text>
+    <text x="384" y="118" fill="#A6ADB8" fontSize="10">• 手机/浏览器默认按 sRGB 解码图片。</text>
+    <text x="384" y="142" fill="#A6ADB8" fontSize="10">• 若强行把更宽的 ProPhoto 数据塞进</text>
+    <text x="384" y="158" fill="#A6ADB8" fontSize="10">  无色彩管理的网页，数值会被错误压扁，</text>
+    <text x="384" y="182" fill="#E05A5A" fontSize="10" fontWeight="600">→ 肉眼立刻看到：整体发灰、暗淡偏绿！</text>
+  </svg>
+  <figcaption>图 4-1：调色时可以在宽色域（ProPhoto RGB）里尽情发挥，但点击导出给屏幕观看的最后一刻必须转为 sRGB。</figcaption>
+</figure>
+
+---
+
+## 5. 个人作品集编排（Sequencing）节奏图
+
+把 8–10 张精选照片摆在桌面上（或 Lightroom 网格视图按住拖动排序），不要按「拍摄时间顺序」傻傻平铺，而是按**视觉节奏编排**：
+
+<figure>
+  <svg viewBox="0 0 640 240" role="img" aria-label="个人摄影作品集8张组图策展编排节奏示意图">
+    <rect width="640" height="240" fill="#0B0C0D" rx="10" />
+    <text x="24" y="30" fill="#ECEEF2" fontSize="12" fontWeight="600">作品集 4 段式策展节奏：像写一首短诗一样排列你的照片</text>
+    <rect x="24" y="54" width="136" height="122" rx="8" fill="#141619" stroke="#E0A443" strokeWidth="1.5" />
+    <text x="92" y="78" fill="#E0A443" fontSize="11" fontWeight="700" textAnchor="middle">第 1 张：强开篇</text>
+    <text x="92" y="106" fill="#ECEEF2" fontSize="10" textAnchor="middle">定下基调与抓眼张力</text>
+    <text x="92" y="128" fill="#A6ADB8" fontSize="10" textAnchor="middle">（Hook）让观众停下</text>
+
+    <rect x="176" y="54" width="136" height="122" rx="8" fill="#141619" stroke="#5B9BD5" strokeWidth="1.5" />
+    <text x="244" y="78" fill="#5B9BD5" fontSize="11" fontWeight="700" textAnchor="middle">第 2–4 张：展开</text>
+    <text x="244" y="106" fill="#ECEEF2" fontSize="10" textAnchor="middle">远中近景别穿插</text>
+    <text x="244" y="128" fill="#A6ADB8" fontSize="10" textAnchor="middle">建立主题的丰富维度</text>
+
+    <rect x="328" y="54" width="136" height="122" rx="8" fill="#141619" stroke="#45B37C" strokeWidth="1.5" />
+    <text x="396" y="78" fill="#45B37C" fontSize="11" fontWeight="700" textAnchor="middle">第 5–7 张：呼应</text>
+    <text x="396" y="106" fill="#ECEEF2" fontSize="10" textAnchor="middle">相邻两张有色彩/线条</text>
+    <text x="396" y="128" fill="#A6ADB8" fontSize="10" textAnchor="middle">或情绪上的隐秘连接</text>
+
+    <rect x="480" y="54" width="136" height="122" rx="8" fill="#141619" stroke="#ECEEF2" strokeWidth="1.5" />
+    <text x="548" y="78" fill="#ECEEF2" fontSize="11" fontWeight="700" textAnchor="middle">第 8 张：余韵尾声</text>
+    <text x="548" y="106" fill="#ECEEF2" fontSize="10" textAnchor="middle">克制、留白、安静</text>
+    <text x="548" y="128" fill="#A6ADB8" fontSize="10" textAnchor="middle">给观众留下回味</text>
+
+    <text x="320" y="212" fill="#A6ADB8" fontSize="10" textAnchor="middle">铁律：整套作品集的水准不是由你最好的那张决定的，而是由你没舍得删掉的「最弱那张」决定的！</text>
+  </svg>
+  <figcaption>图 5-1：相邻两张照片如果色调突然从极暖跳到极冷、或连续 3 张都是同一角度，立刻拆开或删掉较弱的那张。</figcaption>
+</figure>
+
+---
+
+## 6. 版权与水印建议
+
+- **克制使用水印**：花哨巨大、压在画面正中的艺术字水印会直接破坏构图呼吸感（绝大多数正规国际赛事甚至明令禁止任何水印签名）。平时社交分享如需署名，建议只在纯白边框底部用极小号无衬线体标注，或将 EXIF 版权元数据写入文件属性。
+- **元数据保留**：在导出面板勾选保留版权信息与相机 EXIF（如焦段/光圈/快门），方便自己复盘，也利于后续投稿比赛核验原片一致性。
+
+---
+
+## 7. 可执行策展与导出练习
+
+**练习任务：45 分钟「个人首批 8 张精选作品集」导出与策展实战**
+
+1. 从 M0–M5 期间拍摄的所有作业中，筛选出 8 张主题或色调最统一的代表作。
+2. 在 Lightroom 中建立两个导出预设：
+   - **微信社交版**：JPEG / `sRGB` / 长边 `2048px` / 品质 `90` / 屏幕锐化（标准）；
+   - **打印存档版**：TIFF 或最高品质 JPEG / `300 PPI` / 原始尺寸。
+3. 导出社交版发到手机微信与电脑对比色彩是否一致，并将 8 张作品按「开篇-展开-呼应-尾声」排序保存，为下一阶段冲击 **M6 进阶选修课与全球摄影赛事** 做好准备！
+
+**验收标准：**
+- 手机端与电脑端看到的成片色彩饱和度、亮暗反差基本零偏差；
+- 8 张作品集无重复机位，首尾呼应清晰。
+
+---
+
+## 8. 拍砸自检清单与课末自测
+
+### 拍砸自检清单
+
+- **现象 1：电脑修完色很正，发朋友圈/网页立刻灰暗偏绿** → `步骤 1 · 锁定 sRGB 导出` → 检查导出面板色彩空间，将 `ProPhoto RGB / Adobe RGB` 改为 `sRGB` 重新导出。
+- **现象 2：上传 25MB 高清原图发社交平台反而糊成一片** → `步骤 2 · 缩图 + 屏幕锐化` → 主动导出长边 `2048px–2560px` 并开启「针对屏幕锐化：标准」，避开平台暴力重压。
+- **现象 3：作品集凑了 20 张显得冗长乏味，别人滑到一半就关掉** → `步骤 3 · 砍半留精` → 删掉所有「好像还行但没亮点」的备胎片，把数量精简到 6–10 张全精品。
+
+### 课末 3 题自测
+
+1. **为了防止照片在电脑修完后，发到微信朋友圈、小红书或网页浏览器时出现明显的「发灰、偏色、褪色」现象，导出 JPG 时色彩空间必须选择？**
+   - A. ProPhoto RGB
+   - B. sRGB
+   - C. CMYK
+   - D. LAB 色彩
+   - *参考答案：B（下标 1）——sRGB 是移动端与网页浏览器的通用标准色彩空间。*
+
+2. **为什么发微信或社交平台时，不建议直接上传 40MB 的超高像素原尺寸 JPG，而推荐主动导出「长边 2048px–2560px + 屏幕标准锐化」？**
+   - A. 因为 2048px 的照片会自动变成 3D 立体图
+   - B. 因为社交平台会对超大原图进行粗暴的服务器二次压缩导致画质变糊，提前按平台友好尺寸导出并做屏幕输出锐化反而能保留最佳清晰度
+   - C. 因为电脑无法打开超过 10MB 的 JPG
+   - D. 因为缩小尺寸可以自动修正拍摄时的跑焦
+   - *参考答案：B（下标 1）——高质量客户端缩图配合屏幕输出锐化，能有效绕过社交平台的粗暴压缩。*
+
+3. **在编排一组 6–12 张个人摄影作品集（Sequencing）时，以下哪项策展原则最能提升整组作品的专业观感？**
+   - A. 把拍得最好的和最差的随机混在一起，凑满 50 张越大越好
+   - B. 严格做减法剔除同角度重复平庸片，注重单张之间的色彩/线条/景别呼应，并用强有力作品开篇、留白余韵收尾
+   - C. 每张照片用完全不同的重口味滤镜，展示自己会用很多预设
+   - D. 把所有横图和竖图全部强制裁剪成 1:1 正方形
+   - *参考答案：B（下标 1）——作品集讲究精简留精与视觉节奏编排，剔除最弱的那张才能拉高整体段位。*
