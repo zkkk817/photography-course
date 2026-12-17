@@ -1,4 +1,4 @@
-# 摄影系统学习 v1.0
+# 摄影系统学习 v1.5
 
 面向摄影零基础学习者的个人私有系统学习站，围绕「前期准备 → 参数设置 → 机位构图 → 用光灯位 → 后期调色 → 拍砸自检」打造可执行闭环，并集成全球获奖作品馆、进行中赛事日历与每周 5+1 精选评析。
 
@@ -59,7 +59,7 @@ py -3 scripts/analyze_series.py --target awards
 
 ## 四、目录边界说明
 
-- `src/content/courses/*.mdx` & `src/content/glossary/*.mdx`：12 课 MVP 正文与 15 条摄影术语表（内容线）；
+- `src/content/courses/*.mdx` & `src/content/glossary/*.mdx`：40 课全量正文（M0–M5 30 课必修 + M6 10 课进阶选修）与 16 条摄影术语表（内容线）；
 - `src/components/`、`src/layouts/`、`src/pages/`、`src/styles/`：Astro 桌面端画廊 UI 与摄影专属交互组件（客户端线）；
 - `scripts/`、`schemas/`、`data/`：数据契约、采集校验脚本与 JSON 快照（数据线）；
 - `public/cache/`、`inbox/`、`.env*`、`node_modules/`、`dist/`：本地运行缓存与私有目录，均已列入 `.gitignore`。

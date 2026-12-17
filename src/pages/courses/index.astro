@@ -22,10 +22,10 @@ const totalQuizQuestions = allCourses.reduce((sum, c) => sum + c.data.quiz.lengt
           <span class="font-mono-tabular text-[var(--accent-primary)]">{publishedCount} 课已上线 · {totalQuizQuestions} 道自测题</span>
         </div>
         <h1 class="mt-2 mb-1 text-2xl font-semibold text-[var(--text-primary)]">
-          从启蒙到后期调色的 6 阶段系统路径
+          从启蒙、实战调色到专项进阶的 7 阶段系统路径
         </h1>
         <p class="m-0 text-[14px] text-[var(--text-secondary)]">
-          每节已上线课程严格包含 8 块实操结构；完成课末自测或手动标记后，进度自动保存在本地浏览器。
+          全站 {publishedCount} 课（M0–M5 必修 + M6 进阶选修）均已全量上线，每课包含 8 块实操结构与 3 道自测题；进度自动保存在本地浏览器。
         </p>
       </div>
       <div class="flex items-center gap-3">
@@ -95,7 +95,7 @@ const totalQuizQuestions = allCourses.reduce((sum, c) => sum + c.data.quiz.lengt
               }
               return (
                 <div
-                  title="v1.5 课程分批滚动上线中"
+                  title="课程暂未上线"
                   class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between gap-3 cursor-not-allowed opacity-70"
                 >
                   <div class="space-y-1.5">
@@ -104,14 +104,14 @@ const totalQuizQuestions = allCourses.reduce((sum, c) => sum + c.data.quiz.lengt
                         {lesson.id}
                       </span>
                       <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-0.5 text-[10.5px] text-[var(--text-muted)]">
-                        v1.5 规划中
+                        待上线
                       </span>
                     </div>
                     <h3 class="m-0 text-[14.5px] font-medium text-[var(--text-secondary)]">{lesson.title}</h3>
                     <p class="m-0 text-xs text-[var(--text-muted)] line-clamp-2">{lesson.summary}</p>
                   </div>
                   <div class="border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)]">
-                    v1.5 滚动上线中
+                    待上线
                   </div>
                 </div>
               );

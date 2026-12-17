@@ -48,8 +48,6 @@ const blocks = [
   { num: 7, id: 'sec-7', label: '7. 拍摄练习' },
   { num: 8, id: 'sec-8', label: '8. 自检与自测' },
 ];
-
-const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
 ---
 
 <BaseLayout title={`${d.id} ${d.title}`} description={d.summary} activeNav="courses">
@@ -66,7 +64,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         </div>
 
         <div class="space-y-3.5">
-          {coreStages.map((stage) => (
+          {CURRICULUM_STAGES.map((stage) => (
             <div class="space-y-1.5">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {stage.shortTitle}
@@ -96,7 +94,7 @@ const coreStages = CURRICULUM_STAGES.filter((s) => !s.isElective);
                   }
                   return (
                     <li
-                      title="v1.5 规划中"
+                      title="待上线"
                       class="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1 text-[11.5px] text-[var(--text-muted)] opacity-55 cursor-not-allowed"
                     >
                       <span class="truncate">

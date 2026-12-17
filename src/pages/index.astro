@@ -64,7 +64,7 @@ const publishedMetaMap = Object.fromEntries(
         <div class="space-y-2 max-w-[740px]">
           <div class="flex items-center gap-3 flex-wrap">
             <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-primary)]">
-              30 课必修 + 10 课进阶 · 已上线 {PUBLISHED_LESSON_IDS.length} 课
+              30 课必修 + 10 课进阶 · 全量 {PUBLISHED_LESSON_IDS.length} 课已上线
             </span>
             <span class="text-xs font-mono-tabular text-[var(--text-muted)]">
               已学 <strong id="home-progress-count" class="text-[var(--text-primary)]">0</strong> / {PUBLISHED_LESSON_IDS.length} 课
@@ -103,9 +103,9 @@ const publishedMetaMap = Object.fromEntries(
     <section class="space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">系统学习地图（M0–M5 · 30 课必修全览）</h2>
+          <h2 class="m-0 text-lg font-semibold text-[var(--text-primary)]">系统学习地图（M0–M6 · 全量 {PUBLISHED_LESSON_IDS.length} 课）</h2>
           <p class="mt-1 mb-0 text-[13px] text-[var(--text-secondary)]">
-            实心卡片为已上线 <strong class="text-[var(--accent-primary)]">{PUBLISHED_LESSON_IDS.length} 课</strong>（可点击进入学习与自测）；虚线条目为 v1.5 滚动补齐队列。
+            全站 <strong class="text-[var(--accent-primary)]">{PUBLISHED_LESSON_IDS.length} 课</strong>（M0–M5 30 课必修 + M6 10 课进阶选修）均已全量上线，点击任意课程卡片即可进入学习与课末自测。
           </p>
         </div>
         <a href={withBase('/courses')} class="text-xs font-medium text-[var(--accent-primary)] hover:underline no-underline">
@@ -153,7 +153,7 @@ const publishedMetaMap = Object.fromEntries(
                     </a>
                   ) : (
                     <div
-                      title="v1.5 课程分批滚动上线中"
+                      title="课程暂未上线"
                       class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-70"
                     >
                       <div class="min-w-0 flex items-center gap-2">
@@ -161,7 +161,7 @@ const publishedMetaMap = Object.fromEntries(
                         <span class="truncate text-[13px] text-[var(--text-muted)]">{lesson.title}</span>
                       </div>
                       <span class="shrink-0 rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
-                        v1.5 规划中
+                        待上线
                       </span>
                     </div>
                   )
@@ -174,15 +174,17 @@ const publishedMetaMap = Object.fromEntries(
 
       <!-- Collapsible M6 Electives (10 lessons) -->
       {electiveStage && (
-        <details class="rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-4">
+        <details open class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
           <summary class="flex cursor-pointer items-center justify-between gap-4 text-[14px] font-semibold text-[var(--text-primary)] list-none">
             <div class="flex items-center gap-2.5 flex-wrap">
               <span>{electiveStage.title}</span>
-              <span class="rounded-full border border-dashed border-[var(--border-strong)] px-2.5 py-0.5 text-[11px] font-normal text-[var(--text-muted)]">
-                v1.5 扩展 · 完整承接每周精选第 6 组轮换专题
+              <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
+                已全量上线 · 承接每周精选第 6 组轮换专题与国际赛事投稿
               </span>
             </div>
-            <span class="text-xs font-normal text-[var(--text-secondary)]">展开查看 10 课明细 ▾</span>
+            <span class="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-mono-tabular text-[var(--text-secondary)]">
+              已上线 {electiveStage.lessons.filter((l) => l.published).length}/{electiveStage.lessons.length} ▾
+            </span>
           </summary>
           <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
             {electiveStage.lessons.map((lesson) =>
@@ -210,7 +212,7 @@ const publishedMetaMap = Object.fromEntries(
                 </a>
               ) : (
                 <div
-                  title="v1.5 课程分批滚动上线中"
+                  title="课程暂未上线"
                   class="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 cursor-not-allowed opacity-80"
                 >
                   <div class="min-w-0">
@@ -221,7 +223,7 @@ const publishedMetaMap = Object.fromEntries(
                     <p class="m-0 mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">{lesson.summary}</p>
                   </div>
                   <span class="shrink-0 rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
-                    v1.5 规划中
+                    待上线
                   </span>
                 </div>
               )

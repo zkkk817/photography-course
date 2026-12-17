@@ -20,7 +20,7 @@ const quizBank = Object.fromEntries(
   ])
 );
 
-const stages = CURRICULUM_STAGES.filter((s) => !s.isElective);
+const stages = CURRICULUM_STAGES;
 ---
 
 <BaseLayout title="我的错题本" activeNav="courses">
@@ -38,7 +38,7 @@ const stages = CURRICULUM_STAGES.filter((s) => !s.isElective);
         </p>
       </div>
 
-      <div class="flex items-center gap-2" id="mistake-stage-filters">
+      <div class="flex flex-wrap items-center gap-2" id="mistake-stage-filters">
         <button
           type="button"
           data-stage-filter="ALL"
